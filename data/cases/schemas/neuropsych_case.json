@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NeuropsychCase",
+  "description": "Schema for neuropsychological evaluation case input",
+  "type": "object",
+  "required": ["case_id", "domain", "raw_input", "structured_data"],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "description": "Unique case identifier"
+    },
+    "domain": {
+      "type": "string",
+      "const": "neuropsychology"
+    },
+    "raw_input": {
+      "type": "string",
+      "minLength": 100,
+      "description": "Full unstructured case narrative including referral, history, and test results"
+    },
+    "structured_data": {
+      "type": "object",
+      "required": ["patient_age", "patient_sex", "referral_reason", "test_scores"],
+      "properties": {
+        "patient_age": {"type": "integer", "minimum": 0, "maximum": 120},
+        "patient_sex": {"type": "string", "enum": ["male", "female", "other", "unknown"]},
+        "referral_reason": {"type": "string"},
+        "education_years": {"type": "integer", "minimum": 0, "maximum": 30},
+        "occupation": {"type": "string"},
+        "time_since_injury_months": {"type": "number"},
+        "injury_type": {"type": "string"},
+        "medications": {"type": "array", "items": {"type": "string"}},
+        "comorbidities": {"type": "array", "items": {"type": "string"}},
+        "validity_indicators_intact": {"type": "boolean"},
+        "test_scores": {
+          "type": "object",
+          "description": "Standardized test scores as key-value pairs",
+          "additionalProperties": {"type": "number"}
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "created_at": {"type": "string", "format": "date"},
+        "source": {"type": "string"},
+        "ground_truth_diagnosis": {"type": "string"},
+        "ground_truth_primary_findings": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    }
+  }
+}

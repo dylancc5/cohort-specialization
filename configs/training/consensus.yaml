@@ -1,0 +1,21 @@
+# Consensus mechanism parameters
+# These mirror ConsensusConfig in src/mh_research/config/models.py
+
+threshold: 0.80          # Weighted agreement fraction required to accept consensus
+max_rounds: 5            # Hard cap on debate rounds before forced termination
+stability_window: 2      # Consecutive rounds without position change = stable
+collaborative_turns: 1   # Collaborative phase turns per round
+adversarial_turns: 1     # Adversarial phase turns per round
+weight_decay: 0.95       # EMA decay for per-agent reliability/accuracy scores
+
+# Position stability detection
+# position_hash_similarity_threshold: fraction of position that must change
+# to count as "unstable" — prevents trivial wording changes from resetting stability
+position_change_threshold: 0.15   # >15% content change resets stability counter
+
+# Escalation formatting
+escalation:
+  include_all_rounds: true
+  include_vote_distributions: true
+  include_hypothesis_evolution: true
+  summary_max_length: 500   # chars, for escalation summary

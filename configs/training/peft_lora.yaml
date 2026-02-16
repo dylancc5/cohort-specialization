@@ -1,0 +1,44 @@
+# LoRA / QLoRA fine-tuning hyperparameters
+# Used by PEFTTrainer for open-source models (LLaMA 3.1, Mixtral 8x7B)
+
+lora:
+  rank: 16
+  alpha: 32
+  dropout: 0.1
+  bias: none
+  task_type: CAUSAL_LM
+  target_modules:
+    - q_proj
+    - v_proj
+    - k_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+qlora:
+  load_in_4bit: true
+  bnb_4bit_quant_type: nf4
+  bnb_4bit_compute_dtype: bfloat16
+  bnb_4bit_use_double_quant: true
+
+training:
+  learning_rate: 3.0e-4
+  num_epochs: 3
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+  warmup_ratio: 0.05
+  lr_scheduler_type: cosine
+  max_grad_norm: 1.0
+  weight_decay: 0.01
+  fp16: false
+  bf16: true
+  logging_steps: 10
+  save_steps: 100
+  eval_steps: 100
+  max_seq_length: 2048
+  dataloader_num_workers: 4
+
+output:
+  adapter_save_dir: data/adapters
+  checkpoint_dir: data/checkpoints

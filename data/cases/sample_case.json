@@ -1,0 +1,48 @@
+{
+  "case_id": "DEMO-001",
+  "domain": "neuropsychology",
+  "raw_input": "Referral: 45-year-old male attorney referred by neurologist following mild TBI (motor vehicle accident, 8 months prior). Patient reports persistent cognitive difficulties including word-finding problems, concentration difficulties, and memory lapses affecting work performance. Medical history: hypertension (controlled), no prior psychiatric history. Education: JD degree. Current medications: lisinopril. Sleep: disrupted, averaging 5-6 hrs/night.\n\nTest Battery Administered:\n- WAIS-IV: Full Scale IQ = 108 (67th percentile). Verbal Comprehension Index = 118 (88th percentile). Perceptual Reasoning Index = 105 (63rd percentile). Working Memory Index = 92 (30th percentile). Processing Speed Index = 88 (21st percentile).\n- WMS-IV: Auditory Memory Index = 95 (37th percentile). Visual Memory Index = 98 (45th percentile). Immediate Memory Index = 96 (40th percentile). Delayed Memory Index = 91 (27th percentile).\n- Trail Making Test: Part A = 38 seconds (25th percentile). Part B = 82 seconds (16th percentile).\n- FAS/Animals (Verbal Fluency): FAS total = 34 (25th percentile). Animals = 18 (37th percentile).\n- Boston Naming Test: 52/60 (25th percentile).\n- MMSE: 28/30.\n- PHQ-9: Score = 11 (moderate depression).\n- PCL-5 (PTSD Checklist): Score = 28 (subclinical).\n\nBehavioral Observations: Patient was punctual, cooperative, and well-groomed. Mild word-finding difficulty noted during clinical interview. Effort appeared adequate (embedded performance validity indicators within normal limits). Patient expressed frustration regarding perceived cognitive decline from premorbid baseline.",
+  "structured_data": {
+    "patient_age": 45,
+    "patient_sex": "male",
+    "referral_reason": "Post-concussion syndrome evaluation following mild TBI",
+    "time_since_injury_months": 8,
+    "injury_type": "mild_TBI",
+    "education_years": 19,
+    "occupation": "attorney",
+    "test_scores": {
+      "WAIS_IV_FSIQ": 108,
+      "WAIS_IV_VCI": 118,
+      "WAIS_IV_PRI": 105,
+      "WAIS_IV_WMI": 92,
+      "WAIS_IV_PSI": 88,
+      "WMS_IV_AMI": 95,
+      "WMS_IV_VMI": 98,
+      "WMS_IV_IMI": 96,
+      "WMS_IV_DMI": 91,
+      "TMT_A_seconds": 38,
+      "TMT_B_seconds": 82,
+      "FAS_total": 34,
+      "Animals": 18,
+      "BNT": 52,
+      "MMSE": 28,
+      "PHQ9": 11,
+      "PCL5": 28
+    },
+    "medications": ["lisinopril"],
+    "comorbidities": ["hypertension", "depression_subclinical", "sleep_disruption"],
+    "validity_indicators_intact": true
+  },
+  "metadata": {
+    "created_at": "2026-02-15",
+    "source": "synthetic_demo",
+    "ground_truth_diagnosis": "Mild Neurocognitive Disorder (DSM-5 331.83) secondary to TBI, with complicating factors of subclinical depression and sleep disruption",
+    "ground_truth_primary_findings": [
+      "Working memory and processing speed deficits consistent with post-concussive pattern",
+      "Relative preservation of crystallized verbal abilities (VCI 118 reflects premorbid strength)",
+      "Mild executive dysfunction on TMT-B and verbal fluency",
+      "Subclinical depression and sleep disturbance likely exacerbating cognitive symptoms",
+      "Good effort and validity indicators intact"
+    ]
+  }
+}

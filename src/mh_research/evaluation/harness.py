@@ -1,0 +1,117 @@
+"""Evaluation harness: runs all 4 baselines + full pipeline and compares results."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from pydantic import BaseModel
+
+from src.mh_research.config.models import PipelineConfig
+from src.mh_research.config.types import DomainCase
+from src.mh_research.models import ModelRegistry
+from src.mh_research.rag import VectorStore
+
+from src.mh_research.evaluation.metrics import MetricsResult, compute_all_metrics
+from src.mh_research.evaluation.baselines.rag_only import RAGOnlyBaseline
+from src.mh_research.evaluation.baselines.finetune_only import FinetuneOnlyBaseline
+from src.mh_research.evaluation.baselines.prompt_eng import PromptEngineeringBaseline
+from src.mh_research.evaluation.baselines.cot_baseline import ChainOfThoughtBaseline
+
+
+class EvaluationHarness:
+    """Runs all 4 baselines + full pipeline on the same test cases and compares results.
+
+    Logs all runs to Weights & Biases if use_wandb=True.
+    """
+
+    def __init__(
+        self,
+        config: PipelineConfig,
+        vector_store: VectorStore,
+        registry: ModelRegistry,
+        use_wandb: bool = False,
+    ):
+        gpt4_client = registry.get_client("gpt4")
+        self._baselines: list = [
+            RAGOnlyBaseline(config, vector_store, gpt4_client),
+            FinetuneOnlyBaseline(config, gpt4_client),
+            PromptEngineeringBaseline(config, gpt4_client, variant="zero_shot"),
+            ChainOfThoughtBaseline(config, gpt4_client),
+        ]
+        self._use_wandb = use_wandb
+
+    async def run(
+        self,
+        test_cases: list[DomainCase],
+        ground_truths: list[dict],
+        pipeline_runner: Any | None = None,
+    ) -> "ComparisonReport":
+        """Run all systems on all test cases.
+
+        Returns ComparisonReport with per-system metrics.
+        """
+        results: dict[str, list[MetricsResult]] = {}
+
+        for baseline in self._baselines:
+            system_results = []
+            for case, gt in zip(test_cases, ground_truths):
+                output = await baseline.run_case(case)
+                metrics = compute_all_metrics(output, gt)
+                system_results.append(metrics)
+                if self._use_wandb:
+                    self._log_to_wandb(baseline.name, case.case_id, metrics)
+            results[baseline.name] = system_results
+
+        if pipeline_runner:
+            pipeline_results = []
+            for case, gt in zip(test_cases, ground_truths):
+                output = await pipeline_runner.run(case)
+                metrics = compute_all_metrics(output, gt)
+                pipeline_results.append(metrics)
+                if self._use_wandb:
+                    self._log_to_wandb("full_pipeline", case.case_id, metrics)
+            results["full_pipeline"] = pipeline_results
+
+        return ComparisonReport(results=results, system_names=list(results.keys()))
+
+    def _log_to_wandb(self, system_name: str, case_id: str, metrics: MetricsResult) -> None:
+        """Log metrics to W&B if available."""
+        try:
+            import wandb
+            wandb.log({f"{system_name}/{k}": v for k, v in metrics.summary.items()})
+        except ImportError:
+            pass
+
+
+class ComparisonReport(BaseModel):
+    results: dict[str, list[MetricsResult]]
+    system_names: list[str]
+
+    def to_dataframe(self) -> "Any":
+        """Return a Pandas DataFrame: rows=systems, columns=metrics (mean over test cases)."""
+        import pandas as pd
+        rows = []
+        for system in self.system_names:
+            metrics_list = self.results[system]
+            if not metrics_list:
+                continue
+            avg = {
+                k: sum(getattr(m, k) for m in metrics_list) / len(metrics_list)
+                for k in MetricsResult.model_fields
+            }
+            avg["system"] = system
+            rows.append(avg)
+        return pd.DataFrame(rows).set_index("system")
+
+    def print_table(self) -> None:
+        """Print a formatted comparison table to stdout."""
+        try:
+            df = self.to_dataframe()
+            print("\n=== EVALUATION RESULTS ===")
+            print(df.to_string(float_format="{:.3f}".format))
+        except Exception as e:
+            print(f"Could not format table: {e}")
+            for system, metrics_list in self.results.items():
+                print(f"\n{system}:")
+                for m in metrics_list:
+                    print(f"  {m}")

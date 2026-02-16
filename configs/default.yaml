@@ -1,0 +1,85 @@
+# ============================================================
+# Default Pipeline Configuration
+# All values here can be overridden via:
+#   1. Domain-specific config (configs/domains/<domain>.yaml)
+#   2. Environment variables (MH_<KEY>=value)
+#   3. CLI flags (--override key=value)
+# ============================================================
+
+domain: neuropsychology
+experiment_name: default
+mock_mode: true   # Safe default: no API calls. Set false when keys are configured.
+
+models:
+  - name: gpt4
+    provider: openai
+    model_id: gpt-4o
+    role: analytical_reasoner
+    max_tokens: 4096
+    temperature: 0.7
+
+  - name: claude
+    provider: anthropic
+    model_id: claude-sonnet-4-5-20250929
+    role: cautious_synthesizer
+    max_tokens: 4096
+    temperature: 0.7
+
+  - name: gemini
+    provider: google
+    model_id: gemini-1.5-pro
+    role: multimodal_integrator
+    max_tokens: 4096
+    temperature: 0.7
+
+  - name: llama
+    provider: local
+    model_id: ollama/llama3.1
+    role: pattern_matcher
+    max_tokens: 4096
+    temperature: 0.7
+
+  - name: mixtral
+    provider: local
+    model_id: ollama/mixtral
+    role: ensemble_thinker
+    max_tokens: 4096
+    temperature: 0.7
+
+training:
+  cross_model_observation: false   # Start false; enable as enhancement
+  joint_training: false
+  knowledge_strategy: separate     # "separate" | "shared" | "hybrid"
+  max_curriculum_level: phd
+  peft:
+    rank: 16
+    alpha: 32
+    dropout: 0.1
+    target_modules: ["q_proj", "v_proj", "k_proj", "o_proj"]
+    learning_rate: 0.0003
+    num_epochs: 3
+    batch_size: 4
+
+consensus:
+  threshold: 0.80       # 80% weighted agreement required
+  max_rounds: 5
+  stability_window: 2   # rounds without significant position change = stable
+  collaborative_turns: 1
+  adversarial_turns: 1
+  weight_decay: 0.95    # EMA decay for reliability/accuracy trackers
+
+rag:
+  embedding_model: all-MiniLM-L6-v2
+  chunk_size: 512
+  chunk_overlap: 64
+  top_k: 5
+  graph_max_hops: 2
+  collection_prefix: mh_research
+
+mlflow:
+  tracking_uri: mlruns
+  experiment_name: mh_pipeline
+
+wandb:
+  project: mh-agentic-research
+  tags: [research, multi-agent, neuropsychology]

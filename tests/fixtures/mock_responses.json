@@ -1,0 +1,102 @@
+{
+  "case_summary": {
+    "patient": "45yo male attorney",
+    "injury": "mild TBI, 8 months post-injury",
+    "wais_iv": {"WMI": 92, "PSI": 88, "VCI": 118},
+    "phq9": 11,
+    "correct_diagnosis": "Mild Neurocognitive Disorder due to TBI (DSM-5 331.83)"
+  },
+  "agents": {
+    "gpt4": {
+      "role": "analytical_reasoner",
+      "drafts": {
+        "round_1": "Analyzing this case systematically: The 45-year-old attorney presents 8 months post-mild TBI with a clear neuropsychological profile. WAIS-IV data shows selective cognitive impairment — Working Memory Index (WMI=92) and Processing Speed Index (PSI=88) fall in the low-average range, while Verbal Comprehension (VCI=118) remains superior, consistent with premorbid intellectual functioning. This dissociation is characteristic of post-concussive neurocognitive sequelae. The pattern is not explained by depression alone (PHQ-9=11 is subclinical and insufficient to produce this degree of processing speed deficit). Duration exceeds the acute phase threshold. DSM-5 criteria for Mild Neurocognitive Disorder (331.83) are met: (1) modest decline from premorbid baseline, (2) does not interfere with independence, (3) not better explained by delirium or major psychiatric disorder. Primary diagnosis: Mild Neurocognitive Disorder due to Traumatic Brain Injury (DSM-5 331.83). Confidence: 0.88.",
+        "round_2": "After reviewing the cohort's arguments, I maintain my primary diagnosis of Mild Neurocognitive Disorder due to TBI (DSM-5 331.83). The neuropsychological signature — domain-specific deficits in working memory and processing speed with preserved verbal abilities — is well-established in mild TBI literature. I acknowledge Claude's point about depression's potential contribution; however, a PHQ-9 of 11 typically does not produce the magnitude of PSI deficit seen here without concurrent neuropathology. The temporal relationship (8 months post-injury, persistent symptoms) further supports a structural rather than purely affective etiology. I concur with the consensus position. Recommended specifier: due to traumatic brain injury. Treatment should address both the neurocognitive deficits and the subclinical depression, which may be amplifying symptom burden."
+      },
+      "vote": {
+        "position": "Mild Neurocognitive Disorder due to Traumatic Brain Injury (DSM-5 331.83)",
+        "confidence": 0.88,
+        "supporting_arguments": [
+          "Selective WMI/PSI deficits with preserved VCI is the canonical post-TBI neuropsychological signature",
+          "8-month duration meets persistence criterion for NCD diagnosis",
+          "PHQ-9=11 insufficient to account for the magnitude of PSI impairment without structural etiology"
+        ],
+        "dissenting_arguments": [
+          "Depression's contribution cannot be fully ruled out without longitudinal cognitive testing"
+        ]
+      }
+    },
+    "claude": {
+      "role": "cautious_synthesizer",
+      "drafts": {
+        "round_1": "I approach this case with measured caution. The neuropsychological data are consistent with post-TBI neurocognitive disorder, but I want to flag an important complicating factor before reaching consensus. The PHQ-9 score of 11 places this patient in the moderate depression range, and depression is well-documented to impair both working memory (WMI=92) and processing speed (PSI=88) independently of structural brain injury. Before confidently attributing these deficits solely to TBI sequelae, we should consider: (1) Was a formal depression evaluation conducted? (2) What is the timeline — did cognitive symptoms precede or follow the mood symptoms? (3) Are the WMI/PSI deficits of a magnitude typical for mild TBI or more consistent with affective interference? I provisionally support Mild NCD due to TBI, but would code it as: Mild Neurocognitive Disorder due to TBI with comorbid depressive features. This dual coding preserves diagnostic accuracy while ensuring the depression is not undertreated.",
+        "round_2": "Having reviewed the other agents' analyses, I am moving toward the consensus position while maintaining my caveat about depression. I agree that Mild Neurocognitive Disorder due to TBI (DSM-5 331.83) is the primary diagnosis — the pattern of selective WMI and PSI impairment with preserved VCI is more characteristic of focal post-TBI deficits than of pure affective disorder. However, I continue to flag that the PHQ-9=11 score represents a clinically meaningful complication. My updated position: primary diagnosis Mild NCD due to TBI, with a secondary notation of subclinical depressive disorder (PHQ-9=11) that warrants monitoring and may be contributing to the reported functional difficulties. Confidence in primary diagnosis: 0.82. I join the consensus with this qualifier preserved."
+      },
+      "vote": {
+        "position": "Mild Neurocognitive Disorder due to TBI with comorbid subclinical depression",
+        "confidence": 0.82,
+        "supporting_arguments": [
+          "TBI mechanism with neuropsychometric signature supports NCD diagnosis",
+          "Dual coding ensures depressive complication is not undertreated"
+        ],
+        "dissenting_arguments": [
+          "Depression contribution (PHQ-9=11) warrants ongoing differential monitoring"
+        ]
+      }
+    },
+    "gemini": {
+      "role": "multimodal_integrator",
+      "drafts": {
+        "round_1": "Integrating across multiple evidence streams for this case: The neuropsychometric data (WMI=92, PSI=88 vs. VCI=118) provides the quantitative backbone, but a complete picture requires considering the patient's occupational demands and chronobiological factors. As a practicing attorney, this patient's baseline cognitive demands are high — a WMI of 92 represents a substantial functional decrement from a likely premorbid level in the 115-125 range. Additionally, sleep disruption is highly prevalent post-TBI and independently degrades processing speed and working memory through hippocampal consolidation interference. The multimodal profile — TBI mechanism + neuropsychometric signature + occupational impact + subclinical mood symptoms — coheres most strongly with Mild Neurocognitive Disorder due to Traumatic Brain Injury (DSM-5 331.83). The Gestalt here is post-TBI neurocognitive syndrome with possible sleep-mediated amplification. Confidence: 0.85. Recommend polysomnography to evaluate sleep architecture.",
+        "round_2": "Converging toward consensus: The cohort analysis reinforces my Round 1 assessment. Mild Neurocognitive Disorder due to TBI (DSM-5 331.83) integrates all available evidence streams most parsimoniously. I note the productive tension between the analytical and cautious perspectives — the depression flag is valid, but as GPT-4 correctly notes, the PSI=88 deficit magnitude exceeds what subclinical depression typically produces alone. My multimodal synthesis: the selective fronto-parietal network vulnerability common in mild TBI explains the WMI/PSI pattern; depression is likely reactive (injury-related life disruption) rather than primary; sleep disruption may amplify both. Diagnosis: Mild NCD due to TBI with secondary monitoring of depressive symptoms and sleep quality. Confidence: 0.87."
+      },
+      "vote": {
+        "position": "Mild Neurocognitive Disorder due to Traumatic Brain Injury (DSM-5 331.83)",
+        "confidence": 0.87,
+        "supporting_arguments": [
+          "Multimodal convergence: neurometrics plus occupational impact plus injury mechanism",
+          "Sleep disruption may amplify but does not replace the structural NCD etiology"
+        ],
+        "dissenting_arguments": [
+          "Polysomnography not yet obtained — sleep-mediated amplification unquantified"
+        ]
+      }
+    },
+    "llama": {
+      "role": "pattern_matcher",
+      "drafts": {
+        "round_1": "Pattern matching against documented mild TBI cases in the neuropsychological literature: This presentation closely matches the canonical post-concussive neurocognitive profile described in McCrea et al. (2013), Bigler (2008), and the ACRM mild TBI task force reports. The key pattern: dissociated WAIS-IV profile with working memory and processing speed deficits against a background of preserved or superior verbal comprehension. This triple dissociation (WMI impaired, PSI impaired, VCI preserved) appears in approximately 68% of chronic mild TBI cases at the 6-12 month mark. Prior case matching returns: Mild Neurocognitive Disorder due to TBI in greater than 80% of structurally analogous presentations. Alternative hypotheses — ADHD presentation, depression-related cognitive interference, malingering — each fail to account for the selective PSI impairment without VCI involvement. Diagnosis: Mild NCD due to TBI (DSM-5 331.83). High similarity match. Confidence: 0.86.",
+        "round_2": "Accepting the majority view. The pattern evidence converges unambiguously on Mild Neurocognitive Disorder due to TBI (DSM-5 331.83). My case-base reasoning from Round 1 aligns with the analytical decomposition from GPT-4, the multimodal synthesis from Gemini, and the ensemble weighting from Mixtral. I acknowledge Claude's depression qualifier — it is clinically sound and should be documented in the formulation. Final position: Mild NCD due to TBI as primary diagnosis; subclinical depression as complicating factor requiring monitoring. Confidence updated to 0.90 given cohort convergence."
+      },
+      "vote": {
+        "position": "Mild Neurocognitive Disorder due to Traumatic Brain Injury (DSM-5 331.83)",
+        "confidence": 0.90,
+        "supporting_arguments": [
+          "High match to documented mild TBI case profiles in literature",
+          "Triple dissociation pattern (WMI low, PSI low, VCI preserved) present in >68% of mild TBI at 6-12 months"
+        ],
+        "dissenting_arguments": [
+          "No access to pre-injury baseline testing for definitive comparison"
+        ]
+      }
+    },
+    "mixtral": {
+      "role": "ensemble_thinker",
+      "drafts": {
+        "round_1": "Applying ensemble weighting across three candidate hypotheses for this presentation: H1 — Mild Neurocognitive Disorder due to TBI (DSM-5 331.83): The selective WMI/PSI deficits with preserved VCI, combined with 8-month post-TBI timeline, yield a posterior probability of approximately 0.72. H2 — Depressive pseudodementia with comorbid TBI: PHQ-9=11 is not diagnostic of MDD; the cognitive profile is more lateralized than typical depressive cognitive interference; posterior approximately 0.18. H3 — Persistent post-concussive syndrome without formal NCD criteria: Would require evidence that deficits do not represent a meaningful decline from baseline; given VCI=118 and occupational demands, this seems unlikely; posterior approximately 0.10. Ensemble vote: H1 wins with 72% probability mass. Diagnosis: Mild NCD due to TBI. Confidence: 0.75. Note: uncertainty is higher than other agents due to the unresolved depression contribution — recommend structured differential workup.",
+        "round_2": "Ensemble update after cohort deliberation: incorporating the analytical framework from GPT-4 and the pattern-matching evidence from LLaMA, I am revising posterior estimates. H1 (Mild NCD due to TBI): 0.85. H2 (Depression-primary): 0.10. H3 (Post-concussive syndrome without NCD): 0.05. The cohort has provided sufficient evidence to shift the ensemble toward H1. Key updating factors: (1) PSI=88 magnitude inconsistent with subclinical depression alone; (2) 8-month duration meets NCD persistence criterion; (3) VCI preservation argues against global affective suppression. Consensus diagnosis: Mild Neurocognitive Disorder due to TBI (DSM-5 331.83). Confidence: 0.83. I endorse the majority position."
+      },
+      "vote": {
+        "position": "Mild Neurocognitive Disorder due to Traumatic Brain Injury (DSM-5 331.83)",
+        "confidence": 0.83,
+        "supporting_arguments": [
+          "Ensemble posterior H1=0.85 after cohort deliberation",
+          "All alternative hypotheses have low posterior probability given full evidence"
+        ],
+        "dissenting_arguments": [
+          "Residual 15% probability mass across alternative hypotheses warrants documentation"
+        ]
+      }
+    }
+  }
+}

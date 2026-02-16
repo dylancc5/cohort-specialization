@@ -1,0 +1,55 @@
+# Neuropsychology domain configuration
+# Overrides defaults from configs/default.yaml
+
+domain: neuropsychology
+
+# Domain-specific model temperature — slightly lower for clinical precision
+models:
+  - name: gpt4
+    temperature: 0.5
+  - name: claude
+    temperature: 0.4   # Claude is already cautious; keep conservative
+  - name: gemini
+    temperature: 0.6
+  - name: llama
+    temperature: 0.6
+  - name: mixtral
+    temperature: 0.65
+
+# Stricter consensus for clinical outputs
+consensus:
+  threshold: 0.85      # 85% for neuropsychology (higher than default 80%)
+  max_rounds: 5
+
+# Report requirements
+report:
+  required_sections:
+    - referral_reason
+    - background_history
+    - behavioral_observations
+    - tests_administered
+    - cognitive_functioning
+    - memory_functioning
+    - language_functioning
+    - attention_executive
+    - emotional_behavioral
+    - diagnostic_impressions
+    - recommendations
+  min_words_per_section: 50
+  require_citations: true
+  require_dsm5_codes: true
+
+# Evaluation benchmarks for this domain
+evaluation:
+  primary_benchmark: healthbench
+  metrics:
+    - diagnostic_accuracy
+    - report_completeness
+    - guideline_adherence
+    - hallucination_rate
+    - consensus_stability
+  guideline_sources:
+    - DSM-5-TR
+    - WAIS-IV
+    - WMS-IV
+    - APA_reporting_guidelines

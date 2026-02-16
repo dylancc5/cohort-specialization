@@ -1,0 +1,65 @@
+# Curriculum progression: Elementary (1) → PhD (6)
+# Each level defines complexity filters and reasoning expectations.
+
+levels:
+  - name: elementary
+    complexity_score: 1
+    description: "Basic domain concepts and terminology"
+    reasoning_depth: 2         # minimum CoT steps
+    sample_count: 50
+    case_filters:
+      max_comorbidities: 0
+      requires_differential: false
+      test_battery_size: small
+
+  - name: middle
+    complexity_score: 2
+    description: "Pattern recognition across standard presentations"
+    reasoning_depth: 3
+    sample_count: 50
+    case_filters:
+      max_comorbidities: 1
+      requires_differential: false
+      test_battery_size: standard
+
+  - name: high_school
+    complexity_score: 3
+    description: "Differential diagnosis with common presentations"
+    reasoning_depth: 4
+    sample_count: 40
+    case_filters:
+      max_comorbidities: 2
+      requires_differential: true
+      test_battery_size: standard
+
+  - name: undergraduate
+    complexity_score: 4
+    description: "Complex integration of multi-domain findings"
+    reasoning_depth: 5
+    sample_count: 30
+    case_filters:
+      max_comorbidities: 3
+      requires_differential: true
+      test_battery_size: comprehensive
+
+  - name: graduate
+    complexity_score: 5
+    description: "Research integration and guideline application"
+    reasoning_depth: 6
+    sample_count: 20
+    case_filters:
+      max_comorbidities: 4
+      requires_differential: true
+      requires_research_integration: true
+      test_battery_size: comprehensive
+
+  - name: phd
+    complexity_score: 6
+    description: "Novel case insights, edge cases, atypical presentations"
+    reasoning_depth: 8
+    sample_count: 10
+    case_filters:
+      atypical_presentation: true
+      requires_differential: true
+      requires_research_integration: true
+      test_battery_size: comprehensive
