@@ -87,7 +87,7 @@ class TestConsensusEngine:
 
         collab = CollaborativePhase()
         adversarial = AdversarialPhase()
-        debate = DebateRound(collab, adversarial, mock_clients["gpt4"])
+        debate = DebateRound(collab, adversarial, mock_clients["gpt4"], tight_config)
         vote_collector = VoteCollector(weight_tracker)
         engine = ConsensusEngine(tight_config, weight_tracker, debate, vote_collector)
 
@@ -113,7 +113,7 @@ class TestConsensusEngine:
         engine = ConsensusEngine(
             ConsensusConfig(),
             wt,
-            DebateRound(CollaborativePhase(), AdversarialPhase(), mock_client),
+            DebateRound(CollaborativePhase(), AdversarialPhase(), mock_client, ConsensusConfig()),
             VoteCollector(wt),
         )
 
@@ -140,7 +140,7 @@ class TestConsensusEngine:
         engine = ConsensusEngine(
             ConsensusConfig(),
             wt,
-            DebateRound(CollaborativePhase(), AdversarialPhase(), mock_client),
+            DebateRound(CollaborativePhase(), AdversarialPhase(), mock_client, ConsensusConfig()),
             VoteCollector(wt),
         )
 

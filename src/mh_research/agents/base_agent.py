@@ -78,11 +78,13 @@ class BaseSpecialistAgent:
         llm_client: BaseLLMClient,
         graph_rag: GraphRAG,
         domain: str = "neuropsychology",
+        skip_rag: bool = False,
     ):
         self._config = model_config
         self._client = llm_client
         self._rag = graph_rag
         self._domain = domain
+        self._skip_rag = skip_rag
         self._profile = get_profile(model_config.role)
         self._log = get_logger(f"agent.{model_config.name}")
 
@@ -102,8 +104,11 @@ class BaseSpecialistAgent:
         3. Call LLM
         4. Parse response into AgentDraft
         """
-        retrieval = self._rag.retrieve(case.raw_input, self._domain)
-        rag_context = self._build_rag_context(retrieval)
+        if self._skip_rag:
+            rag_context = "RAG retrieval disabled for this ablation."
+        else:
+            retrieval = self._rag.retrieve(case.raw_input, self._domain)
+            rag_context = self._build_rag_context(retrieval)
 
         prompt = DRAFT_PROMPT_TEMPLATE.format(
             domain=self._domain,

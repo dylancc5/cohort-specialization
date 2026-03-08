@@ -187,7 +187,7 @@ class PipelineRunner:
         vote_collector = VoteCollector(weight_tracker)
         collab = CollaborativePhase()
         adversarial = AdversarialPhase()
-        debate_round = DebateRound(collab, adversarial, controller_client)
+        debate_round = DebateRound(collab, adversarial, controller_client, config.consensus)
         consensus_engine = ConsensusEngine(config.consensus, weight_tracker, debate_round, vote_collector)
 
         domain = NeuropsychologyDomain()

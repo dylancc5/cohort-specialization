@@ -17,6 +17,7 @@ class GeminiMultimodalIntegrator(BaseSpecialistAgent):
         llm_client: BaseLLMClient,
         graph_rag: GraphRAG,
         domain: str = "neuropsychology",
+        skip_rag: bool = False,
     ):
         assert model_config.role == "multimodal_integrator"
-        super().__init__(model_config, llm_client, graph_rag, domain)
+        super().__init__(model_config, llm_client, graph_rag, domain, skip_rag=skip_rag)

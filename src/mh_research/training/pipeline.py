@@ -12,7 +12,7 @@ from typing import Any
 import structlog
 
 from src.mh_research.config.models import PipelineConfig
-from src.mh_research.config.types import DomainCase, FineTuneJob
+from src.mh_research.config.types import ConsensusResult, DomainCase, FineTuneJob
 from src.mh_research.training.api_finetuner import APIFineTuner
 from src.mh_research.training.calibration_trainer import CalibrationTrainer
 from src.mh_research.training.curriculum import CurriculumManager
@@ -66,6 +66,8 @@ class TrainingPipeline:
         self._calibration_trainer = calibration_trainer
         self._checkpoint_dir = Path(checkpoint_dir)
         self._checkpoint_dir.mkdir(parents=True, exist_ok=True)
+        # Set before run() to provide real preference pairs for Phase 4 DPO training.
+        self.consensus_results: list[ConsensusResult] = []
 
     def run(
         self,
@@ -213,18 +215,35 @@ class TrainingPipeline:
         return results
 
     def _run_phase4(self, cases: list[DomainCase]) -> dict[str, FineTuneJob]:
-        """Run collaborative calibration for all models."""
-        results: dict[str, FineTuneJob] = {}
-        # Stub: generate empty calibration data without a real consensus engine
-        calibration_data = [
-            {"case_id": c.case_id, "prompt": c.raw_input, "chosen": "", "rejected": ""}
-            for c in cases
-        ]
-        for model_cfg in self._config.models:
-            job = self._calibration_trainer.train(
-                model_name=model_cfg.name,
-                calibration_data=calibration_data,
+        """Phase 4: Collaborative calibration via DPO/API alignment.
+
+        Requires self.consensus_results to be populated (one ConsensusResult per case)
+        before calling run(). In mock/stub mode with no consensus results, training is
+        skipped and an empty dict is returned with a warning.
+        """
+        from src.mh_research.training.reward_modeling import RewardExtractor, PreferenceDataset
+
+        if not self.consensus_results:
+            logger.warning(
+                "phase4_skipped_no_consensus_results",
+                reason="Set pipeline.consensus_results before run() to enable DPO training.",
             )
+            return {}
+
+        extractor = RewardExtractor()
+        dataset = extractor.build_dataset(
+            cases=cases,
+            results=self.consensus_results,
+            domain=self._config.domain,
+        )
+
+        if not dataset.pairs:
+            logger.warning("phase4_no_preference_pairs", case_count=len(cases))
+            return {}
+
+        results: dict[str, FineTuneJob] = {}
+        for model_cfg in self._config.models:
+            job = self._calibration_trainer.train(model_cfg, dataset, run_name="phase4")
             results[model_cfg.name] = job
         return results
 

@@ -133,3 +133,10 @@ The pipeline is configured via YAML with environment variable overrides (`MH_` p
 | `rag.top_k`            | `5`     | Retrieved chunks per query                     |
 
 Domain-specific configs in `configs/domains/` override defaults (e.g., neuropsychology uses a stricter threshold of 0.85).
+
+## TODO
+
+- integrate RLHF methods (slime/pku + api calls)
+- design ablation for cost + efficiency testing
+- add hyperparam config for collab loop cap
+- demonstrate baseline benchmark vs proposed pipeline

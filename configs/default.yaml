@@ -9,6 +9,7 @@
 domain: neuropsychology
 experiment_name: default
 mock_mode: true   # Safe default: no API calls. Set false when keys are configured.
+skip_rag: false   # Disable RAG retrieval (for ablation)
 
 models:
   - name: gpt4
@@ -67,6 +68,8 @@ consensus:
   collaborative_turns: 1
   adversarial_turns: 1
   weight_decay: 0.95    # EMA decay for reliability/accuracy trackers
+  max_total_tokens: 0   # 0 = unlimited; >0 = hard token budget cap
+  skip_nudge: false     # Disable controller nudge (for ablation)
 
 rag:
   embedding_model: all-MiniLM-L6-v2

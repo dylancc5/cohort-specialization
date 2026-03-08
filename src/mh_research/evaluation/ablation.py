@@ -1,0 +1,155 @@
+"""Ablation framework: toggle pipeline components and measure cost vs accuracy."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from pydantic import BaseModel
+
+from src.mh_research.config.models import PipelineConfig
+from src.mh_research.config.types import DomainCase, PipelineOutput
+from src.mh_research.evaluation.cost_tracker import CostTracker, CostReport
+from src.mh_research.evaluation.metrics import MetricsResult, compute_all_metrics
+
+
+class AblationConfig(BaseModel):
+    """Configuration for a single ablation experiment."""
+    name: str
+    description: str = ""
+
+    agent_count: int = 5
+    enable_adversarial: bool = True
+    enable_rag: bool = True
+    enable_controller_nudge: bool = True
+    collaborative_turns: int = 1
+    adversarial_turns: int = 1
+    max_rounds: int = 5
+    max_total_tokens: int = 0
+
+
+@dataclass
+class AblationResult:
+    """Result of a single ablation experiment."""
+    config_name: str
+    metrics: list[MetricsResult]
+    cost_report: CostReport
+    avg_metrics: dict[str, float] = field(default_factory=dict)
+
+    def compute_averages(self) -> None:
+        if not self.metrics:
+            return
+        keys = [k for k in MetricsResult.model_fields.keys()]
+        self.avg_metrics = {
+            k: sum(getattr(m, k) for m in self.metrics) / len(self.metrics)
+            for k in keys
+        }
+
+
+class AblationRunner:
+    """Runs ablation experiments across multiple configurations."""
+
+    def __init__(self, base_config: PipelineConfig, pricing_yaml: str = "configs/pricing.yaml"):
+        self._base_config = base_config
+        self._pricing_yaml = pricing_yaml
+
+    def _apply_ablation(self, ablation: AblationConfig) -> PipelineConfig:
+        """Create a modified PipelineConfig with ablation toggles applied."""
+        config = self._base_config.model_copy(deep=True)
+
+        if ablation.agent_count < len(config.models):
+            config.models = config.models[:ablation.agent_count]
+
+        config = config.model_copy(update={"skip_rag": not ablation.enable_rag})
+
+        config.consensus = config.consensus.model_copy(update={
+            "collaborative_turns": ablation.collaborative_turns,
+            "adversarial_turns": 0 if not ablation.enable_adversarial else ablation.adversarial_turns,
+            "max_rounds": ablation.max_rounds,
+            "max_total_tokens": ablation.max_total_tokens,
+            "skip_nudge": not ablation.enable_controller_nudge,
+        })
+
+        return config
+
+    async def run_experiment(
+        self,
+        ablation: AblationConfig,
+        test_cases: list[DomainCase],
+        ground_truths: list[dict],
+    ) -> AblationResult:
+        """Run a single ablation experiment."""
+        config = self._apply_ablation(ablation)
+        cost_tracker = CostTracker.from_yaml(self._pricing_yaml)
+
+        from src.mh_research.orchestration.pipeline_runner import PipelineRunner
+        runner = PipelineRunner.from_config(config)
+
+        metrics_list = []
+        for case, gt in zip(test_cases, ground_truths):
+            output = await runner.run(case)
+            metrics = compute_all_metrics(output, gt)
+            metrics_list.append(metrics)
+
+        result = AblationResult(
+            config_name=ablation.name,
+            metrics=metrics_list,
+            cost_report=cost_tracker.report(),
+        )
+        result.compute_averages()
+        return result
+
+    async def run_sweep(
+        self,
+        ablations: list[AblationConfig],
+        test_cases: list[DomainCase],
+        ground_truths: list[dict],
+    ) -> list[AblationResult]:
+        """Run all ablation experiments and return results."""
+        results = []
+        for ablation in ablations:
+            result = await self.run_experiment(ablation, test_cases, ground_truths)
+            results.append(result)
+        return results
+
+    @staticmethod
+    def default_sweep() -> list[AblationConfig]:
+        """Return a default set of ablation experiments."""
+        return [
+            AblationConfig(name="full_pipeline", description="All components enabled"),
+            AblationConfig(name="no_adversarial", enable_adversarial=False,
+                           description="Disable adversarial phase"),
+            AblationConfig(name="3_agents", agent_count=3,
+                           description="Only 3 agents (GPT-4, Claude, Gemini)"),
+            AblationConfig(name="1_round", max_rounds=1,
+                           description="Single round, no debate"),
+            AblationConfig(name="no_rag", enable_rag=False,
+                           description="Disable RAG retrieval"),
+            AblationConfig(name="no_nudge", enable_controller_nudge=False,
+                           description="Disable controller nudge"),
+            AblationConfig(name="3_collab_turns", collaborative_turns=3,
+                           description="3 collaborative sub-turns per round"),
+            AblationConfig(name="minimal", agent_count=1, max_rounds=1,
+                           enable_adversarial=False, enable_rag=False,
+                           description="Minimal: 1 agent, 1 round, no adversarial, no RAG"),
+        ]
+
+    @staticmethod
+    def print_results(results: list[AblationResult]) -> None:
+        """Print a formatted comparison table."""
+        try:
+            import pandas as pd
+            rows = []
+            for r in results:
+                row = {"config": r.config_name, **r.avg_metrics}
+                row["total_tokens"] = r.cost_report.total_tokens
+                row["cost_usd"] = r.cost_report.total_cost_usd
+                row["num_calls"] = r.cost_report.num_calls
+                rows.append(row)
+            df = pd.DataFrame(rows).set_index("config")
+            print("\n=== ABLATION RESULTS ===")
+            print(df.to_string(float_format="{:.3f}".format))
+        except ImportError:
+            for r in results:
+                print(f"\n{r.config_name}: overall={r.avg_metrics.get('overall_score', 0):.3f}, "
+                      f"tokens={r.cost_report.total_tokens}, cost=${r.cost_report.total_cost_usd:.4f}")

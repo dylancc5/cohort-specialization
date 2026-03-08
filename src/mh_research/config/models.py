@@ -71,6 +71,8 @@ class ConsensusConfig(BaseModel):
     collaborative_turns: int = 1
     adversarial_turns: int = 1
     weight_decay: float = 0.95
+    max_total_tokens: int = 0  # 0 = unlimited; >0 = hard token budget cap
+    skip_nudge: bool = False   # Disable controller nudge (for ablation)
 
     @field_validator("threshold")
     @classmethod
@@ -78,6 +80,13 @@ class ConsensusConfig(BaseModel):
         """Ensure threshold is in (0, 1]."""
         if not 0.0 < v <= 1.0:
             raise ValueError("threshold must be in (0, 1]")
+        return v
+
+    @field_validator("max_total_tokens")
+    @classmethod
+    def token_budget_non_negative(cls, v: int) -> int:
+        if v < 0:
+            raise ValueError("max_total_tokens must be >= 0 (0 = unlimited)")
         return v
 
 
@@ -98,6 +107,7 @@ class PipelineConfig(BaseModel):
     domain: str = "neuropsychology"
     experiment_name: str = "default"
     mock_mode: bool = True
+    skip_rag: bool = False     # Disable RAG retrieval (for ablation)
     models: list[ModelConfig]
     training: TrainingConfig = Field(default_factory=TrainingConfig)
     consensus: ConsensusConfig = Field(default_factory=ConsensusConfig)

@@ -1,0 +1,24 @@
+# Per-model token pricing (USD per 1M tokens)
+# Update these when provider pricing changes
+
+models:
+  gpt4:
+    input_per_1m: 30.0
+    output_per_1m: 60.0
+  claude:
+    input_per_1m: 15.0
+    output_per_1m: 75.0
+  gemini:
+    input_per_1m: 7.0
+    output_per_1m: 21.0
+  llama:
+    input_per_1m: 0.0
+    output_per_1m: 0.0
+  mixtral:
+    input_per_1m: 0.0
+    output_per_1m: 0.0
+
+# Fallback for unknown models
+default:
+  input_per_1m: 10.0
+  output_per_1m: 30.0

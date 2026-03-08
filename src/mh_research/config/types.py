@@ -114,6 +114,7 @@ class ConsensusResult(BaseModel):
     all_votes: list[AgentVote] = []
     requires_escalation: bool = False
     stability_score: float = 0.0
+    tokens_used: int = 0  # total tokens consumed during consensus
 
 
 class RetrievalResult(BaseModel):
@@ -138,6 +139,8 @@ class PipelineOutput(BaseModel):
     audit_trail_path: str = ""
     escalated: bool = False
     processing_time_ms: float = 0.0
+    total_tokens: int = 0
+    total_cost_usd: float = 0.0
 
 
 class AuditEvent(BaseModel):

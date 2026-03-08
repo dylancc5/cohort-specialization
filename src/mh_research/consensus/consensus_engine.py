@@ -65,6 +65,7 @@ class ConsensusEngine:
         previous_agreement = 0.0
         stability_counter = 0
         votes: list[AgentVote] = []
+        total_tokens = 0
 
         for round_num in range(1, self._config.max_rounds + 1):
             # Log round start
@@ -85,6 +86,34 @@ class ConsensusEngine:
             votes, agreement_score = await self._vote_collector.collect_votes(
                 drafts, case, agent_clients
             )
+
+            # Estimate token usage for this round
+            round_calls = (
+                len(drafts) * (self._config.collaborative_turns + self._config.adversarial_turns)
+                + len(drafts)  # vote collection
+            )
+            total_tokens += round_calls * 2000
+
+            # Token budget check
+            if self._config.max_total_tokens > 0 and total_tokens >= self._config.max_total_tokens:
+                best_draft = self._select_best_draft(drafts, votes)
+                if audit_trail:
+                    audit_trail.log(AuditEvent(
+                        case_id=case.case_id,
+                        event_type="token_budget_exhausted",
+                        round_number=round_num,
+                        payload={"tokens_used": total_tokens, "budget": self._config.max_total_tokens},
+                    ))
+                return ConsensusResult(
+                    reached=False,
+                    agreement_score=agreement_score,
+                    rounds_taken=round_num,
+                    final_draft=best_draft,
+                    all_votes=votes,
+                    requires_escalation=True,
+                    stability_score=min(1.0, stability_counter / self._config.stability_window),
+                    tokens_used=total_tokens,
+                )
 
             # Check stability
             if self._check_stability(drafts, round_history):
@@ -125,6 +154,7 @@ class ConsensusEngine:
                     all_votes=votes,
                     requires_escalation=False,
                     stability_score=min(1.0, stability_counter / self._config.stability_window),
+                    tokens_used=total_tokens,
                 )
 
             previous_agreement = agreement_score
@@ -139,6 +169,7 @@ class ConsensusEngine:
             all_votes=votes,
             requires_escalation=True,
             stability_score=min(1.0, stability_counter / self._config.stability_window),
+            tokens_used=total_tokens,
         )
 
     def _check_stability(

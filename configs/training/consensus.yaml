@@ -7,6 +7,8 @@ stability_window: 2      # Consecutive rounds without position change = stable
 collaborative_turns: 1   # Collaborative phase turns per round
 adversarial_turns: 1     # Adversarial phase turns per round
 weight_decay: 0.95       # EMA decay for per-agent reliability/accuracy scores
+max_total_tokens: 0      # 0 = unlimited; >0 = hard token budget cap
+skip_nudge: false        # Disable controller nudge (for ablation)
 
 # Position stability detection
 # position_hash_similarity_threshold: fraction of position that must change

@@ -132,5 +132,5 @@ class AgentCohort:
         for model_cfg in config.models:
             client = registry.get_client(model_cfg.name)
             cls_ = agent_class_map[model_cfg.role]
-            agents.append(cls_(model_cfg, client, graph_rag, config.domain))
+            agents.append(cls_(model_cfg, client, graph_rag, config.domain, skip_rag=config.skip_rag))
         return cls(agents)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from src.mh_research.config.models import ConsensusConfig
 from src.mh_research.config.types import AgentDraft, DomainCase
 from src.mh_research.consensus.adversarial_phase import AdversarialPhase
 from src.mh_research.consensus.collaborative_phase import CollaborativePhase
@@ -26,9 +27,9 @@ Be concise and specific."""
 class DebateRound:
     """
     One full debate round:
-    1. Collaborative phase (agents share evidence)
-    2. Adversarial phase (agents challenge majority)
-    3. Controller nudge (if debate is stalled)
+    1. Collaborative phase (agents share evidence) — looped collaborative_turns times
+    2. Adversarial phase (agents challenge majority) — looped adversarial_turns times
+    3. Controller nudge (if debate is stalled and skip_nudge is False)
     4. Return refined draft positions
     """
 
@@ -37,10 +38,12 @@ class DebateRound:
         collaborative: CollaborativePhase,
         adversarial: AdversarialPhase,
         controller_client: Any,  # BaseLLMClient used for nudge prompts
+        config: ConsensusConfig,
     ):
         self._collaborative = collaborative
         self._adversarial = adversarial
         self._controller_client = controller_client
+        self._config = config
 
     async def run(
         self,
@@ -53,24 +56,23 @@ class DebateRound:
         """
         Run one complete debate round.
         Returns (updated_drafts, round_summary_text).
-
-        Controller nudge: if agreement didn't improve from previous_agreement,
-        the controller sends a targeted prompt identifying the key disagreement
-        and asking agents to address it directly.
         """
-        # Collaborative phase
-        drafts = await self._collaborative.run(drafts, case, agent_clients, round_number)
+        # Collaborative phase — loop N times
+        for _ in range(self._config.collaborative_turns):
+            drafts = await self._collaborative.run(drafts, case, agent_clients, round_number)
 
-        # Adversarial phase
-        drafts = await self._adversarial.run(drafts, case, agent_clients, round_number)
+        # Adversarial phase — loop N times
+        for _ in range(self._config.adversarial_turns):
+            drafts = await self._adversarial.run(drafts, case, agent_clients, round_number)
 
-        # Controller nudge if stalled (previous_agreement > 0 means we've had at least one round)
+        # Controller nudge if stalled and not disabled
         nudge_text = ""
-        if previous_agreement > 0.0:
+        if not self._config.skip_nudge and previous_agreement > 0.0:
             nudge_text = await self._controller_nudge(drafts, case, previous_agreement)
 
         summary_parts = [
-            f"Round {round_number}: collaborative + adversarial phases complete.",
+            f"Round {round_number}: {self._config.collaborative_turns} collab + "
+            f"{self._config.adversarial_turns} adversarial turns complete.",
         ]
         if nudge_text:
             summary_parts.append(f"Controller nudge issued: {nudge_text[:200]}")
