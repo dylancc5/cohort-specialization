@@ -1,4 +1,7 @@
-"""Phase 4: Collaborative calibration training — routes to DPO or API alignment."""
+"""Phase 4: Collaborative calibration training — routes to DPO or API alignment.
+
+# Status: fully implemented
+"""
 
 from __future__ import annotations
 

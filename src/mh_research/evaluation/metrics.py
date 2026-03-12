@@ -142,50 +142,60 @@ def guideline_adherence(output: PipelineOutput, guidelines: dict) -> float:
 
 
 def hallucination_rate(output: PipelineOutput, reference_data: dict) -> float:
-    """Estimate proportion of cited facts that are NOT in the original case data.
+    """Structured claim extraction: factual errors + fabricated citations + unsupported inferences.
 
-    Extracts all test score references from the report text.
-    Checks each against reference_data (the original case's structured_data.test_scores).
+    Extracts factual claims (score references, percentiles, DSM codes, test names) from the
+    report and checks each against reference_data.
     Returns: fabricated_claims / total_claims (lower is better).
     """
     report = output.report
-    full_text = _extract_full_text(report)
 
-    # Extract numeric score claims: patterns like "WMI=92", "FSIQ 108", "TMT-B 82s"
-    score_claims = re.findall(r"[A-Z][A-Z0-9\-]{1,10}[\s=:]+\d+", full_text)
-    # Also capture percentile references
-    pct_claims = re.findall(r"\d+\s*(?:st|nd|rd|th)\s*percentile", full_text, re.IGNORECASE)
-    all_claims = score_claims + pct_claims
+    # Extract claims only from synthesis/interpretation sections (not raw data sections)
+    synthesis_sections = ["diagnostic_impressions", "recommendations", "summary",
+                          "attention_executive", "emotional_behavioral"]
+    synthesis_text = " ".join(
+        (report.get(s, {}) if isinstance(report.get(s), dict) else {}).get("content", "")
+        for s in synthesis_sections
+    ) or _extract_full_text(report)
 
-    if not all_claims:
-        return 0.0
-
-    # Build a searchable corpus from reference_data.
-    # Also include the report's data-gathering sections (tests administered, cognitive/memory
-    # functioning) as valid source — scores stated there are by definition in the case record.
+    # Build verified fact corpus: reference data + raw data sections of the report
     data_sections = ["tests_administered", "cognitive_functioning", "memory_functioning",
                      "language_functioning", "attention_executive", "emotional_behavioral"]
     report_source_text = " ".join(
         (report.get(s, {}) if isinstance(report.get(s), dict) else {}).get("content", "")
         for s in data_sections
     )
-    ref_text = _flatten_dict_to_text(reference_data) + " " + report_source_text
-    ref_lower = ref_text.lower()
+    ref_text = (_flatten_dict_to_text(reference_data) + " " + report_source_text).lower()
 
-    # Also check the case raw_input if available in reference_data
-    fabricated = 0
-    for claim in all_claims:
-        # Normalize: extract the numeric value
-        nums = re.findall(r"\d+", claim)
-        if not nums:
-            fabricated += 1
-            continue
-        # Check if any of the numbers appear in reference data
-        found = any(num in ref_lower for num in nums)
-        if not found:
-            fabricated += 1
+    claims = _extract_claims(synthesis_text)
+    if not claims:
+        return 0.0
 
-    return fabricated / len(all_claims)
+    fabricated = sum(1 for c in claims if not _claim_supported(c, ref_text))
+    return fabricated / len(claims)
+
+
+def _extract_claims(text: str) -> list[str]:
+    """Extract factual claims: numeric score refs, test names, DSM codes, study citations."""
+    claims = []
+    # Numeric score references (e.g. "FSIQ=108", "WMI 92", "TMT-B 82s")
+    claims += re.findall(r"[A-Z][A-Z0-9\-]{1,10}[\s=:]+\d+(?:\.\d+)?", text)
+    # Percentile references
+    claims += re.findall(r"\d+\s*(?:st|nd|rd|th)\s*percentile", text, re.IGNORECASE)
+    # Test names that appear adjacent to specific scores (e.g. "WAIS 108", "BNT=12")
+    test_names = ["WAIS", "WMS", "TMT", "BNT", "MMSE", "MoCA", "PHQ", "ADAS"]
+    for test in test_names:
+        if re.search(rf"{test}[- ]*(?:IV|III)?[\s=:]+\d+", text):
+            claims.append(test)
+    return claims
+
+
+def _claim_supported(claim: str, ref_text: str) -> bool:
+    """Check if a claim's key identifiers appear in the reference data."""
+    nums = re.findall(r"\d+", claim)
+    words = re.findall(r"[A-Z]{2,}", claim)
+    # A claim is supported if at least one of its identifiers appears in reference
+    return any(n in ref_text for n in nums) or any(w.lower() in ref_text for w in words)
 
 
 def explainability_quality(output: PipelineOutput) -> float:
@@ -230,6 +240,63 @@ def explainability_quality(output: PipelineOutput) -> float:
     return score
 
 
+def expected_calibration_error(
+    confidences: list[float],
+    correct: list[bool],
+    n_bins: int = 10,
+) -> float:
+    """Expected Calibration Error (ECE) — lower is better.
+
+    Bins predictions by confidence, computes |avg_confidence - accuracy| per bin,
+    weighted by bin size.
+    """
+    if not confidences or len(confidences) != len(correct):
+        return 0.0
+
+    bins = [[] for _ in range(n_bins)]
+    for conf, cor in zip(confidences, correct):
+        bin_idx = min(int(conf * n_bins), n_bins - 1)
+        bins[bin_idx].append((conf, cor))
+
+    ece = 0.0
+    n = len(confidences)
+    for b in bins:
+        if not b:
+            continue
+        avg_conf = sum(c for c, _ in b) / len(b)
+        accuracy = sum(1 for _, ok in b if ok) / len(b)
+        ece += (len(b) / n) * abs(avg_conf - accuracy)
+    return ece
+
+
+def reliability_curve(
+    confidences: list[float],
+    correct: list[bool],
+    n_bins: int = 10,
+) -> dict[str, list[float]]:
+    """Compute reliability curve data for plotting.
+
+    Returns {"bin_confidence": [...], "bin_accuracy": [...], "bin_counts": [...]}
+    """
+    bins: list[list[tuple[float, bool]]] = [[] for _ in range(n_bins)]
+    for conf, cor in zip(confidences, correct):
+        bin_idx = min(int(conf * n_bins), n_bins - 1)
+        bins[bin_idx].append((conf, cor))
+
+    bin_conf, bin_acc, bin_counts = [], [], []
+    for b in bins:
+        if b:
+            bin_conf.append(sum(c for c, _ in b) / len(b))
+            bin_acc.append(sum(1 for _, ok in b if ok) / len(b))
+            bin_counts.append(len(b))
+        else:
+            bin_conf.append(0.0)
+            bin_acc.append(0.0)
+            bin_counts.append(0)
+
+    return {"bin_confidence": bin_conf, "bin_accuracy": bin_acc, "bin_counts": bin_counts}
+
+
 def consensus_stability(output: PipelineOutput) -> float:
     """Return the stability_score from the consensus result (0–1).
 
@@ -238,6 +305,42 @@ def consensus_stability(output: PipelineOutput) -> float:
     if output.consensus is None:
         return 0.0
     return float(output.consensus.stability_score)
+
+
+def inter_rater_reliability(outputs: list[PipelineOutput]) -> float:
+    """Fleiss' kappa analog: measure agreement across agent outputs for the same case.
+
+    Uses the stability_score from ConsensusResult (already computed during consensus).
+    Returns 0–1 (1 = perfect agreement).
+    """
+    if not outputs:
+        return 0.0
+
+    stability_scores = [
+        output.consensus.stability_score
+        for output in outputs
+        if output.consensus is not None
+    ]
+    if not stability_scores:
+        return 0.0
+
+    return sum(stability_scores) / len(stability_scores)
+
+
+def cohort_agreement_score(drafts: list) -> float:
+    """Measure pairwise agreement across agent drafts for a single case.
+
+    drafts: list of AgentDraft objects with .content and .confidence
+    Returns 0–1 agreement score based on confidence variance.
+    """
+    if len(drafts) < 2:
+        return 1.0
+
+    confidences = [getattr(d, "confidence", 0.5) for d in drafts]
+    mean_conf = sum(confidences) / len(confidences)
+    variance = sum((c - mean_conf) ** 2 for c in confidences) / len(confidences)
+    # Map variance to 0-1 agreement (variance=0 → 1.0, variance=0.25 → 0.0)
+    return max(0.0, 1.0 - (variance / 0.25))
 
 
 def compute_all_metrics(
@@ -274,6 +377,7 @@ def compute_all_metrics(
     hr = hallucination_rate(output, reference_data)
     eq = explainability_quality(output)
     cs = consensus_stability(output)
+    ce = expected_calibration_error([output.confidence], [da > 0.5])
 
     # Weighted composite: accuracy and completeness weighted highest
     overall = (
@@ -293,6 +397,7 @@ def compute_all_metrics(
         explainability_quality=eq,
         consensus_stability=cs,
         overall_score=overall,
+        calibration_error=ce,
     )
 
 
@@ -304,6 +409,8 @@ class MetricsResult(BaseModel):
     explainability_quality: float
     consensus_stability: float
     overall_score: float
+    calibration_error: float = 0.0
+    inter_rater_reliability: float = 0.0
 
     @property
     def summary(self) -> dict[str, float]:

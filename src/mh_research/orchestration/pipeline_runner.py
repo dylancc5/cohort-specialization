@@ -26,6 +26,7 @@ from src.mh_research.quality import (
 from src.mh_research.rag import GraphRAG, KnowledgeGraph, VectorStore
 from src.mh_research.training.rag_seeder import RAGSeeder
 from src.mh_research.utils import get_logger
+from src.mh_research.utils.experiment_tracker import ExperimentTracker
 
 
 class PipelineRunner:
@@ -59,6 +60,7 @@ class PipelineRunner:
         explainability: ExplainabilityModule,
         task_router: TaskRouter,
         camel_bridge: CAMELBridge | None = None,
+        tracker: ExperimentTracker | None = None,
     ):
         self._config = config
         self._cohort = cohort
@@ -71,6 +73,7 @@ class PipelineRunner:
         self._explainability = explainability
         self._router = task_router
         self._camel = camel_bridge
+        self._tracker = tracker
         self._log = get_logger("pipeline_runner")
 
     async def run(self, case: DomainCase) -> PipelineOutput:
@@ -148,6 +151,12 @@ class PipelineRunner:
         ))
         self._audit.close()
 
+        if self._tracker:
+            self._tracker.log({
+                "pipeline_confidence": confidence,
+                "escalated": int(consensus_result.requires_escalation),
+            })
+
         return PipelineOutput(
             case_id=case.case_id,
             domain=case.domain,
@@ -196,7 +205,8 @@ class PipelineRunner:
         explainability = ExplainabilityModule()
         audit = AuditTrail()
         router = TaskRouter()
-        camel = CAMELBridge(config, mock_mode=config.mock_mode) if config.mock_mode else None
+        camel = CAMELBridge(config, mock_mode=config.mock_mode)
+        tracker = ExperimentTracker(config)
 
         return cls(
             config=config,
@@ -210,4 +220,5 @@ class PipelineRunner:
             explainability=explainability,
             task_router=router,
             camel_bridge=camel,
+            tracker=tracker,
         )

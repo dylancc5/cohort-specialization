@@ -7,7 +7,7 @@ Usage:
     python scripts/run_evaluation.py --cases data/cases/ --output results/eval_run1.json
     python scripts/run_evaluation.py --wandb  # log to Weights & Biases
 """
-import asyncio, sys
+import asyncio, re, sys
 from pathlib import Path
 import click
 
@@ -43,10 +43,24 @@ async def _run(config_path, cases_path, output_path, mock, use_wandb):
     else:
         test_cases = loader.load_batch(cases_path)
 
+    def _extract_dsm5_code(diag_text: str) -> str:
+        m = re.search(r"\b[A-Z]?\d{2,3}\.\d{1,2}\b", diag_text)
+        return m.group(0) if m else diag_text
+
+    def _infer_category(diag_text: str) -> str:
+        lower = diag_text.lower()
+        if any(kw in lower for kw in ("neurocognitive", "dementia")):
+            return "neurocognitive"
+        if any(kw in lower for kw in ("depression", "anxiety", "adhd", "ptsd")):
+            return "psychiatric"
+        return "unknown"
+
     ground_truths = [
-        {"dsm5_code": c.metadata.get("ground_truth_diagnosis", ""),
-         "diagnosis": c.metadata.get("ground_truth_diagnosis", ""),
-         "category": "neurocognitive"}
+        {
+            "dsm5_code": _extract_dsm5_code(c.metadata.get("ground_truth_diagnosis", "")),
+            "diagnosis": c.metadata.get("ground_truth_diagnosis", ""),
+            "category": _infer_category(c.metadata.get("ground_truth_diagnosis", "")),
+        }
         for c in test_cases
     ]
 

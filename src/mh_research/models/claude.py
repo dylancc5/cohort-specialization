@@ -60,7 +60,19 @@ class ClaudeClient(BaseLLMClient):
         )
 
     async def fine_tune(self, dataset: FineTuneDataset) -> FineTuneJob:
-        raise NotImplementedError(
-            "Anthropic fine-tuning API not yet available. Use mock_mode=True or "
-            "switch to a model that supports fine-tuning."
+        log.info(
+            "anthropic_finetune_not_available",
+            model=self.model_config.model_id,
+            dataset=dataset.name,
+            note=(
+                "Anthropic fine-tuning API not yet public. "
+                "Monitor https://docs.anthropic.com for availability. "
+                "Falling back to prompt-engineering specialization."
+            ),
+        )
+        return FineTuneJob(
+            job_id=f"anthropic-unavailable-{dataset.name}",
+            model_name=self.model_config.model_id,
+            status="not_available",
+            error="Anthropic fine-tuning API not yet available.",
         )

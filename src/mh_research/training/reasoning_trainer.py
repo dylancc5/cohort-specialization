@@ -69,20 +69,42 @@ class ReasoningTrainer:
         return dataset
 
     def train(self, model_name: str, dataset: FineTuneDataset) -> FineTuneJob:
-        """STUB: log and return dummy job."""
-        logger.info(
-            "reasoning_train_stub",
-            model=model_name,
-            dataset=dataset.name,
-            examples=len(dataset.examples),
-            note="STUB: CoT training deferred. Dataset saved to data/training/",
-        )
-        self._save_dataset(dataset)
-        return FineTuneJob(
-            job_id=f"cot-{model_name}",
-            model_name=model_name,
-            status="stub",
-        )
+        """
+        Train on CoT reasoning traces.
+
+        Routes to PEFTTrainer for local models (llama/mixtral),
+        APIFineTuner for API models. Falls back to stub on ImportError.
+        """
+        try:
+            if any(x in model_name.lower() for x in ("llama", "mixtral")):
+                logger.info("reasoning_train_local", model=model_name, examples=len(dataset.examples))
+                return self._peft_trainer.train(
+                    model_name, dataset, run_name=f"cot_{model_name}"
+                )
+            else:
+                logger.info("reasoning_train_api", model=model_name, examples=len(dataset.examples))
+                return self._api_finetuner.fine_tune_openai(dataset, base_model=model_name)
+        except ImportError as e:
+            logger.warning(
+                "reasoning_train_import_error",
+                error=str(e),
+                note="Falling back to stub. Install mh-research[training] or openai.",
+            )
+            self._save_dataset(dataset)
+            return FineTuneJob(
+                job_id=f"cot-{model_name}",
+                model_name=model_name,
+                status="stub",
+            )
+        except Exception as e:
+            logger.warning("reasoning_train_error", error=str(e), note="Training failed.")
+            self._save_dataset(dataset)
+            return FineTuneJob(
+                job_id=f"cot-{model_name}",
+                model_name=model_name,
+                status="failed",
+                error=str(e),
+            )
 
     def _save_dataset(self, dataset: FineTuneDataset, output_dir: str = "data/training") -> None:
         """Save the CoT dataset as JSONL for future use."""

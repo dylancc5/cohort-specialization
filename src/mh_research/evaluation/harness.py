@@ -11,11 +11,12 @@ from src.mh_research.config.types import DomainCase
 from src.mh_research.models import ModelRegistry
 from src.mh_research.rag import VectorStore
 
-from src.mh_research.evaluation.metrics import MetricsResult, compute_all_metrics
+from src.mh_research.evaluation.metrics import MetricsResult, compute_all_metrics, inter_rater_reliability
 from src.mh_research.evaluation.baselines.rag_only import RAGOnlyBaseline
 from src.mh_research.evaluation.baselines.finetune_only import FinetuneOnlyBaseline
 from src.mh_research.evaluation.baselines.prompt_eng import PromptEngineeringBaseline
 from src.mh_research.evaluation.baselines.cot_baseline import ChainOfThoughtBaseline
+from src.mh_research.utils.experiment_tracker import ExperimentTracker
 
 
 class EvaluationHarness:
@@ -39,6 +40,7 @@ class EvaluationHarness:
             ChainOfThoughtBaseline(config, gpt4_client),
         ]
         self._use_wandb = use_wandb
+        self._tracker = ExperimentTracker(config)
 
     async def run(
         self,
@@ -50,28 +52,42 @@ class EvaluationHarness:
 
         Returns ComparisonReport with per-system metrics.
         """
+        self._tracker.start_run()
         results: dict[str, list[MetricsResult]] = {}
 
         for baseline in self._baselines:
             system_results = []
+            system_outputs = []
             for case, gt in zip(test_cases, ground_truths):
                 output = await baseline.run_case(case)
+                system_outputs.append(output)
                 metrics = compute_all_metrics(output, gt)
                 system_results.append(metrics)
                 if self._use_wandb:
                     self._log_to_wandb(baseline.name, case.case_id, metrics)
+                self._tracker.log({f"{baseline.name}/{k}": v for k, v in metrics.summary.items()})
+            irr = inter_rater_reliability(system_outputs)
+            for m in system_results:
+                m.inter_rater_reliability = irr
             results[baseline.name] = system_results
 
         if pipeline_runner:
             pipeline_results = []
+            pipeline_outputs = []
             for case, gt in zip(test_cases, ground_truths):
                 output = await pipeline_runner.run(case)
+                pipeline_outputs.append(output)
                 metrics = compute_all_metrics(output, gt)
                 pipeline_results.append(metrics)
                 if self._use_wandb:
                     self._log_to_wandb("full_pipeline", case.case_id, metrics)
+                self._tracker.log({f"full_pipeline/{k}": v for k, v in metrics.summary.items()})
+            irr = inter_rater_reliability(pipeline_outputs)
+            for m in pipeline_results:
+                m.inter_rater_reliability = irr
             results["full_pipeline"] = pipeline_results
 
+        self._tracker.finish()
         return ComparisonReport(results=results, system_names=list(results.keys()))
 
     def _log_to_wandb(self, system_name: str, case_id: str, metrics: MetricsResult) -> None:

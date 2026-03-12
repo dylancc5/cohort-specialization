@@ -1,4 +1,7 @@
-"""DPO (Direct Preference Optimization) trainer for local open-weight models."""
+"""DPO (Direct Preference Optimization) trainer for local open-weight models.
+
+# Status: fully implemented
+"""
 
 from __future__ import annotations
 

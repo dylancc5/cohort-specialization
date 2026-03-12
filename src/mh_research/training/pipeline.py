@@ -19,6 +19,7 @@ from src.mh_research.training.curriculum import CurriculumManager
 from src.mh_research.training.peft_trainer import PEFTTrainer
 from src.mh_research.training.rag_seeder import RAGSeeder, SeedingResult
 from src.mh_research.training.reasoning_trainer import ReasoningTrainer
+from src.mh_research.utils.experiment_tracker import ExperimentTracker
 
 logger = structlog.get_logger(__name__)
 
@@ -56,6 +57,8 @@ class TrainingPipeline:
         reasoning_trainer: ReasoningTrainer,
         calibration_trainer: CalibrationTrainer,
         checkpoint_dir: str = "data/checkpoints",
+        tracker: ExperimentTracker | None = None,
+        registry: Any | None = None,
     ):
         self._config = config
         self._curriculum = curriculum
@@ -66,6 +69,8 @@ class TrainingPipeline:
         self._calibration_trainer = calibration_trainer
         self._checkpoint_dir = Path(checkpoint_dir)
         self._checkpoint_dir.mkdir(parents=True, exist_ok=True)
+        self._tracker = tracker
+        self._registry = registry
         # Set before run() to provide real preference pairs for Phase 4 DPO training.
         self.consensus_results: list[ConsensusResult] = []
 
@@ -108,11 +113,15 @@ class TrainingPipeline:
 
             result = runner(cases)
             phase_results[phase] = result
+            if phase in (1, 4) and isinstance(result, dict):
+                self._load_adapters_into_registry(result, run_label=f"phase{phase}")
             self._save_checkpoint(phase, result)
             ckpt_path = str(self._checkpoint_dir / f"phase_{phase}.json")
             checkpoint_paths[phase] = ckpt_path
             phases_completed.append(phase)
             logger.info("pipeline_phase_done", phase=phase)
+            if self._tracker:
+                self._tracker.log({"phase": phase, "status": 1}, step=phase)
 
         total_time = time.monotonic() - t_start
         logger.info(
@@ -158,8 +167,29 @@ class TrainingPipeline:
                         dataset=dataset,
                         run_name=f"{model_cfg.name}_{level}",
                     )
+                elif model_cfg.provider == "openai":
+                    try:
+                        job = self._api_finetuner.fine_tune_openai(
+                            dataset=dataset,
+                            base_model=model_cfg.model_id,
+                            suffix=f"mh-{model_cfg.name}-{level}",
+                        )
+                    except Exception as e:
+                        logger.warning(
+                            "phase1_openai_finetune_failed",
+                            model=model_cfg.name,
+                            error=str(e),
+                            note="Falling back to stub.",
+                        )
+                        from src.mh_research.config.types import FineTuneJob
+                        job = FineTuneJob(
+                            job_id=f"api-failed-{model_cfg.name}-{level}",
+                            model_name=model_cfg.model_id,
+                            status="failed",
+                            error=str(e),
+                        )
                 else:
-                    # API model — would use APIFineTuner in real mode
+                    # Anthropic/Gemini fine-tuning not yet available via API
                     from src.mh_research.config.types import FineTuneJob
                     job = FineTuneJob(
                         job_id=f"api-stub-{model_cfg.name}-{level}",
@@ -168,20 +198,110 @@ class TrainingPipeline:
                     )
                 results[f"{model_cfg.name}_{level}"] = job
 
+            if training_cfg.cross_model_observation:
+                adapter_paths = [j.adapter_path for j in results.values() if j.adapter_path]
+                logger.info(
+                    "phase1_cross_model_observation",
+                    level=level,
+                    adapter_paths=adapter_paths,
+                )
+                # Merge adapter paths into dataset metadata so downstream phases know about it
+                dataset = dataset.model_copy(
+                    update={"examples": [
+                        {**ex, "_cross_adapters": adapter_paths} for ex in dataset.examples
+                    ]}
+                )
+
+        # Apply knowledge_strategy sequencing (real training only)
+        if not self._config.mock_mode:
+            results = self._apply_knowledge_strategy(results, dataset)
+
+        if self._tracker:
+            self._tracker.log({"phase1_models_trained": len(results)})
+        return results
+
+    def _apply_knowledge_strategy(
+        self, results: dict[str, Any], dataset: Any
+    ) -> dict[str, Any]:
+        """Apply knowledge_strategy sequencing after per-model PEFT runs.
+
+        - separate (default): no-op — models already trained independently
+        - shared: chain adapter initializations teacher→student style
+          (each model initializes from the previous model's adapter)
+        - hybrid: run one additional joint fine-tuning pass over merged adapter outputs
+        """
+        strategy = self._config.training.knowledge_strategy
+        if strategy == "separate":
+            return results
+
+        if strategy == "shared":
+            # Teacher-student: pass each adapter as init checkpoint to the next model
+            model_keys = list(results.keys())
+            for i in range(1, len(model_keys)):
+                teacher_key = model_keys[i - 1]
+                student_key = model_keys[i]
+                teacher_job = results[teacher_key]
+                student_job = results[student_key]
+                if not getattr(teacher_job, "adapter_path", None):
+                    continue
+                student_model_id = student_job.model_name if hasattr(student_job, "model_name") else student_key.split("_")[0]
+                logger.info(
+                    "phase1_shared_kd",
+                    teacher=teacher_key,
+                    student=student_key,
+                    adapter=teacher_job.adapter_path,
+                )
+                new_job = self._peft_trainer.train(
+                    model_id=student_model_id,
+                    dataset=dataset,
+                    run_name=f"{student_key}_shared_init",
+                    init_adapter_path=teacher_job.adapter_path,
+                )
+                results[student_key] = new_job
+            return results
+
+        if strategy == "hybrid":
+            # Hybrid: separate already done; run one joint pass on all succeeded adapters
+            succeeded_adapters = [
+                j.adapter_path for j in results.values()
+                if getattr(j, "adapter_path", None) and getattr(j, "status", "") == "succeeded"
+            ]
+            if succeeded_adapters:
+                logger.info("phase1_hybrid_joint_pass", adapters=len(succeeded_adapters))
+                joint_job = self._peft_trainer.train(
+                    model_id="joint",
+                    dataset=dataset,
+                    run_name="phase1_hybrid_joint",
+                    init_adapter_path=succeeded_adapters[0],
+                )
+                results["joint_hybrid"] = joint_job
+            return results
+
         return results
 
     def _run_phase2(self, cases: list[DomainCase]) -> SeedingResult:
-        """Run RAG seeding."""
+        """Run RAG seeding. Injects normative reference documents when include_normative_data=True."""
         source_docs = [c.raw_input for c in cases]
         doc_ids = [c.case_id for c in cases]
 
+        normative_docs = self._build_normative_docs() if self._config.rag.include_normative_data else None
+
         if self._rag_seeder._mock_mode:
-            # In mock mode, use the synthetic demo seeder
+            # In mock mode, use the synthetic demo seeder then append normative docs
             self._rag_seeder.seed_synthetic_demo(self._config.domain)
+            norm_count = len(normative_docs) if normative_docs else 0
+            if normative_docs:
+                norm_ids = [f"norm_{i}" for i in range(norm_count)]
+                norm_meta = [{"domain": self._config.domain, "source": "normative_reference"}
+                             for _ in normative_docs]
+                self._rag_seeder._vs.add_documents(
+                    self._config.domain, normative_docs, norm_ids, norm_meta
+                )
+                logger.info("phase2_normative_docs_added", count=norm_count)
             from src.mh_research.training.rag_seeder import SeedingResult
             return SeedingResult(
                 domain=self._config.domain,
-                documents_added=len(cases),
+                documents_added=len(cases) + norm_count,
                 entities_added=0,
                 relations_added=0,
                 iterations_run=1,
@@ -193,8 +313,70 @@ class TrainingPipeline:
                 domain=self._config.domain,
                 source_documents=source_docs,
                 doc_ids=doc_ids,
+                normative_docs=normative_docs,
             )
         )
+
+    def _build_normative_docs(self) -> list[str]:
+        """Convert domain normative constants into RAG-ready document strings."""
+        if self._config.domain != "neuropsychology":
+            return []
+        from src.mh_research.domains.neuropsychology.guidelines import (
+            DSM5_NEUROCOGNITIVE,
+            TMT_NORMS,
+            STANDARD_SCORE_CLASSIFICATIONS,
+            MILD_TBI_TYPICAL_PROFILE,
+            WAIS_IV_INTERPRETATION,
+        )
+        docs = []
+
+        # DSM-5 diagnostic criteria
+        for disorder, data in DSM5_NEUROCOGNITIVE.items():
+            code = data.get("code", "")
+            criteria = " ".join(
+                f"{k}: {v}" for k, v in data.items() if k != "code"
+            )
+            docs.append(
+                f"DSM-5 {disorder.replace('_', ' ').title()} (Code: {code}): {criteria}"
+            )
+
+        # TMT norms
+        docs.append(
+            f"Trail Making Test (TMT) Normative Reference: "
+            f"Part A average {TMT_NORMS['Part_A_avg_seconds']}s, "
+            f"Part B average {TMT_NORMS['Part_B_avg_seconds']}s. "
+            f"B/A ratio >{TMT_NORMS['B_over_A_ratio_normal_max']} suggests executive dysfunction."
+        )
+
+        # Standard score classifications
+        score_text = "; ".join(
+            f"{r.start}-{r.stop - 1}: {label}"
+            for r, label in STANDARD_SCORE_CLASSIFICATIONS.items()
+        )
+        docs.append(f"Standard Score Classification Reference: {score_text}.")
+
+        # Mild TBI profile
+        profile = MILD_TBI_TYPICAL_PROFILE
+        docs.append(
+            f"Mild TBI Neuropsychological Profile: "
+            f"Commonly impaired: {', '.join(profile['commonly_impaired'])}. "
+            f"Typically preserved: {', '.join(profile['typically_preserved'])}. "
+            f"Variable: {', '.join(profile['variable'])}. "
+            f"Confounds: {', '.join(profile['confounds_to_consider'])}. "
+            f"Recovery: {profile['expected_recovery']}."
+        )
+
+        # WAIS-IV index abbreviations
+        abbrevs = ", ".join(
+            f"{k}={v}" for k, v in WAIS_IV_INTERPRETATION["index_abbreviations"].items()
+        )
+        tbi_sensitive = ", ".join(WAIS_IV_INTERPRETATION["tbi_sensitive_indices"])
+        docs.append(
+            f"WAIS-IV Index Reference: {abbrevs}. "
+            f"TBI-sensitive indices (most commonly impaired): {tbi_sensitive}."
+        )
+
+        return docs
 
     def _run_phase3(self, cases: list[DomainCase]) -> dict[str, FineTuneJob]:
         """Run reasoning pattern training for all models."""
@@ -206,6 +388,11 @@ class TrainingPipeline:
             expert_traces=expert_traces,
             domain=self._config.domain,
         )
+        if self._config.training.joint_training:
+            logger.info("phase3_joint_training", models=[m.name for m in self._config.models])
+            merged_job = self._reasoning_trainer.train(model_name="joint", dataset=dataset)
+            return {"joint": merged_job}
+
         for model_cfg in self._config.models:
             job = self._reasoning_trainer.train(
                 model_name=model_cfg.name,
@@ -246,6 +433,38 @@ class TrainingPipeline:
             job = self._calibration_trainer.train(model_cfg, dataset, run_name="phase4")
             results[model_cfg.name] = job
         return results
+
+    def _load_adapters_into_registry(
+        self, phase_results: dict[str, Any], run_label: str
+    ) -> None:
+        """Hot-load any successfully trained LoRA adapters into the inference registry.
+
+        Safe to call when registry is None (training-only runs) or when the vLLM
+        server is not running — failures are logged as warnings, not errors.
+        """
+        if self._registry is None:
+            return
+        for key, job in phase_results.items():
+            if not hasattr(job, "status") or job.status != "succeeded":
+                continue
+            if not getattr(job, "adapter_path", None):
+                continue
+            # key is "{model_name}_{level}" for phase 1, or model_name for phase 4
+            model_name = key.split("_")[0]
+            try:
+                client = self._registry.get_client(model_name)
+                if client.supports_local_peft() and hasattr(client, "load_adapter"):
+                    client.load_adapter(
+                        adapter_path=job.adapter_path,
+                        adapter_name=f"{run_label}_{key}",
+                    )
+            except Exception as e:
+                logger.warning(
+                    "adapter_load_skipped",
+                    model=model_name,
+                    adapter_path=job.adapter_path,
+                    error=str(e),
+                )
 
     def _has_checkpoint(self, phase: int) -> bool:
         """Check if a phase checkpoint file exists."""

@@ -33,16 +33,19 @@ models:
     max_tokens: 4096
     temperature: 0.7
 
+  # Local models served via vLLM. No data leaves the machine.
+  # Start vLLM: python -m vllm.entrypoints.openai.api_server --model <model_id> --enable-lora
+  # For HPC: ssh -L 8000:localhost:8000 user@hpc-node, then vLLM runs on the remote GPU.
   - name: llama
     provider: local
-    model_id: ollama/llama3.1
+    model_id: meta-llama/Llama-3.1-8B-Instruct
     role: pattern_matcher
     max_tokens: 4096
     temperature: 0.7
 
   - name: mixtral
     provider: local
-    model_id: ollama/mixtral
+    model_id: mistralai/Mixtral-8x7B-Instruct-v0.1
     role: ensemble_thinker
     max_tokens: 4096
     temperature: 0.7
@@ -78,11 +81,14 @@ rag:
   top_k: 5
   graph_max_hops: 2
   collection_prefix: mh_research
+  include_normative_data: true   # Wire normative test data constants (NORM) into RAG seeding
 
 mlflow:
+  enabled: false
   tracking_uri: mlruns
   experiment_name: mh_pipeline
 
 wandb:
+  enabled: false
   project: mh-agentic-research
   tags: [research, multi-agent, neuropsychology]

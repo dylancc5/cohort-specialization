@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -23,6 +23,7 @@ class ModelConfig(BaseModel):
     max_tokens: int = 4096
     temperature: float = 0.7
     is_mock: bool = False
+    metadata: dict[str, Any] = Field(default_factory=dict)
 
 
 class LoRAConfig(BaseModel):
@@ -99,6 +100,7 @@ class RAGConfig(BaseModel):
     top_k: int = 5
     graph_max_hops: int = 2
     collection_prefix: str = "mh_research"
+    include_normative_data: bool = True  # Inject domain normative constants into RAG on seeding
 
 
 class PipelineConfig(BaseModel):
@@ -112,3 +114,5 @@ class PipelineConfig(BaseModel):
     training: TrainingConfig = Field(default_factory=TrainingConfig)
     consensus: ConsensusConfig = Field(default_factory=ConsensusConfig)
     rag: RAGConfig = Field(default_factory=RAGConfig)
+    mlflow: Optional[dict] = None
+    wandb: Optional[dict] = None

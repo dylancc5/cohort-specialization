@@ -44,6 +44,9 @@ training = [
     "accelerate>=1.0.0",
     "trl>=0.12.0",
 ]
+serving = [
+    "vllm>=0.4.0",
+]
 dev = [
     "pytest>=9.0.0",
     "pytest-asyncio>=0.24.0",
@@ -67,6 +70,9 @@ packages = ["src/mh_research"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+markers = [
+    "integration: mark test as real-mode integration test requiring live API keys",
+]
 
 [tool.ruff]
 line-length = 100

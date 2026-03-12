@@ -46,7 +46,7 @@ class FineTuneJob(BaseModel):
 
     job_id: str
     model_name: str
-    status: Literal["pending", "running", "succeeded", "failed", "stub"]
+    status: Literal["pending", "running", "succeeded", "failed", "stub", "not_available"]
     adapter_path: str | None = None
     error: str | None = None
 

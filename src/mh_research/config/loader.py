@@ -95,9 +95,10 @@ def load_config(
     domain = domain_override or data.get("domain", "neuropsychology")
     data["domain"] = domain
 
-    # Load and merge domain-specific config only when explicitly requested
-    if domain_override is not None:
-        domain_config_path = Path("configs/domains") / f"{domain}.yaml"
+    # Load domain config if: (a) domain_override was passed, OR (b) config's own domain field is set
+    effective_domain = domain_override or data.get("domain")
+    if effective_domain and effective_domain != "default":
+        domain_config_path = Path("configs/domains") / f"{effective_domain}.yaml"
         if domain_config_path.exists():
             with domain_config_path.open() as fh:
                 domain_data: dict[str, Any] = yaml.safe_load(fh) or {}
@@ -110,7 +111,7 @@ def load_config(
     if overrides:
         data.update(overrides)
 
-    # Strip keys not in PipelineConfig (e.g. mlflow, wandb, report, evaluation)
+    # Strip keys not in PipelineConfig (e.g. report, evaluation)
     known_keys = PipelineConfig.model_fields.keys()
     data = {k: v for k, v in data.items() if k in known_keys}
 

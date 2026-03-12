@@ -109,13 +109,23 @@ class RAGSeeder:
         source_documents: list[str],
         doc_ids: list[str],
         max_iterations: int = 3,
+        normative_docs: list[str] | None = None,
     ) -> SeedingResult:
         """
         Iteratively add documents to the knowledge base.
         Each iteration: searcher identifies gaps → evaluator scores candidates → curator adds best.
 
+        normative_docs: optional pre-formatted normative reference strings (from NORM data layer)
+        that are appended to the document batch before seeding. Sourced from domain guidelines
+        constants (e.g. TMT_NORMS, WAIS_IV_INTERPRETATION, DSM5_NEUROCOGNITIVE).
+
         In mock_mode: skip LLM calls, add all documents directly, return SeedingResult.
         """
+        if normative_docs:
+            norm_ids = [f"norm_{i}" for i in range(len(normative_docs))]
+            source_documents = source_documents + normative_docs
+            doc_ids = doc_ids + norm_ids
+
         if self._mock_mode:
             return await self._seed_mock(domain, source_documents, doc_ids)
         return await self._seed_real(domain, source_documents, doc_ids, max_iterations)
@@ -127,7 +137,10 @@ class RAGSeeder:
         doc_ids: list[str],
     ) -> SeedingResult:
         """Mock mode: add all documents directly without LLM evaluation."""
-        metadatas = [{"domain": domain, "source": "mock"} for _ in source_documents]
+        metadatas = [
+            {"domain": domain, "source": "normative_reference" if did.startswith("norm_") else "mock"}
+            for did in doc_ids
+        ]
         self._vs.add_documents(domain, source_documents, doc_ids, metadatas)
         logger.info("rag_seeder_mock", domain=domain, documents=len(source_documents))
         return SeedingResult(

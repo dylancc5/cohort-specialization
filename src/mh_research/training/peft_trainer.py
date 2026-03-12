@@ -1,4 +1,4 @@
-"""LoRA/QLoRA PEFT fine-tuning stub for local open-source models."""
+"""LoRA/QLoRA PEFT fine-tuning for local open-source models."""
 
 from __future__ import annotations
 
@@ -17,16 +17,8 @@ class PEFTTrainer:
     """
     LoRA/QLoRA fine-tuning for local open-source models.
 
-    CURRENT STATUS: STUB
-    Actual training requires GPU hardware. This module logs what would happen
-    and returns a dummy adapter path. Replace with real implementation when
-    running on GPU-equipped hardware.
-
-    To actually train:
-    1. Ensure `pip install mh-research[training]` is done
-    2. Have CUDA-capable GPU with >=16GB VRAM
-    3. Set mock_mode=False in config
-    4. Run: python scripts/run_training.py --phase 1 --model llama
+    Requires GPU hardware and pip install mh-research[training].
+    Falls back to stub mode if training deps not installed.
     """
 
     def __init__(self, lora_config: LoRAConfig, output_dir: str = "data/adapters"):
@@ -38,34 +30,138 @@ class PEFTTrainer:
         model_id: str,
         dataset: FineTuneDataset,
         run_name: str = "peft_run",
+        init_adapter_path: str | None = None,
     ) -> FineTuneJob:
         """
-        STUB: Log training parameters and return dummy job.
-        Real implementation: load model with BitsAndBytes quantization,
-        attach LoRA adapters via PEFT, run training loop with HuggingFace Trainer.
+        Run LoRA fine-tuning on a local model.
+
+        init_adapter_path: optional path to a previously trained adapter to use as initialization
+        (used by knowledge_strategy="shared" and "hybrid" for teacher-student distillation).
+
+        Requires GPU + pip install mh-research[training].
+        Falls back to stub mode if torch/peft not available.
         """
-        logger.info(
-            "peft_train_stub",
-            model_id=model_id,
-            dataset=dataset.name,
-            lora_rank=self._lora_config.rank,
-            num_epochs=self._lora_config.num_epochs,
-            note="STUB: actual LoRA training requires GPU. See docstring.",
-        )
         adapter_path = str(self._output_dir / f"{run_name}_{dataset.name}_adapter")
+        try:
+            return self._run_train(model_id, dataset, adapter_path, run_name, init_adapter_path)
+        except ImportError as e:
+            logger.warning(
+                "peft_import_error",
+                error=str(e),
+                note="Install mh-research[training] for PEFT. Falling back to stub.",
+            )
+            return FineTuneJob(
+                job_id=f"local-peft-{run_name}",
+                model_name=model_id,
+                status="stub",
+                adapter_path=adapter_path,
+            )
+        except Exception as e:
+            logger.warning("peft_training_error", error=str(e), note="PEFT training failed.")
+            return FineTuneJob(
+                job_id=f"local-peft-{run_name}",
+                model_name=model_id,
+                status="failed",
+                adapter_path=adapter_path,
+                error=str(e),
+            )
+
+    def _run_train(
+        self,
+        model_id: str,
+        dataset: FineTuneDataset,
+        adapter_path: str,
+        run_name: str,
+        init_adapter_path: str | None = None,
+    ) -> FineTuneJob:
+        """Actual LoRA training implementation."""
+        import torch
+        from datasets import Dataset
+        from peft import LoraConfig, PeftModel, TaskType, get_peft_model
+        from transformers import AutoModelForCausalLM, AutoTokenizer, Trainer, TrainingArguments
+
+        logger.info(
+            "peft_training_start",
+            model=model_id,
+            examples=len(dataset.examples),
+            init_adapter=init_adapter_path,
+        )
+
+        tokenizer = AutoTokenizer.from_pretrained(model_id)
+        if tokenizer.pad_token is None:
+            tokenizer.pad_token = tokenizer.eos_token
+
+        model = AutoModelForCausalLM.from_pretrained(
+            model_id, torch_dtype=torch.bfloat16, device_map="auto"
+        )
+
+        if init_adapter_path:
+            # Initialize from a previous adapter (teacher-student / hybrid strategy)
+            model = PeftModel.from_pretrained(model, init_adapter_path, is_trainable=True)
+            logger.info("peft_init_from_adapter", adapter=init_adapter_path)
+        else:
+            peft_config = LoraConfig(
+                r=self._lora_config.rank,
+                lora_alpha=self._lora_config.alpha,
+                lora_dropout=self._lora_config.dropout,
+                bias=self._lora_config.bias,
+                task_type=TaskType.CAUSAL_LM,
+                target_modules=self._lora_config.target_modules,
+            )
+            model = get_peft_model(model, peft_config)
+
+        hf_dataset = Dataset.from_list(dataset.examples)
+
+        def tokenize(batch):
+            combined = [p + c for p, c in zip(batch["prompt"], batch["completion"])]
+            return tokenizer(combined, truncation=True, max_length=1024, padding="max_length")
+
+        hf_dataset = hf_dataset.map(tokenize, batched=True)
+
+        args = TrainingArguments(
+            output_dir=adapter_path,
+            num_train_epochs=self._lora_config.num_epochs,
+            per_device_train_batch_size=self._lora_config.batch_size,
+            gradient_accumulation_steps=self._lora_config.gradient_accumulation_steps,
+            learning_rate=self._lora_config.learning_rate,
+            bf16=torch.cuda.is_available(),
+            logging_steps=10,
+            save_steps=100,
+            run_name=run_name,
+        )
+        trainer = Trainer(model=model, args=args, train_dataset=hf_dataset)
+        trainer.train()
+        model.save_pretrained(adapter_path)
+
+        logger.info("peft_training_complete", model=model_id, adapter_path=adapter_path)
+
         return FineTuneJob(
             job_id=f"local-peft-{run_name}",
             model_name=model_id,
-            status="stub",
+            status="succeeded",
             adapter_path=adapter_path,
         )
 
     def load_adapter(self, model_id: str, adapter_path: str) -> Any:
-        """
-        STUB: Load a previously trained LoRA adapter.
-        Real: use peft.PeftModel.from_pretrained(base_model, adapter_path)
-        """
-        raise NotImplementedError(
-            "Loading LoRA adapters requires the [training] extras and GPU hardware. "
-            "Install with: pip install 'mh-research[training]'"
-        )
+        """Load a previously trained LoRA adapter onto a base model."""
+        try:
+            import torch
+            from peft import PeftModel
+            from transformers import AutoModelForCausalLM
+
+            base = AutoModelForCausalLM.from_pretrained(
+                model_id, torch_dtype=torch.bfloat16, device_map="auto"
+            )
+            return PeftModel.from_pretrained(base, adapter_path)
+        except ImportError as e:
+            logger.warning(
+                "peft_load_adapter_import_error",
+                error=str(e),
+                note="Install mh-research[training] to load adapters.",
+            )
+            raise NotImplementedError(
+                "Loading LoRA adapters requires the [training] extras. "
+                "Install with: pip install 'mh-research[training]'"
+            ) from e
+        except Exception as e:
+            raise RuntimeError(f"Failed to load adapter '{adapter_path}': {e}") from e
