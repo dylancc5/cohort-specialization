@@ -28,17 +28,21 @@ console = Console()
 @click.option("--mock/--no-mock", default=True, help="Use mock LLM clients (no API keys needed)")
 @click.option("--verbose", is_flag=True, help="Show detailed output")
 @click.option("--config", default="configs/default.yaml", help="Config file path")
-def main(mock: bool, verbose: bool, config: str):
+@click.option("--manifest/--no-manifest", default=True, help="Save reproducibility manifest to results/")
+@click.option("--figures", is_flag=True, default=False, help="Generate whitepaper figures to results/figures/")
+def main(mock: bool, verbose: bool, config: str, manifest: bool, figures: bool):
     """Run the multi-agent neuropsychology pipeline demo."""
-    asyncio.run(_run_demo(mock, verbose, config))
+    asyncio.run(_run_demo(mock, verbose, config, manifest, figures))
 
-async def _run_demo(mock: bool, verbose: bool, config_path: str):
+async def _run_demo(mock: bool, verbose: bool, config_path: str, save_manifest: bool = True, gen_figures: bool = False):
     from src.mh_research.utils import configure_logging
     from src.mh_research.config.loader import load_config
     from src.mh_research.orchestration.pipeline_runner import PipelineRunner
     from src.mh_research.domains.neuropsychology import CaseLoader
     from src.mh_research.evaluation import EvaluationHarness
     from src.mh_research.evaluation.reporter import ResultsReporter
+    from src.mh_research.evaluation.run_manifest import ManifestBuilder
+    from src.mh_research.evaluation.stats import generate_statistical_report
 
     configure_logging(level="DEBUG" if verbose else "INFO", format="console")
 
@@ -52,6 +56,7 @@ async def _run_demo(mock: bool, verbose: bool, config_path: str):
     console.print("\n[bold]Step 1/6:[/bold] Loading configuration...")
     cfg = load_config(config_path)
     cfg = cfg.model_copy(update={"mock_mode": mock})
+    manifest_builder = ManifestBuilder(cfg) if save_manifest else None
     console.print(f"  Mode: {'[yellow]MOCK[/yellow]' if mock else '[green]REAL API[/green]'}")
     console.print(f"  Domain: {cfg.domain}")
     console.print(f"  Models: {[m.name for m in cfg.models]}")
@@ -137,13 +142,82 @@ async def _run_demo(mock: bool, verbose: bool, config_path: str):
         console.print(f"  Guideline adherence:   {metrics.guideline_adherence:.3f}")
         console.print(f"  Hallucination rate:    {metrics.hallucination_rate:.3f} (lower=better)")
         console.print(f"  Overall score:         {metrics.overall_score:.3f}")
+
+        # Record case in manifest (with metrics)
+        if manifest_builder is not None:
+            manifest_builder.record_case(output, metrics)
+
     except Exception as e:
         if verbose:
             console.print(f"  [yellow]Baseline comparison skipped: {e}[/yellow]")
 
+        # Record case without metrics on error
+        if manifest_builder is not None:
+            manifest_builder.record_case(output)
+
     # Audit trail
     if output.audit_trail_path:
         console.print(f"\n  Audit trail saved: {output.audit_trail_path}")
+
+    # Save reproducibility manifest
+    if manifest_builder is not None:
+        try:
+            from pathlib import Path as _Path
+            manifest = manifest_builder.build(data_paths=[_Path("data/cases")] if _Path("data/cases").exists() else [])
+            manifest_path = ManifestBuilder.save(manifest, _Path("results"))
+            console.print(f"\n  Manifest saved: {manifest_path}")
+            console.print(f"  Git commit: {manifest.git_commit[:12]}")
+            console.print(f"  Total tokens used: {manifest.total_tokens}")
+        except Exception as e:
+            if verbose:
+                console.print(f"  [yellow]Manifest save failed: {e}[/yellow]")
+
+    # Statistical summary (informational — single case produces CI but no comparisons)
+    try:
+        from src.mh_research.evaluation.harness import ComparisonReport
+        from src.mh_research.evaluation.metrics import MetricsResult, compute_all_metrics
+        if manifest_builder and manifest_builder._records:
+            # Build a minimal single-system report for stats display
+            _gt = {"dsm5_code": "331.83", "diagnosis": "", "category": "neurocognitive"}
+            _m = compute_all_metrics(output, _gt)
+            _report = ComparisonReport(
+                results={"full_pipeline": [_m]},
+                system_names=["full_pipeline"],
+            )
+            stat_reports = generate_statistical_report(_report)
+            if stat_reports:
+                reporter = ResultsReporter()
+                reporter.print_stats_summary(stat_reports)
+    except Exception as e:
+        if verbose:
+            console.print(f"  [yellow]Stats summary skipped: {e}[/yellow]")
+
+    # Optional figure generation
+    if gen_figures:
+        try:
+            from pathlib import Path as _Path
+            from src.mh_research.evaluation.figures import FigureGenerator
+            fig_dir = _Path("results/figures")
+            gen = FigureGenerator(fig_dir)
+            _gt = {"dsm5_code": "331.83", "diagnosis": "", "category": "neurocognitive"}
+            from src.mh_research.evaluation.metrics import compute_all_metrics
+            _m = compute_all_metrics(output, _gt)
+            from src.mh_research.evaluation.harness import ComparisonReport
+            _report = ComparisonReport(
+                results={"full_pipeline": [_m]},
+                system_names=["full_pipeline"],
+            )
+            _stat_reports = generate_statistical_report(_report)
+            csv_path = gen.main_results_table(_report, _stat_reports)
+            cal_path = gen.calibration_plot(
+                [output.confidence],
+                [output.consensus.agreement_score > 0.5],
+            )
+            console.print(f"\n  Figures saved to: {fig_dir}/")
+            console.print(f"    {csv_path.name}, {cal_path.name}")
+        except Exception as e:
+            if verbose:
+                console.print(f"  [yellow]Figure generation skipped: {e}[/yellow]")
 
     console.print(Panel.fit(
         "[bold green]Demo complete![/bold green]\n"

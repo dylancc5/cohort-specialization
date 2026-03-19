@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from src.mh_research.evaluation.harness import ComparisonReport
+    from src.mh_research.evaluation.stats import StatisticalReport
 
 
 class ResultsReporter:
@@ -68,6 +69,72 @@ class ResultsReporter:
             console.print(table)
         except ImportError:
             report.print_table()
+
+    def print_stats_summary(self, stat_reports: "list[StatisticalReport]") -> None:
+        """Print a statistical summary table with CIs, p-values, and effect sizes.
+
+        Uses Rich when available; falls back to plain text.
+        Significance markers: * p<0.05, ** p<0.01.
+        """
+        if not stat_reports:
+            print("No statistical reports to display.")
+            return
+
+        try:
+            from rich.console import Console
+            from rich.table import Table
+
+            console = Console()
+            table = Table(
+                title="Statistical Summary (mean ± 95% CI)",
+                show_header=True,
+                header_style="bold cyan",
+            )
+            table.add_column("System", style="cyan", no_wrap=True)
+            table.add_column("N", justify="right")
+            table.add_column("Overall (mean±CI)", justify="right")
+            table.add_column("Accuracy (mean±CI)", justify="right")
+            table.add_column("Completeness (mean±CI)", justify="right")
+            table.add_column("vs Baseline (p / d)", justify="right")
+
+            for sr in stat_reports:
+                overall = sr.metric_stats.get("overall_score")
+                accuracy = sr.metric_stats.get("diagnostic_accuracy")
+                completeness = sr.metric_stats.get("report_completeness")
+
+                def _fmt(ms) -> str:
+                    if ms is None:
+                        return "—"
+                    return f"{ms.mean:.3f} [{ms.ci_lower:.3f}, {ms.ci_upper:.3f}]"
+
+                # Build comparison string (first comparison only for brevity)
+                vs_str = "—"
+                if sr.comparisons:
+                    c = sr.comparisons[0]
+                    sig = "**" if c.p_value < 0.01 else ("*" if c.significant else "")
+                    vs_str = f"p={c.p_value:.3f}{sig} / d={c.cohens_d:+.2f}"
+
+                table.add_row(
+                    sr.system,
+                    str(sr.n_cases),
+                    _fmt(overall),
+                    _fmt(accuracy),
+                    _fmt(completeness),
+                    vs_str,
+                )
+
+            console.print(table)
+
+        except ImportError:
+            # Plain text fallback
+            print("\n=== Statistical Summary (mean ± 95% CI) ===")
+            for sr in stat_reports:
+                print(f"\n{sr.system} (N={sr.n_cases})")
+                for metric, ms in sr.metric_stats.items():
+                    print(f"  {metric}: {ms.mean:.3f} [{ms.ci_lower:.3f}, {ms.ci_upper:.3f}] (std={ms.std:.3f})")
+                for c in sr.comparisons:
+                    sig = "**" if c.p_value < 0.01 else ("*" if c.significant else "")
+                    print(f"  vs {c.baseline}: p={c.p_value:.3f}{sig}, d={c.cohens_d:+.2f}")
 
     def log_to_wandb(self, report: "ComparisonReport", run_name: str = "eval") -> None:
         """Log all metrics to W&B as a summary table."""
