@@ -1,0 +1,19 @@
+domain_overrides:
+  rag:
+    top_k: 8
+    domain_filters:
+      - financial_statements
+      - accounting_standards
+      - gaap
+      - ifrs
+  consensus:
+    threshold: 0.80
+    max_rounds: 5
+  evaluation:
+    required_sections:
+      - revenue_analysis
+      - cost_structure
+      - risk_factors
+      - compliance
+      - recommendations
+      - forecasting

@@ -11,7 +11,7 @@ class ModelConfig(BaseModel):
     """Configuration for a single LLM agent in the cohort."""
 
     name: str
-    provider: Literal["openai", "anthropic", "google", "local"]
+    provider: Literal["openai", "anthropic", "google", "qwen", "deepseek", "local"]
     model_id: str
     role: Literal[
         "analytical_reasoner",
@@ -103,6 +103,17 @@ class RAGConfig(BaseModel):
     include_normative_data: bool = True  # Inject domain normative constants into RAG on seeding
 
 
+class RewardConfig(BaseModel):
+    """Configuration for the RewardProcessor feedback loop."""
+
+    enabled: bool = True
+    rolling_window: int = 10
+    retraining_threshold: float = 0.4
+    accuracy_delta_scale: float = 0.5
+    expert_feedback_weight: float = 2.0
+    min_cases_before_retraining: int = 5
+
+
 class PipelineConfig(BaseModel):
     """Top-level pipeline configuration — composes all sub-configs."""
 
@@ -114,5 +125,6 @@ class PipelineConfig(BaseModel):
     training: TrainingConfig = Field(default_factory=TrainingConfig)
     consensus: ConsensusConfig = Field(default_factory=ConsensusConfig)
     rag: RAGConfig = Field(default_factory=RAGConfig)
+    reward: RewardConfig = Field(default_factory=RewardConfig)
     mlflow: Optional[dict] = None
     wandb: Optional[dict] = None

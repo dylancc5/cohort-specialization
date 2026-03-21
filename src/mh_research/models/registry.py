@@ -47,15 +47,19 @@ class ModelRegistry:
 
         # Lazy imports — only load provider clients when actually needed
         from src.mh_research.models.claude import ClaudeClient
+        from src.mh_research.models.deepseek import DeepSeekClient
         from src.mh_research.models.gemini import GeminiClient
         from src.mh_research.models.gpt4 import GPT4Client
         from src.mh_research.models.llama import LlamaClient
         from src.mh_research.models.mixtral import MixtralClient
+        from src.mh_research.models.qwen import QwenClient
 
         provider_map = {
             "openai": GPT4Client,
             "anthropic": ClaudeClient,
             "google": GeminiClient,
+            "qwen": QwenClient,
+            "deepseek": DeepSeekClient,
         }
         local_map = {
             "llama": LlamaClient,

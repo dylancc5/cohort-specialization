@@ -18,6 +18,25 @@ def consensus_config():
 
 # ── Data fixtures ─────────────────────────────────────────────────────────────
 
+@pytest.fixture
+def sample_messages():
+    """Sample ChatMessage list for model testing."""
+    from src.mh_research.config.types import ChatMessage
+    return [
+        ChatMessage(role="system", content="You are a specialist analyst."),
+        ChatMessage(role="user", content="Analyze this case."),
+    ]
+
+@pytest.fixture
+def sample_dataset():
+    """Sample FineTuneDataset for training tests."""
+    from src.mh_research.config.types import FineTuneDataset
+    return FineTuneDataset(
+        name="test_dataset",
+        domain="neuropsychology",
+        examples=[{"prompt": "test", "completion": "result"}],
+    )
+
 @pytest.fixture(scope="session")
 def sample_case():
     """Load the demo neuropsych case."""

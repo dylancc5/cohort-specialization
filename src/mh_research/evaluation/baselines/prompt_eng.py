@@ -63,7 +63,7 @@ class PromptEngineeringBaseline:
     def name(self) -> str:  # type: ignore[override]
         return f"prompt_engineering_{self._variant}"
 
-    async def run_case(self, case: DomainCase) -> PipelineOutput:
+    async def run(self, case: DomainCase) -> PipelineOutput:
         """Generate report with carefully engineered prompt, no RAG."""
         start = time.monotonic()
 

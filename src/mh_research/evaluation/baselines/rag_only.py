@@ -31,7 +31,7 @@ class RAGOnlyBaseline:
         self._vs = vector_store
         self._llm = llm_client
 
-    async def run_case(self, case: DomainCase) -> PipelineOutput:
+    async def run(self, case: DomainCase) -> PipelineOutput:
         """Run the RAG-only baseline on a single case.
 
         1. Query vector store for top-5 relevant chunks

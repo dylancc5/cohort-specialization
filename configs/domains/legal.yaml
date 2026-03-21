@@ -1,0 +1,21 @@
+domain_overrides:
+  rag:
+    top_k: 7
+    domain_filters:
+      - legal
+      - contracts
+      - commercial_law
+  consensus:
+    threshold: 0.75   # Slightly lower — legal interpretation has more inherent ambiguity
+    max_rounds: 6
+  evaluation:
+    required_sections:
+      - parties
+      - obligations
+      - risks
+      - penalties
+      - compliance
+      - recommendations
+    guidelines:
+      - market_standard_clauses
+      - red_flag_patterns

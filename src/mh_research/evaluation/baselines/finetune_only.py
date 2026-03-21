@@ -31,7 +31,7 @@ class FinetuneOnlyBaseline:
         self._config = config
         self._llm = llm_client  # Should be fine-tuned GPT-3.5 in real mode
 
-    async def run_case(self, case: DomainCase) -> PipelineOutput:
+    async def run(self, case: DomainCase) -> PipelineOutput:
         """Single LLM call with no RAG context.
 
         Only the model's fine-tuned parameters provide domain knowledge.

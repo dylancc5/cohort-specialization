@@ -15,7 +15,7 @@ from src.mh_research.evaluation.metrics import MetricsResult, compute_all_metric
 from src.mh_research.evaluation.baselines.rag_only import RAGOnlyBaseline
 from src.mh_research.evaluation.baselines.finetune_only import FinetuneOnlyBaseline
 from src.mh_research.evaluation.baselines.prompt_eng import PromptEngineeringBaseline
-from src.mh_research.evaluation.baselines.cot_baseline import ChainOfThoughtBaseline
+from src.mh_research.evaluation.baselines.cot_baseline import CoTBaseline
 from src.mh_research.utils.experiment_tracker import ExperimentTracker
 
 
@@ -37,7 +37,7 @@ class EvaluationHarness:
             RAGOnlyBaseline(config, vector_store, gpt4_client),
             FinetuneOnlyBaseline(config, gpt4_client),
             PromptEngineeringBaseline(config, gpt4_client, variant="zero_shot"),
-            ChainOfThoughtBaseline(config, gpt4_client),
+            CoTBaseline(mock_mode=config.mock_mode),
         ]
         self._use_wandb = use_wandb
         self._tracker = ExperimentTracker(config)
@@ -59,7 +59,7 @@ class EvaluationHarness:
             system_results = []
             system_outputs = []
             for case, gt in zip(test_cases, ground_truths):
-                output = await baseline.run_case(case)
+                output = await baseline.run(case)
                 system_outputs.append(output)
                 metrics = compute_all_metrics(output, gt)
                 system_results.append(metrics)

@@ -42,6 +42,11 @@ class WeightTracker:
         )
         self._update_count[agent_id] += 1
 
+    def get_weight(self, agent_id: str) -> float:
+        """Return the normalized weight for a single agent."""
+        weights = self.get_weights()
+        return weights.get(agent_id, 1.0 / len(self._reliability) if self._reliability else 1.0)
+
     def get_weights(self) -> dict[str, float]:
         """
         Return normalized weights for all agents (sum = 1.0).
