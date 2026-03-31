@@ -120,7 +120,12 @@ class AgentCohort:
         registry: ModelRegistry,
         graph_rag: GraphRAG,
     ) -> "AgentCohort":
-        """Factory: build cohort from pipeline config."""
+        """Factory: build cohort from pipeline config.
+
+        LEGACY path — creates model-specific agent subclasses (GPT4AnalyticalReasoner, etc.)
+        with full RAG/config injection. Used by PipelineRunner.from_config().
+        For new code, prefer build_cohort() in agent_factory.py (see agents/__init__.py).
+        """
         agent_class_map = {
             "analytical_reasoner": GPT4AnalyticalReasoner,
             "cautious_synthesizer": ClaudeCautiousSynthesizer,

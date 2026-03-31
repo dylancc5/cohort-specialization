@@ -1,4 +1,9 @@
-"""Factory for building an AgentCohort from pipeline configuration."""
+"""Factory for building an AgentCohort from pipeline configuration.
+
+PREFERRED path — creates uniform LLMSpecialistAgent instances configured via
+SPECIALIST_PROFILES. Use build_cohort() here for all new code.
+See agents/__init__.py for the distinction from the legacy AgentCohort.from_config() path.
+"""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

@@ -1,4 +1,11 @@
-"""Base specialist agent class — all 5 domain expert agents inherit from this."""
+"""Base specialist agent class — all 5 domain expert agents inherit from this.
+
+LEGACY hierarchy — see agents/__init__.py for context.
+BaseSpecialistAgent.__init__ expects (model_config, llm_client, graph_rag, domain, skip_rag)
+and is used by the model-specific subclasses (GPT4AnalyticalReasoner, etc.) built via
+AgentCohort.from_config(). LLMSpecialistAgent (the preferred path) inherits from this class
+but provides its own __init__ and does NOT call the full BaseSpecialistAgent constructor.
+"""
 
 from __future__ import annotations
 

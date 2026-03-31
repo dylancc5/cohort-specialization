@@ -1,4 +1,23 @@
-"""Agent layer: specialist domain expert agents, controller, and cohort manager."""
+"""Agent layer: specialist domain expert agents, controller, and cohort manager.
+
+Two agent construction paths exist — use the preferred path for new code:
+
+PREFERRED — LLMSpecialistAgent + build_cohort() (agent_factory.py):
+    Creates uniform LLMSpecialistAgent instances configured via SPECIALIST_PROFILES.
+    Entry point: build_cohort(config, registry, domain_prompt, weight_tracker)
+    Used by: scripts that construct the pipeline without PipelineRunner.from_config().
+
+LEGACY — Model-specific subclasses + AgentCohort.from_config() (cohort.py):
+    Creates GPT4AnalyticalReasoner, ClaudeCautiousSynthesizer, etc. — each with its own
+    class that carries full RAG/config injection through BaseSpecialistAgent.__init__.
+    Entry point: AgentCohort.from_config(config, registry, graph_rag)
+    Used by: PipelineRunner.from_config() (orchestration/pipeline_runner.py).
+
+Note: LLMSpecialistAgent.__init__ takes (agent_id, role, client, specialist_prompt, ...)
+and calls super().__init__(agent_id, role), bypassing BaseSpecialistAgent's full constructor
+signature of (model_config, llm_client, graph_rag, domain, skip_rag). The two hierarchies
+are intentionally diverged — do not mix constructor arguments between them.
+"""
 
 from src.mh_research.agents.base_agent import BaseSpecialistAgent
 from src.mh_research.agents.claude_agent import ClaudeCautiousSynthesizer

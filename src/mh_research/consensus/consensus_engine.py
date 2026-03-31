@@ -13,6 +13,7 @@ from src.mh_research.config.types import (
     DomainCase,
 )
 from src.mh_research.consensus.debate_round import DebateRound
+from src.mh_research.consensus.position_utils import positions_agree
 from src.mh_research.consensus.vote_collector import VoteCollector
 from src.mh_research.consensus.weight_tracker import WeightTracker
 
@@ -87,12 +88,16 @@ class ConsensusEngine:
                 drafts, case, agent_clients
             )
 
-            # Estimate token usage for this round
+            # Estimate token usage for this round.
+            # TODO: Replace with real tracking by summing response.usage["prompt_tokens"] +
+            # response.usage["completion_tokens"] from LLMResponse objects once debate_round
+            # and vote_collector surface them. Until then, use a conservative per-call estimate.
+            _TOKENS_PER_CALL_ESTIMATE = 2000
             round_calls = (
                 len(drafts) * (self._config.collaborative_turns + self._config.adversarial_turns)
                 + len(drafts)  # vote collection
             )
-            total_tokens += round_calls * 2000
+            total_tokens += round_calls * _TOKENS_PER_CALL_ESTIMATE
 
             # Token budget check
             if self._config.max_total_tokens > 0 and total_tokens >= self._config.max_total_tokens:
@@ -203,10 +208,10 @@ class ConsensusEngine:
 
         weights = self._wt.get_weights()
 
-        # For each draft, sum the vote weights of agents whose position agrees with it
-        from src.mh_research.consensus.vote_collector import VoteCollector
-        vc = VoteCollector(self._wt)
-
+        # For each draft, sum the vote weights of agents whose position agrees with it.
+        # threshold=0.3: intentionally permissive — rewards any agent whose vote loosely
+        # matches the draft content. This differs from the 0.60 used in VoteCollector
+        # for detecting strict consensus agreement.
         best_draft = drafts[0]
         best_score = -1.0
 
@@ -214,7 +219,7 @@ class ConsensusEngine:
             score = sum(
                 weights.get(v.agent_id, 0.0)
                 for v in votes
-                if vc._positions_agree(draft.content, v.position, threshold=0.3)
+                if positions_agree(draft.content, v.position, threshold=0.3)
             )
             if score > best_score:
                 best_score = score

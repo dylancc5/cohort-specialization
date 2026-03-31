@@ -13,6 +13,8 @@ from src.mh_research.consensus.collaborative_phase import CollaborativePhase
 from src.mh_research.consensus.debate_round import DebateRound
 from src.mh_research.consensus.vote_collector import VoteCollector
 from src.mh_research.consensus.weight_tracker import WeightTracker
+from src.mh_research.domains.financial.domain import FinancialDomain
+from src.mh_research.domains.legal.domain import LegalDomain
 from src.mh_research.domains.neuropsychology import NeuropsychologyDomain
 from src.mh_research.models import ModelRegistry
 from src.mh_research.orchestration.camel_bridge import CAMELBridge
@@ -199,7 +201,16 @@ class PipelineRunner:
         debate_round = DebateRound(collab, adversarial, controller_client, config.consensus)
         consensus_engine = ConsensusEngine(config.consensus, weight_tracker, debate_round, vote_collector)
 
-        domain = NeuropsychologyDomain()
+        _domain_map = {
+            "neuropsychology": NeuropsychologyDomain,
+            "financial": FinancialDomain,
+            "legal": LegalDomain,
+        }
+        if config.domain not in _domain_map:
+            raise ValueError(
+                f"Unknown domain {config.domain!r}. Valid options: {list(_domain_map)}"
+            )
+        domain = _domain_map[config.domain]()
         formatter = ReportFormatter(domain)
         scorer = ConfidenceScorer()
         explainability = ExplainabilityModule()

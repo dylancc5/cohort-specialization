@@ -25,10 +25,20 @@ class WeightTracker:
         self._update_count: dict[str, int] = {a: 0 for a in agent_ids}
 
     def update(self, agent_id: str, accuracy_delta: float, reliability_delta: float = 0.0) -> None:
-        """
-        Update an agent's scores via EMA.
+        """Update an agent's scores via EMA.
+
         accuracy_delta: -1 to +1 (positive = agent was correct)
         reliability_delta: -1 to +1 (positive = agent gave valid/coherent output)
+
+        Callers that mutate WeightTracker:
+          - RewardProcessor.process_case_outcome() — called post-evaluation with
+            ground-truth outcome data; updates both accuracy and reliability.
+          - RewardProcessor.process_expert_feedback() — called when human expert
+            feedback is provided; adjusts weights based on clinician/analyst review.
+
+        Note: WeightTracker is READ-ONLY during consensus/debate. All mutations happen
+        in the reward/evaluation phase (quality/reward_processor.py) and take effect on
+        the NEXT pipeline run. Weights read during voting reflect prior evaluation runs.
         """
         if agent_id not in self._reliability:
             raise ValueError(f"Unknown agent: {agent_id}")

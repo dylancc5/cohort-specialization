@@ -413,7 +413,12 @@ class TrainingPipeline:
         if not self.consensus_results:
             logger.warning(
                 "phase4_skipped_no_consensus_results",
-                reason="Set pipeline.consensus_results before run() to enable DPO training.",
+                reason=(
+                    "DPO training requires real preference pairs from consensus results. "
+                    "Set pipeline.consensus_results = [ConsensusResult, ...] before calling "
+                    "pipeline.run(cases) to enable Phase 4 DPO training. "
+                    "Skipping Phase 4 and returning empty results."
+                ),
             )
             return {}
 

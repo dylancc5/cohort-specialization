@@ -6,6 +6,7 @@ import json
 from typing import Any
 
 from src.mh_research.config.types import AgentDraft, AgentVote, DomainCase
+from src.mh_research.consensus.position_utils import positions_agree
 from src.mh_research.consensus.weight_tracker import WeightTracker
 
 _VOTE_PROMPT_TEMPLATE = """You are casting a diagnostic vote on the current consensus position.
@@ -91,7 +92,7 @@ class VoteCollector:
         for vote in votes:
             placed = False
             for group in groups:
-                if self._positions_agree(vote.position, group[0].position):
+                if positions_agree(vote.position, group[0].position):
                     group.append(vote)
                     placed = True
                     break
@@ -106,17 +107,6 @@ class VoteCollector:
                 best_score = score
 
         return min(1.0, best_score)
-
-    def _positions_agree(self, pos_a: str, pos_b: str, threshold: float = 0.60) -> bool:
-        """Return True if two position strings share enough overlap to be considered agreement."""
-        words_a = set(pos_a.lower().split())
-        words_b = set(pos_b.lower().split())
-        if not words_a or not words_b:
-            return False
-        intersection = len(words_a & words_b)
-        union = len(words_a | words_b)
-        jaccard = intersection / union if union > 0 else 0.0
-        return jaccard >= threshold
 
     def _parse_vote(self, agent_id: str, response_text: str, weight: float) -> AgentVote:
         """Parse an LLM response into an AgentVote. Falls back gracefully on parse error."""

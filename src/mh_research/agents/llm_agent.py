@@ -1,4 +1,11 @@
-"""Concrete LLM-backed specialist agent — works with any provider client."""
+"""Concrete LLM-backed specialist agent — works with any provider client.
+
+PREFERRED hierarchy — see agents/__init__.py for context.
+LLMSpecialistAgent.__init__ takes (agent_id, role, client, specialist_prompt, ...) and calls
+super().__init__(agent_id, role). This intentionally bypasses BaseSpecialistAgent's full
+constructor (model_config, llm_client, graph_rag, domain, skip_rag), which is only used by
+the legacy model-specific subclasses. Do not mix the two construction paths.
+"""
 from __future__ import annotations
 
 import re
