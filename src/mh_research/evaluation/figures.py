@@ -20,6 +20,9 @@ from typing import TYPE_CHECKING
 import matplotlib
 matplotlib.use("Agg")  # must be set before pyplot import
 import matplotlib.pyplot as plt
+import structlog
+
+logger = structlog.get_logger(__name__)
 
 if TYPE_CHECKING:
     from src.mh_research.evaluation.ablation import AblationResult
@@ -128,8 +131,8 @@ class FigureGenerator:
         try:
             tex_str = df.to_latex(float_format="%.3f", caption="Main evaluation results.", label="tab:main_results")
             tex_path.write_text(tex_str, encoding="utf-8")
-        except Exception:
-            pass  # LaTeX export is best-effort
+        except Exception as exc:
+            logger.warning("main_results_table_tex_export_failed", error=str(exc))
 
         return csv_path
 
@@ -162,8 +165,8 @@ class FigureGenerator:
         try:
             tex_str = df.to_latex(float_format="%.3f", caption="Ablation study results.", label="tab:ablation")
             tex_path.write_text(tex_str, encoding="utf-8")
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("ablation_table_tex_export_failed", error=str(exc))
 
         return csv_path
 

@@ -155,7 +155,12 @@ def _paired_t_test_pure(
     var_d = sum((d - mean_d) ** 2 for d in diffs) / (n - 1)
     se = math.sqrt(var_d / n)
     if se == 0.0:
-        return 0.0, 1.0
+        if mean_d == 0.0:
+            return 0.0, 1.0
+        # Zero variance but a nonzero, perfectly consistent difference:
+        # true t-stat is unbounded, not zero. Use a large finite sentinel
+        # so it stays usable in downstream reports.
+        return math.copysign(1e6, mean_d), 0.0
     t_stat = mean_d / se
     # Two-tailed p-value via incomplete beta approximation (df = n-1)
     p_value = _t_dist_two_tailed_p(t_stat, df=n - 1)

@@ -6,11 +6,11 @@ build-backend = "hatchling.build"
 name = "mh-research"
 version = "0.1.0"
 description = "Multi-agent domain specialization research pipeline"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.13"
 dependencies = [
     # Already installed
     "crewai>=0.80.0",
-    "camel-ai[all]>=0.2.0",
+    "camel-ai>=0.2.0",
     "chromadb>=0.5.0",
     "pydantic>=2.0.0",
     "openai>=1.0.0",
@@ -25,6 +25,7 @@ dependencies = [
     "networkx>=3.4.0",
     "wandb>=0.18.0",
     "structlog>=25.0.0",
+    "jinja2>=3.1.0",
     "pyyaml>=6.0.0",
     "pandas>=2.2.0",
     "numpy>=1.26.0",
@@ -66,6 +67,9 @@ mh-eval = "scripts.run_evaluation:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mh_research"]
+
+[tool.uv]
+environments = ["sys_platform == 'darwin' and platform_machine == 'arm64'"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
