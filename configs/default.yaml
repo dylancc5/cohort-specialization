@@ -50,6 +50,18 @@ models:
     max_tokens: 4096
     temperature: 0.7
 
+  # Alternative for Apple Silicon Macs (no CUDA/vLLM support): run models locally
+  # via MLX instead of vLLM. mlx_lm.server exposes the same OpenAI-compatible API,
+  # so this just points a "local" model at a different port, no SSH tunnel needed.
+  #   pip install mh-research[mlx-serving]
+  #   mlx_lm.server --model mlx-community/Llama-3.1-8B-Instruct-4bit --port 8080
+  # - name: mlx
+  #   provider: local
+  #   model_id: mlx-community/Llama-3.1-8B-Instruct-4bit
+  #   role: pattern_matcher
+  #   max_tokens: 4096
+  #   temperature: 0.7
+
 training:
   cross_model_observation: false   # Start false; enable as enhancement
   joint_training: false

@@ -52,6 +52,7 @@ class ModelRegistry:
         from src.mh_research.models.gpt4 import GPT4Client
         from src.mh_research.models.llama import LlamaClient
         from src.mh_research.models.mixtral import MixtralClient
+        from src.mh_research.models.mlx_client import MLXClient
         from src.mh_research.models.qwen import QwenClient
 
         provider_map = {
@@ -64,6 +65,7 @@ class ModelRegistry:
         local_map = {
             "llama": LlamaClient,
             "mixtral": MixtralClient,
+            "mlx": MLXClient,
         }
 
         if model_cfg.provider == "local":

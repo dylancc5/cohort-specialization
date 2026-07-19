@@ -48,6 +48,9 @@ training = [
 serving = [
     "vllm>=0.4.0",
 ]
+mlx-serving = [
+    "mlx-lm>=0.31.0",
+]
 dev = [
     "pytest>=9.0.0",
     "pytest-asyncio>=0.24.0",
