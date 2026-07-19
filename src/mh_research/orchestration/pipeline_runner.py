@@ -190,17 +190,6 @@ class PipelineRunner:
             if vs.count(config.domain) == 0:
                 seeder.seed_synthetic_demo(config.domain)
 
-        cohort = AgentCohort.from_config(config, registry, graph_rag)
-        controller_client = registry.get_client("gpt4")
-        controller = ControllerAgent(controller_client, mock_mode=config.mock_mode)
-
-        weight_tracker = WeightTracker(cohort.agent_ids, config.consensus.weight_decay)
-        vote_collector = VoteCollector(weight_tracker)
-        collab = CollaborativePhase()
-        adversarial = AdversarialPhase()
-        debate_round = DebateRound(collab, adversarial, controller_client, config.consensus)
-        consensus_engine = ConsensusEngine(config.consensus, weight_tracker, debate_round, vote_collector)
-
         _domain_map = {
             "neuropsychology": NeuropsychologyDomain,
             "financial": FinancialDomain,
@@ -211,6 +200,26 @@ class PipelineRunner:
                 f"Unknown domain {config.domain!r}. Valid options: {list(_domain_map)}"
             )
         domain = _domain_map[config.domain]()
+
+        weight_tracker = WeightTracker(
+            [m.name for m in config.models], config.consensus.weight_decay
+        )
+        cohort = AgentCohort.from_config(
+            config,
+            registry,
+            graph_rag,
+            domain_prompt=domain.get_system_prompt(),
+            weight_tracker=weight_tracker,
+        )
+        controller_client = registry.get_client("gpt4")
+        controller = ControllerAgent(controller_client, mock_mode=config.mock_mode)
+
+        vote_collector = VoteCollector(weight_tracker)
+        collab = CollaborativePhase()
+        adversarial = AdversarialPhase()
+        debate_round = DebateRound(collab, adversarial, controller_client, config.consensus)
+        consensus_engine = ConsensusEngine(config.consensus, weight_tracker, debate_round, vote_collector)
+
         formatter = ReportFormatter(domain)
         scorer = ConfidenceScorer()
         explainability = ExplainabilityModule()

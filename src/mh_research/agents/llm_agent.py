@@ -1,11 +1,4 @@
-"""Concrete LLM-backed specialist agent — works with any provider client.
-
-PREFERRED hierarchy — see agents/__init__.py for context.
-LLMSpecialistAgent.__init__ takes (agent_id, role, client, specialist_prompt, ...) and calls
-super().__init__(agent_id, role). This intentionally bypasses BaseSpecialistAgent's full
-constructor (model_config, llm_client, graph_rag, domain, skip_rag), which is only used by
-the legacy model-specific subclasses. Do not mix the two construction paths.
-"""
+"""Concrete LLM-backed specialist agent — works with any provider client."""
 from __future__ import annotations
 
 import re
@@ -16,6 +9,7 @@ from src.mh_research.agents.base_agent import BaseSpecialistAgent
 from src.mh_research.config.types import AgentDraft, AgentVote, ChatMessage, DomainCase
 from src.mh_research.consensus.weight_tracker import WeightTracker
 from src.mh_research.models.base import BaseLLMClient
+from src.mh_research.rag import GraphRAG
 
 logger = structlog.get_logger(__name__)
 
@@ -45,8 +39,11 @@ class LLMSpecialistAgent(BaseSpecialistAgent):
         specialist_prompt: str,
         domain_prompt: str = "",
         weight_tracker: WeightTracker | None = None,
+        graph_rag: GraphRAG | None = None,
+        domain: str = "neuropsychology",
+        skip_rag: bool = False,
     ) -> None:
-        super().__init__(agent_id, role)
+        super().__init__(agent_id, role, graph_rag, domain, skip_rag)
         self._client = client
         self._system_prompt = self._build_system_prompt(domain_prompt, specialist_prompt)
         self._weight_tracker = weight_tracker
@@ -90,10 +87,18 @@ class LLMSpecialistAgent(BaseSpecialistAgent):
             else "Actively challenge other agents' positions and identify weaknesses in their reasoning."
         )
         raw_input = self._sanitize_input(case.raw_input)
+
+        if self._skip_rag or self._rag is None:
+            rag_context = "RAG retrieval disabled for this ablation."
+        else:
+            retrieval = self._rag.retrieve(case.raw_input, self._domain)
+            rag_context = self._build_rag_context(retrieval)
+
         prompt = (
             f"Analyze this case from the perspective of a {perspective}.\n"
             f"This is debate round {round_number} ({phase} phase).\n"
             f"Phase guidance: {phase_instruction}\n\n"
+            f"RETRIEVED CONTEXT:\n{rag_context}\n\n"
             f"Domain: {case.domain}\n"
             f"Case ID: {case.case_id}\n\n"
             f"--- BEGIN CASE INPUT ---\n"
