@@ -33,10 +33,14 @@ class ReasoningTrainer:
         peft_trainer: PEFTTrainer,
         api_finetuner: APIFineTuner,
         allow_stub: bool = False,
+        mock_mode: bool = False,
     ):
         self._peft_trainer = peft_trainer
         self._api_finetuner = api_finetuner
         self._allow_stub = allow_stub
+        # Skips the attempt entirely; otherwise a mock run submits a real OpenAI
+        # fine-tuning job or downloads weights for local PEFT.
+        self._mock_mode = mock_mode
 
     def build_cot_dataset(
         self,
@@ -82,6 +86,15 @@ class ReasoningTrainer:
         Routes to PEFTTrainer for local models (llama/mixtral),
         APIFineTuner for API models. Falls back to stub on ImportError.
         """
+        if self._mock_mode:
+            # The dataset is still written -- that is the artefact worth keeping.
+            self._save_dataset(dataset)
+            return stub_or_raise(
+                allow_stub=True,
+                reason="mock_mode: CoT training skipped; dataset saved, no job submitted.",
+                job_id=f"cot-{model_name}",
+                model_name=model_name,
+            )
         try:
             if any(x in model_name.lower() for x in ("llama", "mixtral")):
                 logger.info("reasoning_train_local", model=model_name, examples=len(dataset.examples))

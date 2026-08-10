@@ -27,7 +27,12 @@ class PEFTTrainer:
         lora_config: LoRAConfig,
         output_dir: str = "data/adapters",
         allow_stub: bool = False,
+        mock_mode: bool = False,
     ):
+        # Distinct from allow_stub: mock_mode skips the training attempt entirely.
+        # Without it, a "mock" run with torch+peft installed downloads real weights and
+        # actually trains, because train() only falls back to a stub on ImportError.
+        self._mock_mode = mock_mode
         self._lora_config = lora_config
         self._output_dir = Path(output_dir)
         # Default False: a missing training dependency raises rather than silently
@@ -51,6 +56,14 @@ class PEFTTrainer:
         Falls back to stub mode if torch/peft not available.
         """
         adapter_path = str(self._output_dir / f"{run_name}_{dataset.name}_adapter")
+        if self._mock_mode:
+            return stub_or_raise(
+                allow_stub=True,
+                reason="mock_mode: PEFT training skipped, no weights loaded or trained.",
+                job_id=f"local-peft-{run_name}",
+                model_name=model_id,
+                adapter_path=adapter_path,
+            )
         try:
             return self._run_train(model_id, dataset, adapter_path, run_name, init_adapter_path)
         except ImportError as e:

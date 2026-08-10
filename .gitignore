@@ -26,6 +26,8 @@ data/adapters/
 data/checkpoints/
 # Timestamped generator outputs; regenerate with scripts/generate_dataset.py
 data/training/synthetic_*.jsonl
+# Preference data written during phase 4 runs
+data/alignment/
 results/
 audit_*.jsonl
 

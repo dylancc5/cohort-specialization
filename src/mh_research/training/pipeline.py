@@ -73,6 +73,8 @@ class TrainingPipeline:
         checkpoint_dir: str = "data/checkpoints",
         tracker: ExperimentTracker | None = None,
         registry: Any | None = None,
+        sft_dataset: Any | None = None,
+        preference_dataset: Any | None = None,
     ):
         self._config = config
         self._curriculum = curriculum
@@ -88,6 +90,11 @@ class TrainingPipeline:
         # Mock mode is the legitimate opt-in to steps that train nothing; a real run
         # raises instead of reporting a job object that never trained.
         self._allow_stub = config.mock_mode
+        # Datasets produced by scripts/generate_dataset.py. When absent, phase 3 falls
+        # back to synthesising a placeholder trace per case ("Analyze the clinical
+        # presentation in <domain>"), which trains on nothing of substance.
+        self._sft_dataset = sft_dataset
+        self._preference_dataset = preference_dataset
         # Set before run() to provide real preference pairs for Phase 4 DPO training.
         self.consensus_results: list[ConsensusResult] = []
 
@@ -432,13 +439,25 @@ class TrainingPipeline:
     def _run_phase3(self, cases: list[DomainCase]) -> dict[str, FineTuneJob]:
         """Run reasoning pattern training for all models."""
         results: dict[str, FineTuneJob] = {}
-        # Generate empty traces for stub mode (no expert traces available)
-        expert_traces = [[f"Analyze the clinical presentation in {c.domain}"] for c in cases]
-        dataset = self._reasoning_trainer.build_cot_dataset(
-            cases=cases,
-            expert_traces=expert_traces,
-            domain=self._config.domain,
-        )
+        if self._sft_dataset is not None:
+            dataset = self._sft_dataset
+            logger.info("phase3_using_supplied_dataset", examples=len(dataset.examples))
+        else:
+            # Placeholder traces: this trains on the sentence below, not on reasoning.
+            # Pass --dataset from generate_dataset.py to train on real expert traces.
+            logger.warning(
+                "phase3_placeholder_traces",
+                note=(
+                    "No SFT dataset supplied; synthesising one placeholder trace per "
+                    "case. Phase 3 will train on filler text."
+                ),
+            )
+            expert_traces = [[f"Analyze the clinical presentation in {c.domain}"] for c in cases]
+            dataset = self._reasoning_trainer.build_cot_dataset(
+                cases=cases,
+                expert_traces=expert_traces,
+                domain=self._config.domain,
+            )
         if self._config.training.joint_training:
             logger.info("phase3_joint_training", models=[m.name for m in self._config.models])
             merged_job = self._reasoning_trainer.train(model_name="joint", dataset=dataset)
@@ -460,6 +479,13 @@ class TrainingPipeline:
         skipped and an empty dict is returned with a warning.
         """
         from src.mh_research.training.reward_modeling import RewardExtractor, PreferenceDataset
+
+        if self._preference_dataset is not None and self._preference_dataset.pairs:
+            logger.info(
+                "phase4_using_supplied_pairs",
+                pairs=len(self._preference_dataset.pairs),
+            )
+            return self._train_on_preferences(self._preference_dataset)
 
         if not self.consensus_results:
             logger.warning(
@@ -484,6 +510,9 @@ class TrainingPipeline:
             logger.warning("phase4_no_preference_pairs", case_count=len(cases))
             return {}
 
+        return self._train_on_preferences(dataset)
+
+    def _train_on_preferences(self, dataset: Any) -> dict[str, FineTuneJob]:
         results: dict[str, FineTuneJob] = {}
         for model_cfg in self._config.models:
             job = self._calibration_trainer.train(model_cfg, dataset, run_name="phase4")

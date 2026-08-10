@@ -26,7 +26,10 @@ class DPOTrainer:
         max_length: int = 1024,
         max_prompt_length: int = 512,
         allow_stub: bool = False,
+        mock_mode: bool = False,
     ):
+        # See PEFTTrainer: mock_mode skips the attempt, allow_stub only tolerates failure.
+        self._mock_mode = mock_mode
         self._allow_stub = allow_stub
         self._lora_config = lora_config
         self._output_dir = output_dir
@@ -47,6 +50,15 @@ class DPOTrainer:
         Falls back to stub mode if torch/trl not available.
         """
         adapter_path = f"{self._output_dir}/{run_name}_{model_id.split('/')[-1]}"
+
+        if self._mock_mode:
+            return stub_or_raise(
+                allow_stub=True,
+                reason="mock_mode: DPO training skipped, no weights loaded or trained.",
+                job_id=f"dpo-stub-{run_name}",
+                model_name=model_id,
+                adapter_path=adapter_path,
+            )
 
         try:
             return self._run_dpo(model_id, dataset, adapter_path, run_name)

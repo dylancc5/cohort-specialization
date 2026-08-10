@@ -28,14 +28,17 @@ class CalibrationTrainer:
         dpo_beta: float = 0.1,
         output_dir: str = "data/adapters/dpo",
         allow_stub: bool = False,
+        mock_mode: bool = False,
     ):
         self._allow_stub = allow_stub
+        self._mock_mode = mock_mode
         self._reward_extractor = RewardExtractor()
         self._dpo_trainer = DPOTrainer(
             lora_config=lora_config or LoRAConfig(),
             output_dir=output_dir,
             beta=dpo_beta,
             allow_stub=allow_stub,
+            mock_mode=mock_mode,
         )
         self._api_trainer = APIAlignmentTrainer(allow_stub=allow_stub)
 
