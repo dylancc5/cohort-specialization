@@ -25,17 +25,19 @@ def mock_drafts():
 async def test_single_turn_default(mock_case, mock_drafts):
     """With turns=1 (default), each phase runs exactly once."""
     config = ConsensusConfig()
+    # Phases return (drafts, tokens) so debate spend reaches the token budget.
     collab = MagicMock()
-    collab.run = AsyncMock(return_value=mock_drafts)
+    collab.run = AsyncMock(return_value=(mock_drafts, 100))
     adversarial = MagicMock()
-    adversarial.run = AsyncMock(return_value=mock_drafts)
+    adversarial.run = AsyncMock(return_value=(mock_drafts, 50))
     controller = MagicMock()
 
     dr = DebateRound(collab, adversarial, controller, config)
-    result, summary = await dr.run(mock_drafts, mock_case, {}, 1)
+    result, summary, tokens = await dr.run(mock_drafts, mock_case, {}, 1)
 
     assert collab.run.call_count == 1
     assert adversarial.run.call_count == 1
+    assert tokens == 150
 
 
 @pytest.mark.asyncio
@@ -43,16 +45,18 @@ async def test_multi_turn(mock_case, mock_drafts):
     """With turns=3, each phase runs 3 times per round."""
     config = ConsensusConfig(collaborative_turns=3, adversarial_turns=2)
     collab = MagicMock()
-    collab.run = AsyncMock(return_value=mock_drafts)
+    collab.run = AsyncMock(return_value=(mock_drafts, 100))
     adversarial = MagicMock()
-    adversarial.run = AsyncMock(return_value=mock_drafts)
+    adversarial.run = AsyncMock(return_value=(mock_drafts, 50))
     controller = MagicMock()
 
     dr = DebateRound(collab, adversarial, controller, config)
-    result, summary = await dr.run(mock_drafts, mock_case, {}, 1)
+    result, summary, tokens = await dr.run(mock_drafts, mock_case, {}, 1)
 
     assert collab.run.call_count == 3
     assert adversarial.run.call_count == 2
+    # Every turn is counted, not just the last: 3x100 + 2x50.
+    assert tokens == 400
     assert "3 collab" in summary
     assert "2 adversarial" in summary
 
@@ -62,9 +66,9 @@ async def test_skip_nudge(mock_case, mock_drafts):
     """With skip_nudge=True, controller is never called even when previous_agreement > 0."""
     config = ConsensusConfig(skip_nudge=True)
     collab = MagicMock()
-    collab.run = AsyncMock(return_value=mock_drafts)
+    collab.run = AsyncMock(return_value=(mock_drafts, 100))
     adversarial = MagicMock()
-    adversarial.run = AsyncMock(return_value=mock_drafts)
+    adversarial.run = AsyncMock(return_value=(mock_drafts, 50))
     controller = MagicMock()
     controller.complete = AsyncMock()
 

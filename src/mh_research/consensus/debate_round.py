@@ -8,6 +8,7 @@ from src.mh_research.config.models import ConsensusConfig
 from src.mh_research.config.types import AgentDraft, DomainCase
 from src.mh_research.consensus.adversarial_phase import AdversarialPhase
 from src.mh_research.consensus.collaborative_phase import CollaborativePhase
+from src.mh_research.consensus.token_accounting import response_tokens
 
 _NUDGE_PROMPT_TEMPLATE = """You are the debate controller. The agents have not reached consensus after the previous round.
 
@@ -52,23 +53,37 @@ class DebateRound:
         agent_clients: dict[str, Any],
         round_number: int,
         previous_agreement: float = 0.0,
-    ) -> tuple[list[AgentDraft], str]:
+    ) -> tuple[list[AgentDraft], str, int]:
         """
         Run one complete debate round.
-        Returns (updated_drafts, round_summary_text).
+        Returns (updated_drafts, round_summary_text, tokens_used).
+
+        Debate tokens dominate a run -- agents x turns calls per round against one vote
+        call per agent -- and were previously not counted at all.
         """
+        tokens = 0
+
         # Collaborative phase — loop N times
         for _ in range(self._config.collaborative_turns):
-            drafts = await self._collaborative.run(drafts, case, agent_clients, round_number)
+            drafts, phase_tokens = await self._collaborative.run(
+                drafts, case, agent_clients, round_number
+            )
+            tokens += phase_tokens
 
         # Adversarial phase — loop N times
         for _ in range(self._config.adversarial_turns):
-            drafts = await self._adversarial.run(drafts, case, agent_clients, round_number)
+            drafts, phase_tokens = await self._adversarial.run(
+                drafts, case, agent_clients, round_number
+            )
+            tokens += phase_tokens
 
         # Controller nudge if stalled and not disabled
         nudge_text = ""
         if not self._config.skip_nudge and previous_agreement > 0.0:
-            nudge_text = await self._controller_nudge(drafts, case, previous_agreement)
+            nudge_text, nudge_tokens = await self._controller_nudge(
+                drafts, case, previous_agreement
+            )
+            tokens += nudge_tokens
 
         summary_parts = [
             f"Round {round_number}: {self._config.collaborative_turns} collab + "
@@ -78,17 +93,17 @@ class DebateRound:
             summary_parts.append(f"Controller nudge issued: {nudge_text[:200]}")
         round_summary = " ".join(summary_parts)
 
-        return drafts, round_summary
+        return drafts, round_summary, tokens
 
     async def _controller_nudge(
         self,
         drafts: list[AgentDraft],
         case: DomainCase,
         previous_agreement: float,
-    ) -> str:
+    ) -> tuple[str, int]:
         """
         Generate a nudge prompt identifying the core sticking point.
-        Returns the nudge text (broadcasted to all agents as context).
+        Returns (nudge text broadcast to all agents, tokens used).
         """
         positions = "\n\n".join(
             f"[{d.agent_id}]: {d.content[:300]}" for d in drafts
@@ -100,4 +115,4 @@ class DebateRound:
         from src.mh_research.config.types import ChatMessage
         messages = [ChatMessage(role="user", content=prompt)]
         response = await self._controller_client.complete(messages)
-        return response.content
+        return response.content, response_tokens(response)

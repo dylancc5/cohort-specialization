@@ -6,6 +6,7 @@ import asyncio
 from typing import Any
 
 from src.mh_research.config.types import AgentDraft, DomainCase
+from src.mh_research.consensus.token_accounting import response_tokens
 
 
 class CollaborativePhase:
@@ -37,12 +38,12 @@ Provide a refined position incorporating this shared evidence. Be specific."""
         case: DomainCase,
         agent_clients: dict[str, Any],
         round_number: int,
-    ) -> list[AgentDraft]:
+    ) -> tuple[list[AgentDraft], int]:
         """
         Run collaborative phase. All agents respond in parallel.
-        Returns updated AgentDraft list with new content and reasoning_trace.
+        Returns (updated AgentDraft list, tokens consumed by this phase).
         """
-        async def _collaborate(draft: AgentDraft) -> AgentDraft:
+        async def _collaborate(draft: AgentDraft) -> tuple[AgentDraft, int]:
             other_drafts = "\n\n".join(
                 f"[{d.agent_id} — {d.agent_role}]:\n{d.content}"
                 for d in drafts
@@ -64,7 +65,7 @@ Provide a refined position incorporating this shared evidence. Be specific."""
                 reasoning_trace=draft.reasoning_trace + [f"[Round {round_number} collaborative] {prompt[:100]}..."],
                 citations=draft.citations,
                 confidence=draft.confidence,
-            )
+            ), response_tokens(response)
 
-        updated = await asyncio.gather(*[_collaborate(d) for d in drafts])
-        return list(updated)
+        results = await asyncio.gather(*[_collaborate(d) for d in drafts])
+        return [r[0] for r in results], sum(r[1] for r in results)

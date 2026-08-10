@@ -6,6 +6,7 @@ import asyncio
 from typing import Any
 
 from src.mh_research.config.types import AgentDraft, DomainCase
+from src.mh_research.consensus.token_accounting import response_tokens
 
 
 class AdversarialPhase:
@@ -34,14 +35,14 @@ Be specific: cite test scores, DSM-5 criteria, and clinical guidelines."""
         case: DomainCase,
         agent_clients: dict[str, Any],
         round_number: int,
-    ) -> list[AgentDraft]:
+    ) -> tuple[list[AgentDraft], int]:
         """
         Identify the majority position, then ask all agents to challenge it.
-        Returns updated AgentDraft list.
+        Returns (updated AgentDraft list, tokens consumed by this phase).
         """
         majority_position = self._identify_majority_position(drafts)
 
-        async def _challenge(draft: AgentDraft) -> AgentDraft:
+        async def _challenge(draft: AgentDraft) -> tuple[AgentDraft, int]:
             prompt = self.ADVERSARIAL_PROMPT_TEMPLATE.format(
                 majority_position=majority_position,
             )
@@ -57,10 +58,10 @@ Be specific: cite test scores, DSM-5 criteria, and clinical guidelines."""
                 reasoning_trace=draft.reasoning_trace + [f"[Round {round_number} adversarial] challenged majority: {majority_position[:80]}..."],
                 citations=draft.citations,
                 confidence=draft.confidence,
-            )
+            ), response_tokens(response)
 
-        updated = await asyncio.gather(*[_challenge(d) for d in drafts])
-        return list(updated)
+        results = await asyncio.gather(*[_challenge(d) for d in drafts])
+        return [r[0] for r in results], sum(r[1] for r in results)
 
     def _identify_majority_position(self, drafts: list[AgentDraft]) -> str:
         """Return the modal position string from the current drafts."""

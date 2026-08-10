@@ -79,7 +79,7 @@ class ConsensusEngine:
                 ))
 
             # Run debate round
-            drafts, round_summary = await self._debate_round.run(
+            drafts, round_summary, debate_tokens = await self._debate_round.run(
                 drafts, case, agent_clients, round_num, previous_agreement
             )
 
@@ -88,11 +88,12 @@ class ConsensusEngine:
                 drafts, case, agent_clients
             )
 
-            # Accumulate real token usage from vote calls.
-            # Note: debate_round tokens (collaborative + adversarial phases) are not yet
-            # surfaced — tracking those requires plumbing through CollaborativePhase and
-            # AdversarialPhase. Vote tokens are added here; debate tokens remain untracked.
-            total_tokens += vote_tokens
+            # Real usage for the whole round: the debate phases (collaborative +
+            # adversarial + controller nudge) plus the vote calls. Debate is the larger
+            # share — agents x turns calls per round, against one vote call per agent —
+            # and was previously omitted entirely, so max_total_tokens under-enforced by
+            # most of a run's actual spend.
+            total_tokens += debate_tokens + vote_tokens
 
             # Token budget check
             if self._config.max_total_tokens > 0 and total_tokens >= self._config.max_total_tokens:
