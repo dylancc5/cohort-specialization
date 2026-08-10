@@ -46,16 +46,16 @@ class VoteCollector:
         drafts: list[AgentDraft],
         case: DomainCase,
         agent_clients: dict[str, Any],  # {agent_id: BaseLLMClient}
-    ) -> tuple[list[AgentVote], float]:
+    ) -> tuple[list[AgentVote], float, int]:
         """
         Ask each agent to vote on the current draft positions.
-        Returns (votes, weighted_agreement_score).
+        Returns (votes, weighted_agreement_score, total_tokens_used).
         """
         import asyncio
 
         weights = self._wt.get_weights()
 
-        async def _get_vote(draft: AgentDraft) -> AgentVote:
+        async def _get_vote(draft: AgentDraft) -> tuple[AgentVote, int]:
             other_drafts = "\n\n".join(
                 f"[{d.agent_id} — {d.agent_role}]:\n{d.content}"
                 for d in drafts
@@ -69,12 +69,17 @@ class VoteCollector:
             messages = [ChatMessage(role="user", content=prompt)]
             client = agent_clients[draft.agent_id]
             response = await client.complete(messages)
-            return self._parse_vote(draft.agent_id, response.content, weights.get(draft.agent_id, 1.0))
+            tokens = (
+                response.usage.get("prompt_tokens", 0)
+                + response.usage.get("completion_tokens", 0)
+            )
+            return self._parse_vote(draft.agent_id, response.content, weights.get(draft.agent_id, 1.0)), tokens
 
-        votes = await asyncio.gather(*[_get_vote(d) for d in drafts])
-        votes = list(votes)
+        results = await asyncio.gather(*[_get_vote(d) for d in drafts])
+        votes = [r[0] for r in results]
+        total_tokens = sum(r[1] for r in results)
         agreement_score = self.compute_agreement(votes)
-        return votes, agreement_score
+        return votes, agreement_score, total_tokens
 
     def compute_agreement(self, votes: list[AgentVote]) -> float:
         """

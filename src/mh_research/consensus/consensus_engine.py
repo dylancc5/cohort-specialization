@@ -84,20 +84,15 @@ class ConsensusEngine:
             )
 
             # Collect votes
-            votes, agreement_score = await self._vote_collector.collect_votes(
+            votes, agreement_score, vote_tokens = await self._vote_collector.collect_votes(
                 drafts, case, agent_clients
             )
 
-            # Estimate token usage for this round.
-            # TODO: Replace with real tracking by summing response.usage["prompt_tokens"] +
-            # response.usage["completion_tokens"] from LLMResponse objects once debate_round
-            # and vote_collector surface them. Until then, use a conservative per-call estimate.
-            _TOKENS_PER_CALL_ESTIMATE = 2000
-            round_calls = (
-                len(drafts) * (self._config.collaborative_turns + self._config.adversarial_turns)
-                + len(drafts)  # vote collection
-            )
-            total_tokens += round_calls * _TOKENS_PER_CALL_ESTIMATE
+            # Accumulate real token usage from vote calls.
+            # Note: debate_round tokens (collaborative + adversarial phases) are not yet
+            # surfaced — tracking those requires plumbing through CollaborativePhase and
+            # AdversarialPhase. Vote tokens are added here; debate tokens remain untracked.
+            total_tokens += vote_tokens
 
             # Token budget check
             if self._config.max_total_tokens > 0 and total_tokens >= self._config.max_total_tokens:
