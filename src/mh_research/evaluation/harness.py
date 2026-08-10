@@ -52,10 +52,15 @@ class EvaluationHarness:
         test_cases: list[DomainCase],
         ground_truths: list[dict],
         pipeline_runner: Any | None = None,
+        manifest_builder: Any | None = None,
     ) -> "ComparisonReport":
         """Run all systems on all test cases.
 
         Returns ComparisonReport with per-system metrics.
+
+        manifest_builder, when supplied, records each full-pipeline case for the run's
+        reproducibility manifest. Baseline outputs are deliberately not recorded --
+        the manifest describes the pipeline run, and PerCaseRecord is keyed by case.
         """
         self._tracker.start_run()
         results: dict[str, list[MetricsResult]] = {}
@@ -86,6 +91,8 @@ class EvaluationHarness:
                 pipeline_outputs.append(output)
                 metrics = compute_all_metrics(output, gt)
                 pipeline_results.append(metrics)
+                if manifest_builder is not None:
+                    manifest_builder.record_case(output, metrics)
                 if self._use_wandb:
                     self._log_to_wandb("full_pipeline", case.case_id, metrics)
                 self._tracker.log({f"full_pipeline/{k}": v for k, v in metrics.summary.items()})

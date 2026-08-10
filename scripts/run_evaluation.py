@@ -32,7 +32,9 @@ async def _run(config_path, cases_path, output_path, mock, use_wandb, seed):
         ground_truth_from_metadata,
         has_ground_truth,
     )
+    from src.mh_research.evaluation.cost_tracker import CostTracker
     from src.mh_research.evaluation.reporter import ResultsReporter
+    from src.mh_research.evaluation.run_manifest import ManifestBuilder
     from src.mh_research.domains.neuropsychology import CaseLoader
     from src.mh_research.models import ModelRegistry
     from src.mh_research.rag import VectorStore
@@ -63,12 +65,33 @@ async def _run(config_path, cases_path, output_path, mock, use_wandb, seed):
     registry = ModelRegistry(cfg)
     vs = VectorStore(RAGConfig(), persist_dir="data/processed/chroma")
     runner = PipelineRunner.from_config(cfg)
+
+    # Cost tracking and a reproducibility manifest for every real run. ManifestBuilder
+    # was previously only reachable from scripts/demo.py, so no experiment recorded the
+    # git commit, config, dataset hashes or seed it was produced under.
+    cost_tracker = CostTracker.from_yaml("configs/pricing.yaml")
+    if runner.registry is not None:
+        runner.registry.attach_cost_tracker(cost_tracker)
+    registry.attach_cost_tracker(cost_tracker)
+
+    manifest_builder = ManifestBuilder(cfg)
     harness = EvaluationHarness(cfg, vs, registry, use_wandb=use_wandb)
-    report = await harness.run(test_cases, ground_truths, pipeline_runner=runner)
+    report = await harness.run(
+        test_cases, ground_truths, pipeline_runner=runner, manifest_builder=manifest_builder
+    )
 
     reporter = ResultsReporter()
     reporter.print_summary(report)
     reporter.save(report, run_name=output_path.replace("/", "_").replace(".json", ""))
+
+    manifest = manifest_builder.build(data_paths=[Path(cases_path)], seed=seed)
+    manifest_path = ManifestBuilder.save(manifest, Path(output_path).parent)
+    cost = cost_tracker.report()
+    click.echo(f"\nManifest: {manifest_path}")
+    click.echo(
+        f"Cost: {cost.total_prompt_tokens + cost.total_completion_tokens} tokens, "
+        f"${cost.total_cost_usd:.4f} across {cost.num_calls} calls"
+    )
 
 if __name__ == "__main__":
     main()

@@ -3,6 +3,7 @@
 import asyncio
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import click
@@ -12,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from src.mh_research.config.loader import load_config
 from src.mh_research.config.types import DomainCase
 from src.mh_research.evaluation.ablation import AblationRunner
+from src.mh_research.evaluation.run_manifest import ManifestBuilder
 from src.mh_research.utils.determinism import DEFAULT_SEED, seed_everything
 from src.mh_research.evaluation.ground_truth import (
     ground_truth_from_metadata,
@@ -24,8 +26,9 @@ from src.mh_research.evaluation.ground_truth import (
 @click.option("--case-dir", default="data/cases", help="Directory with test case JSON files")
 @click.option("--pricing", default="configs/pricing.yaml", help="Pricing config YAML")
 @click.option("--mock/--no-mock", default=True, help="Use mock mode")
+@click.option("--output-dir", default="results/ablation", show_default=True, help="Where to write results + manifest")
 @click.option("--seed", default=DEFAULT_SEED, show_default=True, help="RNG seed for this run")
-def main(config_path: str, case_dir: str, pricing: str, mock: bool, seed: int):
+def main(config_path: str, case_dir: str, pricing: str, mock: bool, output_dir: str, seed: int):
     """Run ablation sweep across default configurations."""
     seed_everything(seed)
     config = load_config(config_path)
@@ -78,6 +81,53 @@ def main(config_path: str, case_dir: str, pricing: str, mock: bool, seed: int):
     click.echo(f"Running {len(ablations)} ablation experiments on {len(cases)} test cases...")
     results = asyncio.run(runner.run_sweep(ablations, cases, ground_truths))
     AblationRunner.print_results(results)
+
+    # This script previously printed the sweep to stdout and discarded it -- no results
+    # file, no manifest, nothing to cite or re-analyse afterwards.
+    out_dir = Path(output_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+
+    results_path = out_dir / f"ablation_{timestamp}.json"
+    results_path.write_text(
+        json.dumps(
+            {
+                "timestamp": timestamp,
+                "seed": seed,
+                "domain": config.domain,
+                "case_ids": [c.case_id for c in cases],
+                "results": [_serialise_result(r) for r in results],
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
+    manifest = ManifestBuilder(config).build(
+        data_paths=[Path(case_dir)], ablation_name="default_sweep", seed=seed
+    )
+    manifest_path = ManifestBuilder.save(manifest, out_dir)
+
+    click.echo(f"\nResults:  {results_path}")
+    click.echo(f"Manifest: {manifest_path}")
+
+
+def _serialise_result(result) -> dict:
+    """Flatten an AblationResult for JSON, including its cost report."""
+    cost = result.cost_report
+    return {
+        "config_name": result.config_name,
+        "avg_metrics": result.avg_metrics,
+        "num_cases": len(result.metrics),
+        "cost": {
+            "total_tokens": cost.total_prompt_tokens + cost.total_completion_tokens,
+            "prompt_tokens": cost.total_prompt_tokens,
+            "completion_tokens": cost.total_completion_tokens,
+            "cost_usd": cost.total_cost_usd,
+            "num_calls": cost.num_calls,
+            "per_model": cost.per_model,
+        },
+    }
 
 
 if __name__ == "__main__":

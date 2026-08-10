@@ -12,7 +12,9 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from src.mh_research.config.loader import load_config
 from src.mh_research.config.types import DomainCase
+from src.mh_research.evaluation.cost_tracker import CostTracker
 from src.mh_research.evaluation.ground_truth import ground_truth_from_metadata
+from src.mh_research.evaluation.run_manifest import ManifestBuilder
 from src.mh_research.evaluation.harness import EvaluationHarness
 from src.mh_research.models import ModelRegistry
 from src.mh_research.orchestration.pipeline_runner import PipelineRunner
@@ -70,8 +72,21 @@ def main(config_path, case_dir, output_dir, mock, use_wandb, include_pipeline, s
 
     pipeline = PipelineRunner.from_config(config) if include_pipeline else None
 
+    cost_tracker = CostTracker.from_yaml("configs/pricing.yaml")
+    registry.attach_cost_tracker(cost_tracker)
+    if pipeline is not None and pipeline.registry is not None:
+        pipeline.registry.attach_cost_tracker(cost_tracker)
+    manifest_builder = ManifestBuilder(config)
+
     click.echo("Running benchmark...")
-    report = asyncio.run(harness.run(cases, ground_truths, pipeline_runner=pipeline))
+    report = asyncio.run(
+        harness.run(
+            cases,
+            ground_truths,
+            pipeline_runner=pipeline,
+            manifest_builder=manifest_builder,
+        )
+    )
 
     report.print_table()
 
@@ -84,14 +99,28 @@ def main(config_path, case_dir, output_dir, mock, use_wandb, include_pipeline, s
     for system_name, metrics_list in report.results.items():
         serialized[system_name] = [m.model_dump() for m in metrics_list]
 
+    cost = cost_tracker.report()
     with open(results_file, "w") as f:
         json.dump({
             "timestamp": timestamp,
-            "config": {"mock_mode": mock, "case_count": len(cases)},
+            "config": {"mock_mode": mock, "case_count": len(cases), "seed": seed},
+            "cost": {
+                "total_tokens": cost.total_prompt_tokens + cost.total_completion_tokens,
+                "cost_usd": cost.total_cost_usd,
+                "num_calls": cost.num_calls,
+            },
             "results": serialized,
         }, f, indent=2)
 
+    manifest = manifest_builder.build(data_paths=[Path(case_dir)], seed=seed)
+    manifest_path = ManifestBuilder.save(manifest, out_path)
+
     click.echo(f"\nResults saved to {results_file}")
+    click.echo(f"Manifest:  {manifest_path}")
+    click.echo(
+        f"Cost: {cost.total_prompt_tokens + cost.total_completion_tokens} tokens, "
+        f"${cost.total_cost_usd:.4f} across {cost.num_calls} calls"
+    )
 
 
 if __name__ == "__main__":

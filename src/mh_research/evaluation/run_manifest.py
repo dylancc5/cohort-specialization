@@ -58,6 +58,10 @@ class RunManifest(BaseModel):
     total_tokens: int
     total_cases: int
     ablation_name: str | None = None
+    #: RNG seed the run was launched with. Local sampling is reproducible from it;
+    #: LLM outputs are not (providers do not guarantee determinism, and the agents
+    #: run at temperature 0.7), so this identifies a run rather than pinning it.
+    seed: int | None = None
 
 
 class ManifestBuilder:
@@ -104,12 +108,14 @@ class ManifestBuilder:
         self,
         data_paths: list[Path] | None = None,
         ablation_name: str | None = None,
+        seed: int | None = None,
     ) -> RunManifest:
         """Finalize and return a RunManifest.
 
         Args:
             data_paths: Files/dirs to sha256-hash for dataset provenance.
             ablation_name: If this run is part of an ablation sweep, its name.
+            seed: RNG seed the run was launched with.
         """
         return RunManifest(
             run_id=str(uuid.uuid4()),
@@ -122,6 +128,7 @@ class ManifestBuilder:
             total_tokens=sum(r.tokens_used for r in self._records),
             total_cases=len(self._records),
             ablation_name=ablation_name,
+            seed=seed,
         )
 
     @staticmethod
