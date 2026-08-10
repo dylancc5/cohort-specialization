@@ -211,6 +211,10 @@ Target diagnosis (build the case toward this — ensure the evidence supports it
 Generate the case now."""
 
 
+# Provider rate limits, not local CPU, are the binding constraint on generation.
+DEFAULT_GENERATION_CONCURRENCY = 3
+
+
 class SyntheticCaseGenerator:
     """
     Generates synthetic DomainCase objects + expert reasoning traces using DeepSeek-Reasoner.
@@ -219,9 +223,15 @@ class SyntheticCaseGenerator:
     step-by-step reasoning extracted from DeepSeek's native [REASONING] block.
     """
 
-    def __init__(self, client: DeepSeekClient, domain: str = "neuropsychology") -> None:
+    def __init__(
+        self,
+        client: DeepSeekClient,
+        domain: str = "neuropsychology",
+        max_concurrency: int = DEFAULT_GENERATION_CONCURRENCY,
+    ) -> None:
         self._client = client
         self._domain = domain
+        self._max_concurrency = max(1, max_concurrency)
 
     async def generate_case(
         self,
@@ -296,8 +306,20 @@ class SyntheticCaseGenerator:
         demo_seeds = (_DEMOGRAPHIC_SEEDS * (n // len(_DEMOGRAPHIC_SEEDS) + 1))[:n]
         random.shuffle(dx_targets)
 
+        # Bounded concurrency, matching how DatasetPipeline bounds its pipeline stage.
+        # This previously fired all n requests at once, which hits provider rate limits
+        # on any batch beyond a handful of cases -- exactly the shape of a first real
+        # generation run.
+        sem = asyncio.Semaphore(self._max_concurrency)
+
+        async def _generate_with_sem(
+            difficulty: str, dx_target: str, demo_seed: dict
+        ) -> tuple[DomainCase, list[str]]:
+            async with sem:
+                return await self.generate_case(difficulty, dx_target, demo_seed)
+
         tasks = [
-            self.generate_case(d, dx_targets[i], demo_seeds[i])
+            _generate_with_sem(d, dx_targets[i], demo_seeds[i])
             for i, d in enumerate(difficulties)
         ]
         results = await asyncio.gather(*tasks, return_exceptions=True)
