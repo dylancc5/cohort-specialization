@@ -252,3 +252,69 @@ alone) → Tier 2 (10, 11, 12) → Tier 3 (15, 16) → Tier 4.
   ahead of `origin/main-unified`, unpushed, deliberately.
 - When something in this document turns out to be wrong, say so and correct it rather
   than building on it.
+
+
+---
+
+# ADDENDUM — what the real MLX run revealed (and what it could not settle)
+
+Four local MLX runs (free, no paid provider) were made after the execution record above.
+They found three further defects and left one question open. Raw evidence is preserved at
+`scratchpad/mlx_round_history.json` and `mlx_result2.json`.
+
+## Fixed and verified
+
+1. **Free local runs were billed at paid-API rates.** `CostTracker` priced by exact name
+   with a $10/$30 fallback, so the five MLX agents reported **$2.27** for a run that cost
+   nothing. Now priced by `provider`, not by name — a hosted Llama still costs money.
+   Verified live: the same run now reports `cost_usd: 0.0`.
+2. **Domain files silently override the config you pass.** `configs/mlx_local.yaml` asked
+   for `max_rounds: 2` and ran 5. The precedence is deliberate; the silence was not. Now
+   logged. Verified live — the run emits `config_domain_override` for both
+   `consensus.threshold` and `consensus.max_rounds`.
+3. **`_check_stability` compared md5 of the entire draft.** Any model at temperature > 0
+   rewords every round, so the hash always changed. Mock drafts are byte-identical, which
+   is why the suite was green over it. Replaced with word-overlap on the position.
+
+## Open — non-termination is NOT explained by (3)
+
+The stability fix did not change the outcome: still 5 rounds, 85 calls, consensus not
+reached. The measured per-round data says why, and says the constant should not be tuned:
+
+| round transition | agreement | round-over-round Jaccard |
+|---|---|---|
+| 1 → 2 | 1.00 | 0.556 |
+| 2 → 3 | 1.00 | 0.276 |
+| 3 → 4 | 0.60 | 0.443 |
+| 4 → 5 | 1.00 | 0.458 |
+
+Threshold 0.85, `stability_window` 2. Two independent causes, neither a simple bug:
+
+- Agreement genuinely **dips to 0.60 at round 3**, resetting the stability counter. The
+  debate really does move; this is not an artifact.
+- Jaccard values **straddle any plausible threshold** (0.276–0.556, three of four inside
+  0.44–0.56). A constant placed anywhere in that band makes termination a coin flip on
+  wording. **Do not tune the constant** — the conclusion is that full-draft prose overlap
+  is the wrong signal for "did this agent move?", not that 0.45 is the wrong number.
+
+The principled alternative is comparing the *position* round-over-round rather than the
+prose. That was not implemented because this substrate cannot validate it (below).
+
+## Why MLX cannot close this, and where to resume
+
+The 8B model **cannot produce output the pipeline can parse into structure**:
+`report_validation_failed` with 9 missing required fields, and the final report is
+`{"raw_output": ..., "error": ...}` — hence `report_sections_with_content: 0`. Anything
+downstream of report parsing is unmeasurable on this substrate.
+
+Two things did work, and are real results:
+- **Vote parsing succeeded.** Confidences are the model's own 0.8, not the 0.5 parser
+  default. The five identical positions are genuine homogeneity — one model wearing five
+  prompts — exactly the limitation documented in `configs/mlx_local.yaml`'s header.
+- **DPO extraction produced 10 usable pairs, 0 with identical chosen/rejected text**, from
+  a real (non-mock) run.
+
+**Resume here** with a frontier model, in this order: (a) confirm report parsing succeeds
+on real output; (b) re-measure the agreement/Jaccard table; (c) only then decide the
+stability signal. Item 12's "MLX writes a DPO JSONL" check passes; the implied "MLX is a
+sufficient substrate for the whole pipeline" does not.
