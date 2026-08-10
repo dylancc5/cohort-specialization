@@ -66,6 +66,7 @@ class BaseLLMClient(ABC):
                 latency_ms=response.latency_ms,
                 phase=self.cost_phase,
                 round_number=self.cost_round,
+                provider=getattr(self.model_config, "provider", ""),
             )
         except Exception as exc:  # never let accounting break a run
             log.warning("cost_record_failed", model=self.model_name, error=str(exc))

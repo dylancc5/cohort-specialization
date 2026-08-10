@@ -75,3 +75,23 @@ class TestLocalModelsAreFree:
         tracker = CostTracker(cfg)
         tracker.record("llama", {"prompt_tokens": 1_000_000, "completion_tokens": 0}, 0.0)
         assert tracker.report().total_cost_usd == 1.0
+
+    def test_provider_local_is_free_regardless_of_name(self):
+        """provider is the honest discriminator; the name prefix is only a fallback."""
+        from src.mh_research.evaluation.cost_tracker import CostTracker, PricingConfig
+
+        tracker = CostTracker(PricingConfig())
+        tracker.record("some_local_finetune", {"prompt_tokens": 1_000_000,
+                                               "completion_tokens": 0}, 0.0,
+                       provider="local")
+        assert tracker.report().total_cost_usd == 0.0
+
+    def test_hosted_llama_still_costs_money(self):
+        """A hosted Llama (Together/Groq) is not free just because of its name."""
+        from src.mh_research.evaluation.cost_tracker import CostTracker, PricingConfig
+
+        tracker = CostTracker(PricingConfig())
+        tracker.record("llama_3_70b", {"prompt_tokens": 1_000_000,
+                                       "completion_tokens": 0}, 0.0,
+                       provider="together")
+        assert tracker.report().total_cost_usd > 0.0
