@@ -115,6 +115,11 @@ class ConsensusResult(BaseModel):
     requires_escalation: bool = False
     stability_score: float = 0.0
     tokens_used: int = 0  # total tokens consumed during consensus
+    #: Per-round transcript: [{round, agreement, drafts, votes, summary}]. Needed by
+    #: RewardExtractor._round_evolution, which is otherwise silently disabled -- the
+    #: engine built this and then discarded it, so one of the three DPO pair sources
+    #: could never fire.
+    round_history: list[dict] = []
 
 
 class RetrievalResult(BaseModel):

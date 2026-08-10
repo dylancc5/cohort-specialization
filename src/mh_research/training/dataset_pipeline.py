@@ -123,8 +123,11 @@ class DatasetPipeline:
             stats.total_tokens += output.total_tokens
             stats.cases_succeeded += 1
 
-            # Extract DPO pairs per case (no round_history available from PipelineOutput)
-            pairs = self._reward.extract_from_result(case, output.consensus)
+            # round_history now rides on ConsensusResult, so _round_evolution -- one of
+            # the three pair sources -- can actually fire. It was permanently disabled.
+            pairs = self._reward.extract_from_result(
+                case, output.consensus, round_history=output.consensus.round_history
+            )
             all_pairs.extend(pairs)
 
         logger.info(
@@ -155,8 +158,10 @@ class DatasetPipeline:
                 "case_id": p.case_id,
             }
             for p in all_pairs
-            # Only emit pairs where chosen is genuinely better
-            if p.chosen_score > p.rejected_score
+            # Per-source validity. A blanket chosen_score > rejected_score compared
+            # cohort agreement against individual confidence for consensus_vs_minority
+            # and discarded every pair, which is why the DPO files were always empty.
+            if p.is_usable()
         ]
         dpo_path = output_dir / f"synthetic_dpo_{timestamp}.jsonl"
         self._write_jsonl(dpo_path, dpo_records)

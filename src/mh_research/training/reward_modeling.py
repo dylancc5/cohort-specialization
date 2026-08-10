@@ -16,6 +16,16 @@ from src.mh_research.config.types import (
 logger = structlog.get_logger(__name__)
 
 
+#: Sources where preference is established by the debate mechanism itself, not by
+#: comparing two numbers. The consensus draft won the vote; a later round supersedes
+#: an earlier one. Their scores are provenance, not the basis of the preference.
+PREFERENCE_BY_CONSTRUCTION = frozenset({"consensus_vs_minority", "round_evolution"})
+
+#: Shorter than this and the "position" is a truncation artefact, not a claim worth
+#: training a preference on.
+MIN_PAIR_TEXT_CHARS = 20
+
+
 @dataclass
 class PreferencePair:
     """A single preference pair for DPO/RLHF training."""
@@ -27,6 +37,29 @@ class PreferencePair:
     rejected_score: float
     source: str = ""
     agent_id: str = ""
+
+    def is_usable(self) -> bool:
+        """Whether this pair should be written to a DPO dataset.
+
+        The pipeline previously applied a blanket ``chosen_score > rejected_score``
+        filter to every source. For consensus_vs_minority that compares
+        ``result.agreement_score`` (a cohort-level agreement measure) against
+        ``vote.confidence`` (one agent's self-reported confidence) -- two different
+        scales. Whenever cohort agreement fell below an individual's confidence, which
+        is common, every pair was discarded and the DPO file came out empty.
+
+        Preference is now checked per source: by construction where the debate already
+        decided it, and by score margin only where the score margin is the criterion.
+        """
+        if not self.chosen.strip() or not self.rejected.strip():
+            return False
+        if self.chosen.strip() == self.rejected.strip():
+            return False
+        if len(self.chosen) < MIN_PAIR_TEXT_CHARS or len(self.rejected) < MIN_PAIR_TEXT_CHARS:
+            return False
+        if self.source in PREFERENCE_BY_CONSTRUCTION:
+            return True
+        return self.chosen_score > self.rejected_score
 
 
 @dataclass
@@ -89,7 +122,10 @@ class RewardExtractor:
             return pairs
 
         chosen = result.final_draft.content
-        chosen_score = result.agreement_score
+        # The winning draft's own confidence, so chosen_score and rejected_score are on
+        # the same scale. This used to be result.agreement_score -- a cohort-level
+        # measure being compared against an individual vote's confidence.
+        chosen_score = result.final_draft.confidence
 
         for vote in result.all_votes:
             if self._texts_similar(chosen, vote.position, threshold=0.5):

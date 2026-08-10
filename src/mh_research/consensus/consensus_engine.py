@@ -113,6 +113,7 @@ class ConsensusEngine:
                     requires_escalation=True,
                     stability_score=min(1.0, stability_counter / self._config.stability_window),
                     tokens_used=total_tokens,
+                    round_history=round_history,
                 )
 
             # Check stability
@@ -155,6 +156,7 @@ class ConsensusEngine:
                     requires_escalation=False,
                     stability_score=min(1.0, stability_counter / self._config.stability_window),
                     tokens_used=total_tokens,
+                    round_history=round_history,
                 )
 
             previous_agreement = agreement_score
@@ -170,6 +172,7 @@ class ConsensusEngine:
             requires_escalation=True,
             stability_score=min(1.0, stability_counter / self._config.stability_window),
             tokens_used=total_tokens,
+            round_history=round_history,
         )
 
     def _check_stability(
