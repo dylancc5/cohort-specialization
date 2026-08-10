@@ -8,12 +8,22 @@ import json
 import structlog
 
 from src.mh_research.config.types import FineTuneDataset, FineTuneJob
+from src.mh_research.training.failures import stub_or_raise
 
 logger = structlog.get_logger(__name__)
 
 
 class APIFineTuner:
-    """Fine-tuning via provider APIs."""
+    """Fine-tuning via provider APIs.
+
+    These submit real, billable jobs. mock_mode short-circuits before the API call so
+    a simulated run cannot spend money -- without it, `run_training.py --mock` submits
+    one paid job per curriculum level in phase 1 plus one in phase 4 as soon as
+    OPENAI_API_KEY is set.
+    """
+
+    def __init__(self, mock_mode: bool = False):
+        self._mock_mode = mock_mode
 
     def fine_tune_openai(
         self,
@@ -28,6 +38,16 @@ class APIFineTuner:
         3. Start job via openai.fine_tuning.jobs.create
         4. Return FineTuneJob with job_id and status="pending"
         """
+        if self._mock_mode:
+            return stub_or_raise(
+                allow_stub=True,
+                reason=(
+                    "mock_mode: no OpenAI fine-tuning job submitted (this call is billable)."
+                ),
+                job_id=f"openai-mock-{dataset.name}",
+                model_name=base_model,
+            )
+
         import openai
 
         # Format as JSONL chat format

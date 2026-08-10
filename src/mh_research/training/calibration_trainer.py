@@ -40,7 +40,7 @@ class CalibrationTrainer:
             allow_stub=allow_stub,
             mock_mode=mock_mode,
         )
-        self._api_trainer = APIAlignmentTrainer(allow_stub=allow_stub)
+        self._api_trainer = APIAlignmentTrainer(allow_stub=allow_stub, mock_mode=mock_mode)
 
     def generate_calibration_data(
         self,

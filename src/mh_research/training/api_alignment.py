@@ -17,7 +17,15 @@ logger = structlog.get_logger(__name__)
 class APIAlignmentTrainer:
     """Preference fine-tuning for API-based models."""
 
-    def __init__(self, output_dir: str = "data/alignment", allow_stub: bool = False):
+    def __init__(
+        self,
+        output_dir: str = "data/alignment",
+        allow_stub: bool = False,
+        mock_mode: bool = False,
+    ):
+        # Checked before any file is written or any API call is made, so a mock run
+        # neither spends money nor litters data/alignment/.
+        self._mock_mode = mock_mode
         self._allow_stub = allow_stub
         self._output_dir = output_dir
         Path(output_dir).mkdir(parents=True, exist_ok=True)
@@ -29,6 +37,8 @@ class APIAlignmentTrainer:
         run_name: str = "openai_dpo",
     ) -> FineTuneJob:
         """Submit preference fine-tuning job to OpenAI API."""
+        if self._mock_mode:
+            return self._mock_job("openai", model_id, run_name)
         training_file = Path(self._output_dir) / f"{run_name}_openai.jsonl"
         self._write_openai_jsonl(dataset, training_file)
 
@@ -84,6 +94,8 @@ class APIAlignmentTrainer:
         run_name: str = "anthropic_dpo",
     ) -> FineTuneJob:
         """Prepare and submit preference fine-tuning to Anthropic API."""
+        if self._mock_mode:
+            return self._mock_job("anthropic", model_id, run_name)
         training_file = Path(self._output_dir) / f"{run_name}_anthropic.jsonl"
         self._write_anthropic_jsonl(dataset, training_file)
 
@@ -132,6 +144,14 @@ class APIAlignmentTrainer:
                 }
                 f.write(json.dumps(record) + "\n")
         logger.info("anthropic_jsonl_written", path=str(path), examples=len(dataset.pairs))
+
+    def _mock_job(self, provider: str, model_id: str, run_name: str) -> FineTuneJob:
+        return stub_or_raise(
+            allow_stub=True,
+            reason=f"mock_mode: no {provider} preference-tuning job submitted, no data written.",
+            job_id=f"{provider}-mock-{run_name}",
+            model_name=model_id,
+        )
 
     def _stub_job(
         self,

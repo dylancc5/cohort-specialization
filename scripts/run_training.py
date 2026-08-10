@@ -131,11 +131,11 @@ def main(config, phase, cases_path, dataset_path, preferences_path, corpus, mock
         config=cfg,
         curriculum=CurriculumManager(),
         peft_trainer=PEFTTrainer(cfg.training.peft, allow_stub=mock, mock_mode=mock),
-        api_finetuner=APIFineTuner(),
+        api_finetuner=APIFineTuner(mock_mode=mock),
         rag_seeder=RAGSeeder(vs, kg, mock_mode=mock),
         reasoning_trainer=ReasoningTrainer(
             PEFTTrainer(cfg.training.peft, allow_stub=mock, mock_mode=mock),
-            APIFineTuner(),
+            APIFineTuner(mock_mode=mock),
             allow_stub=mock,
             mock_mode=mock,
         ),
