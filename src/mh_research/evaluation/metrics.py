@@ -373,12 +373,13 @@ def reliability_curve(
 
 
 def is_single_shot(output: PipelineOutput) -> bool:
-    """True when the output came from a one-pass system rather than a debate.
+    """True when the output came from a one-pass, one-rater system.
 
-    Detected structurally -- one rater, one round -- so it holds for any single-shot
-    producer without the baselines needing to declare themselves. Every baseline sets
-    ``stability_score=1.0`` as a filler; treating that as a measurement credits them
-    with perfect stability they never demonstrated.
+    Detected structurally, so it holds for any single-shot producer without the
+    baselines needing to declare themselves. Distinct from
+    :func:`has_multi_round_debate`: a 1-round 5-agent configuration has raters but no
+    rounds to compare, while a 1-rater multi-round configuration has the reverse.
+    Conflating the two drops metrics that were genuinely measurable.
     """
     consensus = output.consensus
     if consensus is None:
@@ -386,14 +387,21 @@ def is_single_shot(output: PipelineOutput) -> bool:
     return consensus.rounds_taken <= 1 and len(consensus.all_votes) <= 1
 
 
+def has_multi_round_debate(output: PipelineOutput) -> bool:
+    """True when there was more than one round, i.e. stability is measurable."""
+    return output.consensus is not None and output.consensus.rounds_taken > 1
+
+
 def consensus_stability(output: PipelineOutput) -> float | None:
     """Stability of agreement across debate rounds (0–1), or None if undefined.
 
-    Returns None for single-shot systems: with one round there is nothing for
-    agreement to be stable across, and reporting their filler 1.0 inflated every
-    baseline against the pipeline on this metric and on the composite score.
+    Undefined whenever there was only one round -- for the single-shot baselines,
+    whose ``stability_score=1.0`` is filler rather than a measurement, and equally for
+    a multi-agent config running a single round (the ``1_round`` ablation arm). Those
+    previously reported 0.0, which reads as "maximally unstable" for a property that
+    was never measurable, penalising the arm rather than abstaining on it.
     """
-    if output.consensus is None or is_single_shot(output):
+    if not has_multi_round_debate(output):
         return None
     return float(output.consensus.stability_score)
 

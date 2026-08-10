@@ -113,8 +113,29 @@ class TestMetrics:
 
     def test_consensus_stability(self, sample_output):
         score = consensus_stability(sample_output)
+        # Guard first: the metric returns None when undefined, and `0.0 <= None`
+        # raises rather than failing informatively.
+        assert score is not None
         assert 0.0 <= score <= 1.0
         assert score == sample_output.consensus.stability_score
+
+    def test_stability_undefined_for_single_round_multi_agent(self, sample_output):
+        """The 1_round ablation arm has 5 raters but nothing to be stable across.
+
+        It previously scored 0.0, which reads as maximally unstable rather than
+        not-applicable, penalising the arm for a property never measurable in it.
+        """
+        from src.mh_research.evaluation.metrics import (
+            has_multi_round_debate,
+            is_single_shot,
+        )
+        one_round = sample_output.model_copy(
+            update={"consensus": sample_output.consensus.model_copy(update={"rounds_taken": 1})}
+        )
+        assert not has_multi_round_debate(one_round)
+        # Still multi-rater, so not "single shot" -- the two exclusions differ.
+        assert not is_single_shot(one_round)
+        assert consensus_stability(one_round) is None
 
     def test_consensus_stability_undefined_for_single_shot(self, sample_output):
         """Single-shot baselines set stability_score=1.0 as filler, not as a measurement.
