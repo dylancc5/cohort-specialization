@@ -9,6 +9,10 @@ import click
 from src.mh_research.config.loader import load_config
 from src.mh_research.config.types import DomainCase
 from src.mh_research.evaluation.ablation import AblationRunner
+from src.mh_research.evaluation.ground_truth import (
+    ground_truth_from_metadata,
+    has_ground_truth,
+)
 
 
 @click.command()
@@ -24,17 +28,43 @@ def main(config_path: str, case_dir: str, pricing: str, mock: bool):
 
     cases = []
     ground_truths = []
-    for f in sorted(Path(case_dir).glob("*.json")):
-        if f.name.startswith("schema"):
+    unlabelled = []
+    skipped_domains: dict[str, int] = {}
+    # Recursive: cases live in domain subdirectories (legal/, financial/) as well as at
+    # the top level. Those other domains carry a different ground-truth schema
+    # (metadata.ground_truth with identified_risks/risk_level) that the neuropsych
+    # diagnostic metrics cannot score, so restrict the sweep to the configured domain.
+    for f in sorted(Path(case_dir).rglob("*.json")):
+        if f.name.startswith("schema") or "schemas" in f.parts:
             continue
         with open(f) as fh:
             data = json.load(fh)
-        cases.append(DomainCase(**{k: v for k, v in data.items() if k in DomainCase.model_fields}))
-        ground_truths.append(data.get("metadata", {}).get("ground_truth", {}))
+        case = DomainCase(**{k: v for k, v in data.items() if k in DomainCase.model_fields})
+        if case.domain != config.domain:
+            skipped_domains[case.domain] = skipped_domains.get(case.domain, 0) + 1
+            continue
+        cases.append(case)
+        ground_truths.append(ground_truth_from_metadata(case.metadata))
+        if not has_ground_truth(case.metadata):
+            unlabelled.append(case.case_id)
+
+    if skipped_domains:
+        summary = ", ".join(f"{n} {d}" for d, n in sorted(skipped_domains.items()))
+        click.echo(f"Skipped {summary} case(s): domain != {config.domain}")
 
     if not cases:
-        click.echo("No test cases found. Add JSON cases to data/cases/")
+        click.echo(
+            f"No {config.domain} test cases found in {case_dir}. "
+            f"Add JSON cases with domain: {config.domain}"
+        )
         return
+
+    if unlabelled:
+        click.echo(
+            f"WARNING: {len(unlabelled)} of {len(cases)} case(s) have no "
+            f"ground_truth_diagnosis and will score a constant 0.5 for diagnostic "
+            f"accuracy, making ablation arms look tied: {', '.join(unlabelled)}"
+        )
 
     runner = AblationRunner(config, pricing)
     ablations = AblationRunner.default_sweep()

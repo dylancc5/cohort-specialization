@@ -7,7 +7,7 @@ Usage:
     python scripts/run_evaluation.py --cases data/cases/ --output results/eval_run1.json
     python scripts/run_evaluation.py --wandb  # log to Weights & Biases
 """
-import asyncio, re, sys
+import asyncio, sys
 from pathlib import Path
 import click
 
@@ -27,6 +27,10 @@ async def _run(config_path, cases_path, output_path, mock, use_wandb):
     from src.mh_research.config.loader import load_config
     from src.mh_research.orchestration.pipeline_runner import PipelineRunner
     from src.mh_research.evaluation import EvaluationHarness
+    from src.mh_research.evaluation.ground_truth import (
+        ground_truth_from_metadata,
+        has_ground_truth,
+    )
     from src.mh_research.evaluation.reporter import ResultsReporter
     from src.mh_research.domains.neuropsychology import CaseLoader
     from src.mh_research.models import ModelRegistry
@@ -43,26 +47,14 @@ async def _run(config_path, cases_path, output_path, mock, use_wandb):
     else:
         test_cases = loader.load_batch(cases_path)
 
-    def _extract_dsm5_code(diag_text: str) -> str:
-        m = re.search(r"\b[A-Z]?\d{2,3}\.\d{1,2}\b", diag_text)
-        return m.group(0) if m else diag_text
+    ground_truths = [ground_truth_from_metadata(c.metadata) for c in test_cases]
 
-    def _infer_category(diag_text: str) -> str:
-        lower = diag_text.lower()
-        if any(kw in lower for kw in ("neurocognitive", "dementia")):
-            return "neurocognitive"
-        if any(kw in lower for kw in ("depression", "anxiety", "adhd", "ptsd")):
-            return "psychiatric"
-        return "unknown"
-
-    ground_truths = [
-        {
-            "dsm5_code": _extract_dsm5_code(c.metadata.get("ground_truth_diagnosis", "")),
-            "diagnosis": c.metadata.get("ground_truth_diagnosis", ""),
-            "category": _infer_category(c.metadata.get("ground_truth_diagnosis", "")),
-        }
-        for c in test_cases
-    ]
+    unlabelled = [c.case_id for c in test_cases if not has_ground_truth(c.metadata)]
+    if unlabelled:
+        click.echo(
+            f"WARNING: {len(unlabelled)} case(s) have no ground_truth_diagnosis and will "
+            f"score a constant 0.5 for diagnostic accuracy: {', '.join(unlabelled)}"
+        )
 
     registry = ModelRegistry(cfg)
     vs = VectorStore(RAGConfig(), persist_dir="data/processed/chroma")
