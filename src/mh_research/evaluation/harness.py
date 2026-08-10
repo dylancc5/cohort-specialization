@@ -38,7 +38,7 @@ class EvaluationHarness:
         registry: ModelRegistry,
         use_wandb: bool = False,
     ):
-        gpt4_client = registry.get_client("gpt4")
+        gpt4_client = registry.get_controller_client()
         self._baselines: list = [
             RAGOnlyBaseline(config, vector_store, gpt4_client),
             FinetuneOnlyBaseline(config, gpt4_client),

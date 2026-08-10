@@ -216,7 +216,7 @@ class PipelineRunner:
             domain_prompt=domain.get_system_prompt(),
             weight_tracker=weight_tracker,
         )
-        controller_client = registry.get_client("gpt4")
+        controller_client = registry.get_controller_client()
         controller = ControllerAgent(controller_client, mock_mode=config.mock_mode)
 
         vote_collector = VoteCollector(weight_tracker)

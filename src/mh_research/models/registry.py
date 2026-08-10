@@ -48,9 +48,63 @@ class ModelRegistry:
             self._clients[model_name] = client
         return self._clients[model_name]
 
+    def get_controller_client(self, preferred: str = "gpt4") -> BaseLLMClient:
+        """Client for orchestration duties (controller nudge, baselines).
+
+        PipelineRunner and EvaluationHarness both hardcoded get_client("gpt4"), so the
+        whole pipeline refused to run unless a model was literally named "gpt4" --
+        which a local-only or renamed cohort never is. Falls back to the first
+        configured model.
+        """
+        names = [m.name for m in self._config.models]
+        if not names:
+            raise ValueError("No models configured; cannot build a controller client.")
+        chosen = preferred if preferred in names else names[0]
+        if chosen != preferred:
+            log.info(
+                "controller_model_fallback",
+                preferred=preferred,
+                chosen=chosen,
+                note="No model named after the preferred controller; using the first configured model.",
+            )
+        return self.get_client(chosen)
+
     def get_all_clients(self) -> dict[str, BaseLLMClient]:
         """Return clients for all configured models."""
         return {m.name: self.get_client(m.name) for m in self._config.models}
+
+    @staticmethod
+    def _resolve_local_backend(model_cfg, local_map: dict) -> str:
+        """Pick the client class for a local model.
+
+        Selection used to be by the config entry's *name*, so a local model had to be
+        literally named "llama", "mixtral" or "mlx". That made a multi-agent local
+        cohort impossible -- five MLX agents need five distinct names, and every name
+        but one would fail. Name is now the last resort, behind an explicit
+        `metadata.backend` and inference from model_id.
+        """
+        backend = str(model_cfg.metadata.get("backend", "")).lower()
+        if backend:
+            if backend not in local_map:
+                raise ValueError(
+                    f"Unknown local backend {backend!r} for model "
+                    f"{model_cfg.name!r}. Supported: {sorted(local_map)}"
+                )
+            return backend
+
+        if model_cfg.name in local_map:
+            return model_cfg.name
+
+        model_id = str(model_cfg.model_id or "").lower()
+        for candidate in ("mlx", "mixtral", "llama"):
+            if candidate in model_id:
+                return candidate
+
+        raise ValueError(
+            f"Cannot determine the local backend for model {model_cfg.name!r} "
+            f"(model_id={model_cfg.model_id!r}). Set metadata.backend to one of "
+            f"{sorted(local_map)}."
+        )
 
     def _build_client(self, model_name: str) -> BaseLLMClient:
         try:
@@ -89,13 +143,11 @@ class ModelRegistry:
         }
 
         if model_cfg.provider == "local":
-            if model_name not in local_map:
-                raise ValueError(
-                    f"Unknown local model '{model_name}'. "
-                    f"Supported local models: {list(local_map.keys())}"
-                )
-            log.info("model_registry_build", model=model_name, provider="local")
-            return local_map[model_name](model_cfg)
+            backend = self._resolve_local_backend(model_cfg, local_map)
+            log.info(
+                "model_registry_build", model=model_name, provider="local", backend=backend
+            )
+            return local_map[backend](model_cfg)
 
         if model_cfg.provider not in provider_map:
             raise ValueError(

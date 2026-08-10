@@ -62,3 +62,51 @@ def test_inherited_complete_is_not_double_counted():
     from src.mh_research.models.vllm_client import VLLMClient
 
     assert MLXClient.complete is VLLMClient.complete
+
+
+class TestLocalBackendResolution:
+    """A local cohort needs more than one local model, which naming alone prevented."""
+
+    def _cfg(self, name, model_id="mlx-community/Llama-3.1-8B-Instruct-4bit", **metadata):
+        from src.mh_research.config.models import ModelConfig
+
+        return ModelConfig(
+            name=name, provider="local", model_id=model_id,
+            role="analytical_reasoner", metadata=metadata,
+        )
+
+    def _map(self):
+        from src.mh_research.models.llama import LlamaClient
+        from src.mh_research.models.mixtral import MixtralClient
+        from src.mh_research.models.mlx_client import MLXClient
+
+        return {"llama": LlamaClient, "mixtral": MixtralClient, "mlx": MLXClient}
+
+    def test_explicit_backend_wins(self):
+        from src.mh_research.models import ModelRegistry
+
+        cfg = self._cfg("agent_3", backend="mlx")
+        assert ModelRegistry._resolve_local_backend(cfg, self._map()) == "mlx"
+
+    def test_arbitrary_names_resolve_via_model_id(self):
+        """Five MLX agents need five distinct names; selection by name made that impossible."""
+        from src.mh_research.models import ModelRegistry
+
+        for name in ("mlx_0", "mlx_1", "specialist_reasoner"):
+            cfg = self._cfg(name)
+            assert ModelRegistry._resolve_local_backend(cfg, self._map()) == "mlx"
+
+    def test_legacy_names_still_work(self):
+        from src.mh_research.models import ModelRegistry
+
+        cfg = self._cfg("mixtral", model_id="some/unrecognised-id")
+        assert ModelRegistry._resolve_local_backend(cfg, self._map()) == "mixtral"
+
+    def test_unresolvable_backend_raises_with_guidance(self):
+        import pytest as _pytest
+
+        from src.mh_research.models import ModelRegistry
+
+        cfg = self._cfg("agent_x", model_id="some/unrecognised-id")
+        with _pytest.raises(ValueError, match="metadata.backend"):
+            ModelRegistry._resolve_local_backend(cfg, self._map())
