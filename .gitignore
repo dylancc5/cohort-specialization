@@ -24,6 +24,8 @@ data/processed/
 data/knowledge_graphs/
 data/adapters/
 data/checkpoints/
+# Timestamped generator outputs; regenerate with scripts/generate_dataset.py
+data/training/synthetic_*.jsonl
 results/
 audit_*.jsonl
 
