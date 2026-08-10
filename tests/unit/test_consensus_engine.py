@@ -117,11 +117,53 @@ class TestConsensusEngine:
             VoteCollector(wt),
         )
 
-        # Build fake history with same hashes as current drafts
-        history = [{"drafts": [{"agent_id": d.agent_id, "position_hash": d.position_hash}
-                                for d in agreeing_drafts]}]
+        # History stores each draft's full model_dump(), so build it that way rather
+        # than hand-rolling a hash-only dict -- stability now reads content.
+        history = [{"drafts": [d.model_dump() for d in agreeing_drafts]}]
         stable = engine._check_stability(agreeing_drafts, history)
         assert stable is True
+
+    def test_stability_tolerates_rewording_of_the_same_position(self, agreeing_drafts):
+        """Stability compared md5 of the whole draft, so temperature > 0 broke it.
+
+        Any real model rewords its draft each round, the hash always changed,
+        stability_counter never reached stability_window, and consensus was
+        unreachable -- an MLX run hit agreement 1.0 and still ran all 5 rounds.
+        """
+        from src.mh_research.consensus.consensus_engine import ConsensusEngine
+        from src.mh_research.config.models import ConsensusConfig
+        from src.mh_research.consensus import WeightTracker, VoteCollector
+        from src.mh_research.consensus.debate_round import DebateRound
+        from src.mh_research.consensus.collaborative_phase import CollaborativePhase
+        from src.mh_research.consensus.adversarial_phase import AdversarialPhase
+        from src.mh_research.models.mock import MockLLMClient
+        from src.mh_research.config.models import ModelConfig
+
+        wt = WeightTracker([d.agent_id for d in agreeing_drafts])
+        mock_client = MockLLMClient(ModelConfig(name="gpt4", provider="openai",
+                                                model_id="gpt-4o", role="analytical_reasoner"))
+        engine = ConsensusEngine(
+            ConsensusConfig(), wt,
+            DebateRound(CollaborativePhase(), AdversarialPhase(), mock_client, ConsensusConfig()),
+            VoteCollector(wt),
+        )
+
+        base = ("The claimant presents with mild neurocognitive disorder following "
+                "traumatic brain injury with processing speed deficits noted")
+        reworded = ("The claimant presents with mild neurocognitive disorder following "
+                    "traumatic brain injury and processing speed deficits are noted")
+        moved = "No cognitive impairment is present and all scores fall within normal limits"
+
+        previous = [d.model_copy(update={"content": base}) for d in agreeing_drafts]
+        history = [{"drafts": [d.model_dump() for d in previous]}]
+
+        same = [d.model_copy(update={"content": reworded}) for d in agreeing_drafts]
+        assert engine._check_stability(same, history) is True
+
+        # A genuine change of position must still register as unstable.
+        changed = list(same)
+        changed[0] = changed[0].model_copy(update={"content": moved})
+        assert engine._check_stability(changed, history) is False
 
     def test_stability_check_with_change(self, agreeing_drafts):
         """Stability check returns False when position changes."""

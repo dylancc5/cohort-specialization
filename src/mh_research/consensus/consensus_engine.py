@@ -18,6 +18,13 @@ from src.mh_research.consensus.vote_collector import VoteCollector
 from src.mh_research.consensus.weight_tracker import WeightTracker
 
 
+# Round-over-round stability is a laxer test than the 0.60 used to group votes into
+# consensus positions: the question is "did this agent move?", not "do two agents
+# agree?", and a model restating its own view scores lower against itself than one
+# might expect once wording drifts.
+STABILITY_THRESHOLD = 0.45
+
+
 class ConsensusEngine:
     """
     Orchestrates the full debate-consensus process.
@@ -183,16 +190,29 @@ class ConsensusEngine:
     ) -> bool:
         """
         Return True if no agent meaningfully changed position since last round.
-        Uses position_hash comparison.
+
+        This compared ``position_hash``, which is md5 of the *entire draft text*. Any
+        model at temperature > 0 rewords its draft every round, so the hash always
+        changed, ``stability_counter`` never reached ``stability_window``, and
+        ``consensus_reached`` was structurally unreachable -- every real run burned all
+        ``max_rounds`` regardless of agreement. The first MLX run hit agreement 1.0 and
+        still reported consensus not reached after 5 rounds / 85 calls.
+
+        Mock drafts are byte-identical between rounds, so the hash check passed
+        trivially there and the whole test suite stayed green over it.
+
+        "Meaningfully changed" is now word-overlap on the position, the same notion of
+        sameness ``compute_agreement`` already uses, so re-phrasing is tolerated and a
+        genuine change of position is not.
         """
         if not history:
             return False
-        last_hashes = {d["agent_id"]: d["position_hash"]
-                       for d in history[-1]["drafts"]}
-        current_hashes = {d.agent_id: d.position_hash for d in current_drafts}
-        changes = sum(1 for a in last_hashes
-                      if last_hashes[a] != current_hashes.get(a, ""))
-        return changes == 0
+        last = {d["agent_id"]: d.get("content", "") for d in history[-1]["drafts"]}
+        current = {d.agent_id: d.content for d in current_drafts}
+        return all(
+            positions_agree(last[a], current.get(a, ""), threshold=STABILITY_THRESHOLD)
+            for a in last
+        )
 
     def _select_best_draft(
         self,
