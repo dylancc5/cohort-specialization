@@ -37,7 +37,7 @@ class EvaluationHarness:
             RAGOnlyBaseline(config, vector_store, gpt4_client),
             FinetuneOnlyBaseline(config, gpt4_client),
             PromptEngineeringBaseline(config, gpt4_client, variant="zero_shot"),
-            CoTBaseline(mock_mode=config.mock_mode),
+            CoTBaseline(config, gpt4_client, mock_mode=config.mock_mode),
         ]
         self._use_wandb = use_wandb
         self._tracker = ExperimentTracker(config)

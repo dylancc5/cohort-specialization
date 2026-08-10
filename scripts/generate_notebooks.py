@@ -546,7 +546,7 @@ print(pipeline_metrics)\
             """\
 from src.mh_research.evaluation.baselines.rag_only import RAGOnlyBaseline
 from src.mh_research.evaluation.baselines.prompt_eng import PromptEngineeringBaseline
-from src.mh_research.evaluation.baselines.cot_baseline import ChainOfThoughtBaseline
+from src.mh_research.evaluation.baselines.cot_baseline import CoTBaseline
 from src.mh_research.evaluation.baselines.finetune_only import FinetuneOnlyBaseline
 from src.mh_research.models import ModelRegistry
 
@@ -558,12 +558,12 @@ baselines = {
     'rag_only': RAGOnlyBaseline(cfg, vs, gpt4_client),
     'finetune_only': FinetuneOnlyBaseline(cfg, gpt4_client),
     'prompt_engineering': PromptEngineeringBaseline(cfg, gpt4_client, variant='zero_shot'),
-    'chain_of_thought': ChainOfThoughtBaseline(cfg, gpt4_client),
+    'chain_of_thought': CoTBaseline(cfg, gpt4_client, mock_mode=cfg.mock_mode),
 }
 
 baseline_metrics = {}
 for name, baseline in baselines.items():
-    output = asyncio.run(baseline.run_case(case))
+    output = asyncio.run(baseline.run(case))
     metrics = compute_all_metrics(output, ground_truth,
         required_sections=['referral_reason','background_history','behavioral_observations',
                            'tests_administered','cognitive_functioning','memory_functioning',
