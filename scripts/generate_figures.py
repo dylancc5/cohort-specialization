@@ -197,7 +197,7 @@ def _make_mock_data():
                 "explainability_quality": score - 0.01,
                 "consensus_stability": score + 0.03,
                 "calibration_error": 0.05,
-                "inter_rater_reliability": score + 0.01,
+                "mean_consensus_stability": score + 0.01,
             },
         )
         result.compute_averages()

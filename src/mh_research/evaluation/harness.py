@@ -11,7 +11,12 @@ from src.mh_research.config.types import DomainCase
 from src.mh_research.models import ModelRegistry
 from src.mh_research.rag import VectorStore
 
-from src.mh_research.evaluation.metrics import MetricsResult, compute_all_metrics, inter_rater_reliability
+from src.mh_research.evaluation.metrics import (
+    MetricsResult,
+    compute_all_metrics,
+    corpus_calibration_error,
+    mean_consensus_stability,
+)
 from src.mh_research.evaluation.baselines.rag_only import RAGOnlyBaseline
 from src.mh_research.evaluation.baselines.finetune_only import FinetuneOnlyBaseline
 from src.mh_research.evaluation.baselines.prompt_eng import PromptEngineeringBaseline
@@ -66,9 +71,11 @@ class EvaluationHarness:
                 if self._use_wandb:
                     self._log_to_wandb(baseline.name, case.case_id, metrics)
                 self._tracker.log({f"{baseline.name}/{k}": v for k, v in metrics.summary.items()})
-            irr = inter_rater_reliability(system_outputs)
+            stability = mean_consensus_stability(system_outputs)
+            ece = corpus_calibration_error(system_outputs, ground_truths)
             for m in system_results:
-                m.inter_rater_reliability = irr
+                m.mean_consensus_stability = stability
+                m.corpus_calibration_error = ece
             results[baseline.name] = system_results
 
         if pipeline_runner:
@@ -82,9 +89,11 @@ class EvaluationHarness:
                 if self._use_wandb:
                     self._log_to_wandb("full_pipeline", case.case_id, metrics)
                 self._tracker.log({f"full_pipeline/{k}": v for k, v in metrics.summary.items()})
-            irr = inter_rater_reliability(pipeline_outputs)
+            stability = mean_consensus_stability(pipeline_outputs)
+            ece = corpus_calibration_error(pipeline_outputs, ground_truths)
             for m in pipeline_results:
-                m.inter_rater_reliability = irr
+                m.mean_consensus_stability = stability
+                m.corpus_calibration_error = ece
             results["full_pipeline"] = pipeline_results
 
         self._tracker.finish()
@@ -111,10 +120,14 @@ class ComparisonReport(BaseModel):
             metrics_list = self.results[system]
             if not metrics_list:
                 continue
-            avg = {
-                k: sum(getattr(m, k) for m in metrics_list) / len(metrics_list)
-                for k in MetricsResult.model_fields
-            }
+            # Undefined (None) metrics are skipped rather than coerced to 0.0, which
+            # would report "perfectly unstable" for systems the metric doesn't apply to.
+            avg = {}
+            for k in MetricsResult.model_fields:
+                values = [
+                    v for v in (getattr(m, k) for m in metrics_list) if v is not None
+                ]
+                avg[k] = sum(values) / len(values) if values else None
             avg["system"] = system
             rows.append(avg)
         return pd.DataFrame(rows).set_index("system")

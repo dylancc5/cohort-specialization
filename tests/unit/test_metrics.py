@@ -16,17 +16,17 @@ def sample_output(five_agent_drafts, agent_votes):
         case_id="TEST-001",
         domain="neuropsychology",
         report={
-            "referral_reason": {"content": "Post-TBI evaluation referred by neurologist. " * 5},
-            "background_history": {"content": "45yo attorney, 8 months post mild TBI. " * 5},
-            "behavioral_observations": {"content": "Cooperative, punctual, mild word-finding. " * 5},
-            "tests_administered": {"content": "WAIS-IV WMS-IV TMT BNT verbal fluency. " * 3},
-            "cognitive_functioning": {"content": "WMI=92 (30th pct) PSI=88 (21st pct) FSIQ=108. " * 4},
-            "memory_functioning": {"content": "AMI=95 VMI=98 average range. " * 5},
-            "language_functioning": {"content": "BNT 52/60 mild anomia. " * 6},
-            "attention_executive": {"content": "TMT-B 82s 16th pct mild slowing. " * 5},
-            "emotional_behavioral": {"content": "PHQ-9=11 moderate depression PCL-5=28. " * 5},
-            "diagnostic_impressions": {"content": "Mild NCD DSM-5 331.83 following TBI. " * 5},
-            "recommendations": {"content": "Cognitive rehab sleep eval follow-up 3 months. " * 5},
+            "referral_reason": {"content": "Post-TBI evaluation referred by neurologist. " * 15},
+            "background_history": {"content": "45yo attorney, 8 months post mild TBI. " * 15},
+            "behavioral_observations": {"content": "Cooperative, punctual, mild word-finding. " * 15},
+            "tests_administered": {"content": "WAIS-IV WMS-IV TMT BNT verbal fluency. " * 15},
+            "cognitive_functioning": {"content": "WMI=92 (30th pct) PSI=88 (21st pct) FSIQ=108. " * 15},
+            "memory_functioning": {"content": "AMI=95 VMI=98 average range. " * 15},
+            "language_functioning": {"content": "BNT 52/60 mild anomia. " * 15},
+            "attention_executive": {"content": "TMT-B 82s 16th pct mild slowing. " * 15},
+            "emotional_behavioral": {"content": "PHQ-9=11 moderate depression PCL-5=28. " * 15},
+            "diagnostic_impressions": {"content": "Mild NCD DSM-5 331.83 following TBI. " * 15},
+            "recommendations": {"content": "Cognitive rehab sleep eval follow-up 3 months. " * 15},
             "dsm5_codes": ["331.83"],
             "primary_diagnosis": "Mild NCD following TBI",
         },
@@ -63,16 +63,111 @@ class TestMetrics:
         score = report_completeness(output2, REQUIRED_SECTIONS)
         assert score < 1.0
 
+    def test_report_completeness_enforces_documented_50_word_bar(self, sample_output):
+        """A 20-word section must not count as complete.
+
+        The docstring always documented >= 50 words; the code checked >= 10, so
+        completeness was scored against a bar four-fifths lower than the published one.
+        """
+        report = dict(sample_output.report)
+        report["recommendations"] = {"content": "word " * 20}
+        thin = sample_output.model_copy(update={"report": report})
+        assert report_completeness(thin, REQUIRED_SECTIONS) < 1.0
+        # Explicitly opting into the old leniency still works.
+        assert report_completeness(thin, REQUIRED_SECTIONS, min_section_words=10) == 1.0
+
     def test_hallucination_rate_no_fabrications(self, sample_output):
-        # All cited scores are real
-        reference = {"test_scores": {"WMI": 92, "PSI": 88, "FSIQ": 108, "AMI": 95, "VMI": 98}}
+        # Reference must cover every score the report cites -- the fixture previously
+        # listed only 5 of them and passed solely because the old substring check
+        # counted any digit appearing anywhere as support.
+        reference = {
+            "test_scores": {
+                "WMI": 92, "PSI": 88, "FSIQ": 108, "AMI": 95, "VMI": 98,
+                "BNT": 52, "TMT": 82, "PHQ": 11, "PCL": 28,
+            },
+            "percentiles": [30, 21, 16],
+            "dsm5_codes": ["331.83"],
+            "counts": [60, 5, 9],
+        }
         rate = hallucination_rate(sample_output, reference)
         assert rate == 0.0
+
+    def test_hallucination_rate_catches_fabricated_score(self, sample_output):
+        """A score absent from the reference must count as unsupported.
+
+        The previous _claim_supported did `n in ref_text`, so a fabricated "WMI=192"
+        was 'supported' by the substring "92" inside it, and any number at all was
+        supported by a reference containing a year or a longer number.
+        """
+        report = dict(sample_output.report)
+        report["cognitive_functioning"] = {"content": "WMI=777 far outside any reference. " * 4}
+        fabricated = sample_output.model_copy(update={"report": report})
+        reference = {"test_scores": {"WMI": 92, "PSI": 88, "FSIQ": 108}}
+        assert hallucination_rate(fabricated, reference) > 0.0
+
+    def test_claim_not_supported_by_substring_of_longer_number(self):
+        """"8" must not be supported by a reference containing only "2018"."""
+        from src.mh_research.evaluation.metrics import _claim_supported
+        assert not _claim_supported("WMI 8", "assessment completed in 2018 by WMI")
+        assert _claim_supported("WMI 8", "WMI score of 8 recorded")
 
     def test_consensus_stability(self, sample_output):
         score = consensus_stability(sample_output)
         assert 0.0 <= score <= 1.0
         assert score == sample_output.consensus.stability_score
+
+    def test_consensus_stability_undefined_for_single_shot(self, sample_output):
+        """Single-shot baselines set stability_score=1.0 as filler, not as a measurement.
+
+        Reporting that filler credited every baseline with perfect stability it never
+        demonstrated, and fed it into the composite score against the pipeline.
+        """
+        from src.mh_research.evaluation.metrics import (
+            is_single_shot,
+            mean_consensus_stability,
+        )
+        single = sample_output.model_copy(
+            update={
+                "consensus": sample_output.consensus.model_copy(
+                    update={
+                        "rounds_taken": 1,
+                        "all_votes": sample_output.consensus.all_votes[:1],
+                        "stability_score": 1.0,
+                    }
+                )
+            }
+        )
+        assert is_single_shot(single)
+        assert consensus_stability(single) is None
+        assert mean_consensus_stability([single]) is None
+        # The multi-round pipeline output is still measured.
+        assert not is_single_shot(sample_output)
+        assert mean_consensus_stability([sample_output]) == sample_output.consensus.stability_score
+
+    def test_single_shot_composite_excludes_stability_weight(self, sample_output):
+        """Undefined stability is redistributed, not scored as 0.0."""
+        gt = {"dsm5_code": "331.83", "diagnosis": "Mild NCD", "category": "neurocognitive"}
+        single = sample_output.model_copy(
+            update={
+                "consensus": sample_output.consensus.model_copy(
+                    update={"rounds_taken": 1, "all_votes": sample_output.consensus.all_votes[:1]}
+                )
+            }
+        )
+        result = compute_all_metrics(single, gt, REQUIRED_SECTIONS)
+        assert result.consensus_stability is None
+        # Weight redistribution keeps the composite on a 0-1 scale rather than
+        # capping it at 0.90 the way a dropped 0.10 term would.
+        assert 0.0 <= result.overall_score <= 1.0
+        assert "consensus_stability" not in result.summary
+
+    def test_corpus_calibration_error_needs_a_corpus(self, sample_output):
+        """ECE from a single prediction is degenerate; return None instead of a number."""
+        from src.mh_research.evaluation.metrics import corpus_calibration_error
+        gt = {"dsm5_code": "331.83", "diagnosis": "Mild NCD", "category": "neurocognitive"}
+        assert corpus_calibration_error([sample_output], [gt]) is None
+        outputs = [sample_output] * 12
+        assert corpus_calibration_error(outputs, [gt] * 12) is not None
 
     def test_compute_all_metrics(self, sample_output):
         gt = {"dsm5_code": "331.83", "diagnosis": "Mild NCD", "category": "neurocognitive"}

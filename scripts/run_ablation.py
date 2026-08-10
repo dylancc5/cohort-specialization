@@ -2,9 +2,12 @@
 
 import asyncio
 import json
+import sys
 from pathlib import Path
 
 import click
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from src.mh_research.config.loader import load_config
 from src.mh_research.config.types import DomainCase

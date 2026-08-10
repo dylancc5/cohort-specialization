@@ -34,16 +34,21 @@ class AblationResult:
     config_name: str
     metrics: list[MetricsResult]
     cost_report: CostReport
-    avg_metrics: dict[str, float] = field(default_factory=dict)
+    avg_metrics: dict[str, float | None] = field(default_factory=dict)
 
     def compute_averages(self) -> None:
+        """Average each metric over cases, skipping cases where it is undefined.
+
+        Metrics that do not apply to a configuration (consensus stability when a
+        config runs a single round) arrive as None. Averaging them as 0.0 would make
+        an inapplicable metric look like a failed one.
+        """
         if not self.metrics:
             return
-        keys = [k for k in MetricsResult.model_fields.keys()]
-        self.avg_metrics = {
-            k: sum(getattr(m, k) for m in self.metrics) / len(self.metrics)
-            for k in keys
-        }
+        self.avg_metrics = {}
+        for k in MetricsResult.model_fields:
+            values = [v for v in (getattr(m, k) for m in self.metrics) if v is not None]
+            self.avg_metrics[k] = sum(values) / len(values) if values else None
 
 
 class AblationRunner:

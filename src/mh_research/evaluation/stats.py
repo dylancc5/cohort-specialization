@@ -245,9 +245,20 @@ def generate_statistical_report(
         # Per-metric bootstrap CI
         metric_stats: dict[str, MetricStats] = {}
         for metric in metric_names:
-            scores = [getattr(m, metric) for m in metrics_list]
-            mean = sum(scores) / n if n else 0.0
-            std = math.sqrt(sum((s - mean) ** 2 for s in scores) / n) if n > 1 else 0.0
+            # Metrics that do not apply to a system (consensus stability for a
+            # single-shot baseline) come through as None. Drop them rather than
+            # coercing to 0.0, which would drag that system's mean down for a
+            # measurement it was never eligible for.
+            scores = [v for v in (getattr(m, metric) for m in metrics_list) if v is not None]
+            if not scores:
+                continue
+            n_scores = len(scores)
+            mean = sum(scores) / n_scores
+            std = (
+                math.sqrt(sum((s - mean) ** 2 for s in scores) / n_scores)
+                if n_scores > 1
+                else 0.0
+            )
             ci_lower, ci_upper = bootstrap_ci(scores, n_resamples=n_resamples)
             metric_stats[metric] = MetricStats(
                 mean=mean,

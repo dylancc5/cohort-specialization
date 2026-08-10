@@ -2,13 +2,17 @@
 
 import asyncio
 import json
+import sys
 from datetime import datetime
 from pathlib import Path
 
 import click
 
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from src.mh_research.config.loader import load_config
 from src.mh_research.config.types import DomainCase
+from src.mh_research.evaluation.ground_truth import ground_truth_from_metadata
 from src.mh_research.evaluation.harness import EvaluationHarness
 from src.mh_research.models import ModelRegistry
 from src.mh_research.orchestration.pipeline_runner import PipelineRunner
@@ -30,23 +34,7 @@ def load_cases(case_dir: str) -> tuple[list[DomainCase], list[dict]]:
         case_fields = {k: v for k, v in data.items() if k in DomainCase.model_fields}
         cases.append(DomainCase(**case_fields))
 
-        metadata = data.get("metadata", {})
-        gt_diagnosis = metadata.get("ground_truth_diagnosis", "")
-        dsm5_code = ""
-        if "(" in gt_diagnosis and ")" in gt_diagnosis:
-            dsm5_code = gt_diagnosis.split("(")[-1].rstrip(")")
-            # Extract just the numeric code if present
-            import re
-            code_match = re.search(r"\d+\.\d+", dsm5_code)
-            dsm5_code = code_match.group(0) if code_match else dsm5_code.strip()
-
-        gt = {
-            "dsm5_code": dsm5_code,
-            "diagnosis": gt_diagnosis,
-            "category": "neurocognitive",
-            "primary_findings": metadata.get("ground_truth_primary_findings", []),
-        }
-        ground_truths.append(gt)
+        ground_truths.append(ground_truth_from_metadata(data.get("metadata", {})))
 
     return cases, ground_truths
 

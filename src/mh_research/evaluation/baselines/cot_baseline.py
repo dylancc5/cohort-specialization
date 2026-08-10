@@ -19,7 +19,7 @@ from src.mh_research.config.types import (
     PipelineOutput,
 )
 from src.mh_research.evaluation.baselines.base_baseline import BaseBaseline
-from src.mh_research.evaluation.baselines.rag_only import _parse_report_sections
+from src.mh_research.evaluation.report_parsing import parse_report_sections
 from src.mh_research.models import BaseLLMClient
 
 logger = structlog.get_logger()
@@ -98,7 +98,7 @@ class CoTBaseline(BaseBaseline):
         return PipelineOutput(
             case_id=case.case_id,
             domain=case.domain,
-            report=_parse_report_sections(content),
+            report=parse_report_sections(content),
             consensus=ConsensusResult(
                 reached=True,
                 agreement_score=1.0,

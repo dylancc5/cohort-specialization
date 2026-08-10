@@ -11,6 +11,10 @@ from pydantic import BaseModel
 
 from src.mh_research.config.types import PipelineOutput
 
+# A report section shorter than this is not a section. The docstring for
+# report_completeness always documented 50; only the code disagreed.
+MIN_SECTION_WORDS = 50
+
 
 def diagnostic_accuracy(output: PipelineOutput, ground_truth: dict) -> float:
     """Compare the pipeline's primary diagnosis against ground truth.
@@ -72,8 +76,18 @@ def diagnostic_accuracy(output: PipelineOutput, ground_truth: dict) -> float:
     return 0.0
 
 
-def report_completeness(output: PipelineOutput, required_sections: list[str]) -> float:
-    """Fraction of required report sections present with >= 50 words.
+def report_completeness(
+    output: PipelineOutput,
+    required_sections: list[str],
+    min_section_words: int = MIN_SECTION_WORDS,
+) -> float:
+    """Fraction of required report sections present with >= ``min_section_words`` words.
+
+    The docstring previously promised 50 words while the code checked 10, so reported
+    completeness was measured against a bar four-fifths lower than the one documented.
+    The documented threshold wins: a ten-word paragraph is not a complete section of a
+    neuropsychological evaluation. Callers that need the old leniency can pass
+    ``min_section_words=10`` explicitly.
 
     output.report is a dict with section_name -> {content: str} or content string.
     """
@@ -91,7 +105,7 @@ def report_completeness(output: PipelineOutput, required_sections: list[str]) ->
         else:
             content = str(value)
         word_count = len(content.split())
-        if word_count >= 10:
+        if word_count >= min_section_words:
             present += 1
 
     return present / len(required_sections)
@@ -191,11 +205,44 @@ def _extract_claims(text: str) -> list[str]:
 
 
 def _claim_supported(claim: str, ref_text: str) -> bool:
-    """Check if a claim's key identifiers appear in the reference data."""
-    nums = re.findall(r"\d+", claim)
+    """Check whether a claim's key identifiers appear in the reference data.
+
+    Numbers are matched on digit boundaries, not as raw substrings. The previous
+    implementation used ``n in ref_text``, so a claim citing "WMI 8" counted as
+    supported by any reference containing 18, 85, or the year 2018 -- which drove
+    hallucination_rate toward 0 for essentially any output.
+
+    When a claim carries both a test identifier and a score (the "WMI=92" shape this
+    metric exists to check), both must appear. Matching either alone lets a report
+    attach a real test name to a fabricated number and still score as supported.
+    """
+    # Decimal-aware: a DSM-5 code like "331.83" is one number, not "331" and "83".
+    nums = re.findall(r"\d+(?:\.\d+)?", claim)
     words = re.findall(r"[A-Z]{2,}", claim)
-    # A claim is supported if at least one of its identifiers appears in reference
-    return any(n in ref_text for n in nums) or any(w.lower() in ref_text for w in words)
+
+    def _num_present(n: str) -> bool:
+        # (?<!\d) / (?!\d) so "92" does not match inside "1928" or "92.5"
+        return re.search(rf"(?<![\d.]){re.escape(n)}(?![\d.])", ref_text) is not None
+
+    def _word_present(w: str) -> bool:
+        # Anchored at a word start but not at its end: instrument identifiers carry
+        # version suffixes and appear as "DSM-5", "dsm5_codes", "WAIS-IV". Requiring a
+        # closing boundary would fail all of those, while the opening boundary still
+        # stops "dsm" from matching inside "wisdom".
+        return re.search(rf"\b{re.escape(w.lower())}", ref_text.lower()) is not None
+
+    nums_ok = all(_num_present(n) for n in nums) if nums else None
+    words_ok = any(_word_present(w) for w in words) if words else None
+
+    # Both identifier kinds present: require both to check out.
+    if nums_ok is not None and words_ok is not None:
+        return nums_ok and words_ok
+    if nums_ok is not None:
+        return nums_ok
+    if words_ok is not None:
+        return words_ok
+    # No identifiers to verify -- nothing checkable, so not counted as a violation.
+    return True
 
 
 def explainability_quality(output: PipelineOutput) -> float:
@@ -240,6 +287,33 @@ def explainability_quality(output: PipelineOutput) -> float:
     return score
 
 
+def corpus_calibration_error(
+    outputs: list[PipelineOutput],
+    ground_truths: list[dict],
+    n_bins: int = 10,
+) -> float | None:
+    """ECE over a whole case set — the only level at which calibration is defined.
+
+    compute_all_metrics used to call expected_calibration_error with a single
+    prediction per case, which puts one point in one bin and reduces the whole
+    computation to |confidence - correct|. Calibration asks whether predictions made
+    with confidence p are right about p of the time, so it needs many predictions.
+
+    Returns None for fewer than ``n_bins`` predictions, where binned ECE is too sparse
+    to mean anything, rather than returning a confident-looking small number.
+    """
+    if not outputs or len(outputs) != len(ground_truths):
+        return None
+    if len(outputs) < n_bins:
+        return None
+
+    confidences = [o.confidence for o in outputs]
+    correct = [
+        diagnostic_accuracy(o, gt) > 0.5 for o, gt in zip(outputs, ground_truths)
+    ]
+    return expected_calibration_error(confidences, correct, n_bins=n_bins)
+
+
 def expected_calibration_error(
     confidences: list[float],
     correct: list[bool],
@@ -248,7 +322,8 @@ def expected_calibration_error(
     """Expected Calibration Error (ECE) — lower is better.
 
     Bins predictions by confidence, computes |avg_confidence - accuracy| per bin,
-    weighted by bin size.
+    weighted by bin size. Prefer :func:`corpus_calibration_error`, which supplies the
+    full case set; calling this with a single prediction is degenerate.
     """
     if not confidences or len(confidences) != len(correct):
         return 0.0
@@ -297,33 +372,49 @@ def reliability_curve(
     return {"bin_confidence": bin_conf, "bin_accuracy": bin_acc, "bin_counts": bin_counts}
 
 
-def consensus_stability(output: PipelineOutput) -> float:
-    """Return the stability_score from the consensus result (0–1).
+def is_single_shot(output: PipelineOutput) -> bool:
+    """True when the output came from a one-pass system rather than a debate.
 
-    For baselines that don't have a ConsensusResult, return 0.0.
+    Detected structurally -- one rater, one round -- so it holds for any single-shot
+    producer without the baselines needing to declare themselves. Every baseline sets
+    ``stability_score=1.0`` as a filler; treating that as a measurement credits them
+    with perfect stability they never demonstrated.
     """
-    if output.consensus is None:
-        return 0.0
+    consensus = output.consensus
+    if consensus is None:
+        return True
+    return consensus.rounds_taken <= 1 and len(consensus.all_votes) <= 1
+
+
+def consensus_stability(output: PipelineOutput) -> float | None:
+    """Stability of agreement across debate rounds (0–1), or None if undefined.
+
+    Returns None for single-shot systems: with one round there is nothing for
+    agreement to be stable across, and reporting their filler 1.0 inflated every
+    baseline against the pipeline on this metric and on the composite score.
+    """
+    if output.consensus is None or is_single_shot(output):
+        return None
     return float(output.consensus.stability_score)
 
 
-def inter_rater_reliability(outputs: list[PipelineOutput]) -> float:
-    """Fleiss' kappa analog: measure agreement across agent outputs for the same case.
+def mean_consensus_stability(outputs: list[PipelineOutput]) -> float | None:
+    """Mean stability across multi-round outputs, or None if none qualify.
 
-    Uses the stability_score from ConsensusResult (already computed during consensus).
-    Returns 0–1 (1 = perfect agreement).
+    This was named ``inter_rater_reliability`` and documented as a "Fleiss' kappa
+    analog" while computing a plain mean of self-reported stability scores -- no
+    chance correction, no rater-by-category matrix. Publishing that under the kappa
+    name would have been a false claim, so it is named for what it computes.
+
+    A genuine Fleiss kappa is not currently computable here: AgentVote.position is
+    free text, and kappa requires each rater to assign a case to one of a fixed set
+    of categories. Adding that categorisation is the prerequisite for a real kappa.
     """
-    if not outputs:
-        return 0.0
-
     stability_scores = [
-        output.consensus.stability_score
-        for output in outputs
-        if output.consensus is not None
+        s for s in (consensus_stability(o) for o in outputs) if s is not None
     ]
     if not stability_scores:
-        return 0.0
-
+        return None
     return sum(stability_scores) / len(stability_scores)
 
 
@@ -377,17 +468,29 @@ def compute_all_metrics(
     hr = hallucination_rate(output, reference_data)
     eq = explainability_quality(output)
     cs = consensus_stability(output)
-    ce = expected_calibration_error([output.confidence], [da > 0.5])
 
-    # Weighted composite: accuracy and completeness weighted highest
-    overall = (
-        0.30 * da
-        + 0.20 * rc
-        + 0.15 * ga
-        + 0.15 * (1.0 - hr)  # lower hallucination = better
-        + 0.10 * eq
-        + 0.10 * cs
-    )
+    # Calibration is a property of a set of predictions, not of one prediction.
+    # Computing it here from a single (confidence, correct) pair collapsed every bin
+    # but one and just returned |confidence - correct|. Use corpus_calibration_error()
+    # over all outputs instead; this per-case field is kept as that absolute error and
+    # named accordingly so nothing downstream mistakes it for ECE.
+    ce = abs(output.confidence - (1.0 if da > 0.5 else 0.0))
+
+    # Weighted composite. Stability is undefined for single-shot systems, so its weight
+    # is redistributed proportionally rather than scored as 0 (which would penalise
+    # baselines for a metric that does not apply) or as 1.0 (which would reward them
+    # for stability they never demonstrated).
+    terms = [
+        (0.30, da),
+        (0.20, rc),
+        (0.15, ga),
+        (0.15, 1.0 - hr),  # lower hallucination = better
+        (0.10, eq),
+    ]
+    if cs is not None:
+        terms.append((0.10, cs))
+    total_weight = sum(w for w, _ in terms)
+    overall = sum(w * v for w, v in terms) / total_weight
 
     return MetricsResult(
         diagnostic_accuracy=da,
@@ -407,20 +510,26 @@ class MetricsResult(BaseModel):
     guideline_adherence: float
     hallucination_rate: float
     explainability_quality: float
-    consensus_stability: float
+    # None for single-shot systems, where these are undefined rather than zero.
+    consensus_stability: float | None = None
     overall_score: float
+    # Per-case |confidence - correct|. Corpus-level ECE is corpus_calibration_error().
     calibration_error: float = 0.0
-    inter_rater_reliability: float = 0.0
+    mean_consensus_stability: float | None = None
+    # ECE binned over the whole case set; None when there are too few cases to bin.
+    corpus_calibration_error: float | None = None
 
     @property
     def summary(self) -> dict[str, float]:
-        return self.model_dump()
+        """Numeric metrics only -- undefined (None) metrics are omitted, not zeroed."""
+        return {k: v for k, v in self.model_dump().items() if v is not None}
 
     def __str__(self) -> str:
         lines = ["=== Evaluation Metrics ==="]
-        for k, v in self.summary.items():
-            if k != "overall_score":
-                lines.append(f"  {k}: {v:.3f}")
+        for k, v in self.model_dump().items():
+            if k == "overall_score":
+                continue
+            lines.append(f"  {k}: " + ("n/a" if v is None else f"{v:.3f}"))
         lines.append(f"  OVERALL: {self.overall_score:.3f}")
         return "\n".join(lines)
 
@@ -444,9 +553,16 @@ def _extract_full_text(report: dict) -> str:
 
 
 def _flatten_dict_to_text(d: dict) -> str:
-    """Recursively flatten a dict to a single text string."""
+    """Recursively flatten a dict to a single text string, keys included.
+
+    Keys carry the identifiers claims are checked against: ``{"test_scores": {"WMI": 92}}``
+    is the reference's assertion that WMI is a real instrument scoring 92. Dropping keys
+    left only the bare numbers, so a claim's test name could be corroborated only by the
+    report's own data sections -- the report vouching for itself.
+    """
     parts = []
-    for v in d.values():
+    for k, v in d.items():
+        parts.append(str(k))
         if isinstance(v, dict):
             parts.append(_flatten_dict_to_text(v))
         elif isinstance(v, list):

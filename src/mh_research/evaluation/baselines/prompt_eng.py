@@ -15,7 +15,7 @@ from src.mh_research.config.types import (
 )
 from src.mh_research.models import BaseLLMClient
 
-from src.mh_research.evaluation.baselines.rag_only import _parse_report_sections
+from src.mh_research.evaluation.report_parsing import parse_report_sections
 
 _FEW_SHOT_EXAMPLES = """\
 --- Example 1 (abbreviated) ---
@@ -112,7 +112,7 @@ class PromptEngineeringBaseline:
             requires_escalation=False,
         )
 
-        report = _parse_report_sections(response.content)
+        report = parse_report_sections(response.content)
 
         return PipelineOutput(
             case_id=case.case_id,

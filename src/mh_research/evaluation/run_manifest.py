@@ -39,7 +39,10 @@ class PerCaseRecord(BaseModel):
     tokens_used: int       # from output.consensus.tokens_used
     rounds_taken: int      # from output.consensus.rounds_taken
     agreement_score: float # from output.consensus.agreement_score
-    metrics: dict[str, float] = {}  # MetricsResult.model_dump() if ground truth provided
+    # MetricsResult.model_dump() if ground truth provided. Values are optional because
+    # metrics that do not apply to a system (e.g. consensus stability for a single-shot
+    # baseline) are recorded as null rather than as a misleading 0.0.
+    metrics: dict[str, float | None] = {}
 
 
 class RunManifest(BaseModel):

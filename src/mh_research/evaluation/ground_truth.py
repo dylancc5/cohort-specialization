@@ -54,6 +54,7 @@ def ground_truth_from_metadata(metadata: dict) -> dict:
         "dsm5_code": extract_dsm5_code(diagnosis),
         "diagnosis": diagnosis,
         "category": infer_category(diagnosis),
+        "primary_findings": metadata.get("ground_truth_primary_findings", []),
     }
 
 
