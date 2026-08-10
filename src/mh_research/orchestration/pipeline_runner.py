@@ -63,6 +63,7 @@ class PipelineRunner:
         task_router: TaskRouter,
         camel_bridge: CAMELBridge | None = None,
         tracker: ExperimentTracker | None = None,
+        registry: "ModelRegistry | None" = None,
     ):
         self._config = config
         self._cohort = cohort
@@ -76,6 +77,10 @@ class PipelineRunner:
         self._router = task_router
         self._camel = camel_bridge
         self._tracker = tracker
+        #: Exposed so callers can attach a CostTracker to every client in this run
+        #: (registry.attach_cost_tracker). from_config built a registry and dropped
+        #: the reference, leaving no way to reach the clients that spend the tokens.
+        self.registry = registry
         self._log = get_logger("pipeline_runner")
 
     async def run(self, case: DomainCase) -> PipelineOutput:
@@ -241,4 +246,5 @@ class PipelineRunner:
             task_router=router,
             camel_bridge=camel,
             tracker=tracker,
+            registry=registry,
         )

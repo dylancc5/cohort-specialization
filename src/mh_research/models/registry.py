@@ -21,11 +21,31 @@ class ModelRegistry:
     def __init__(self, config: "PipelineConfig"):
         self._config = config
         self._clients: dict[str, BaseLLMClient] = {}
+        self._cost_tracker = None
+
+    def attach_cost_tracker(self, tracker) -> None:
+        """Route every client's token usage into ``tracker``.
+
+        Applies to clients already built and to any built later, so attaching once
+        after constructing the registry covers the whole run. Without this, a
+        CostTracker records nothing and cost_report() reads 0 tokens / $0.00.
+        """
+        self._cost_tracker = tracker
+        for client in self._clients.values():
+            client.cost_tracker = tracker
+
+    def set_cost_labels(self, phase: str = "", round_number: int = 0) -> None:
+        """Label subsequently recorded usage, for the per-phase/per-round breakdowns."""
+        for client in self._clients.values():
+            client.cost_phase = phase
+            client.cost_round = round_number
 
     def get_client(self, model_name: str) -> BaseLLMClient:
         """Return (cached) client for the given model name."""
         if model_name not in self._clients:
-            self._clients[model_name] = self._build_client(model_name)
+            client = self._build_client(model_name)
+            client.cost_tracker = self._cost_tracker
+            self._clients[model_name] = client
         return self._clients[model_name]
 
     def get_all_clients(self) -> dict[str, BaseLLMClient]:

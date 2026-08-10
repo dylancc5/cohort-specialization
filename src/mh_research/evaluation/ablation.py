@@ -89,6 +89,11 @@ class AblationRunner:
 
         from src.mh_research.orchestration.pipeline_runner import PipelineRunner
         runner = PipelineRunner.from_config(config)
+        # The tracker was constructed here and never fed, so every ablation arm
+        # reported 0 tokens / $0.00 -- and cost-vs-accuracy is this script's purpose.
+        if runner.registry is not None:
+            runner.registry.attach_cost_tracker(cost_tracker)
+            runner.registry.set_cost_labels(phase=ablation.name)
 
         metrics_list = []
         for case, gt in zip(test_cases, ground_truths):
