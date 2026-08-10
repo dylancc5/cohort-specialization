@@ -18,6 +18,7 @@ from src.mh_research.training.calibration_trainer import CalibrationTrainer
 from src.mh_research.training.curriculum import CurriculumManager
 from src.mh_research.training.peft_trainer import PEFTTrainer
 from src.mh_research.training.rag_seeder import RAGSeeder, SeedingResult
+from src.mh_research.training.failures import NOT_TRAINED_STATUSES, stub_or_raise
 from src.mh_research.training.reasoning_trainer import ReasoningTrainer
 from src.mh_research.utils.experiment_tracker import ExperimentTracker
 
@@ -30,6 +31,19 @@ class TrainingResult:
     phase_results: dict[int, Any]
     total_time_seconds: float
     checkpoint_paths: dict[int, str]
+    #: {job_key: status} for every step that finished without producing a trained
+    #: model. Empty on a fully successful run. Non-empty means "phases completed" is
+    #: not the same as "training happened" -- check this before reporting results.
+    untrained_jobs: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def trained_anything(self) -> bool:
+        return any(
+            getattr(job, "status", None) == "succeeded"
+            for result in self.phase_results.values()
+            if isinstance(result, dict)
+            for job in result.values()
+        )
 
 
 class TrainingPipeline:
@@ -71,6 +85,9 @@ class TrainingPipeline:
         self._checkpoint_dir.mkdir(parents=True, exist_ok=True)
         self._tracker = tracker
         self._registry = registry
+        # Mock mode is the legitimate opt-in to steps that train nothing; a real run
+        # raises instead of reporting a job object that never trained.
+        self._allow_stub = config.mock_mode
         # Set before run() to provide real preference pairs for Phase 4 DPO training.
         self.consensus_results: list[ConsensusResult] = []
 
@@ -124,17 +141,46 @@ class TrainingPipeline:
                 self._tracker.log({"phase": phase, "status": 1}, step=phase)
 
         total_time = time.monotonic() - t_start
+        untrained = self._untrained_jobs(phase_results)
         logger.info(
             "pipeline_complete",
             phases=phases_completed,
             total_time_seconds=round(total_time, 2),
+            untrained_jobs=len(untrained),
         )
+        if untrained:
+            # Surfaced explicitly: a run that completes every phase while training
+            # nothing used to be indistinguishable from a successful one, because
+            # downstream code filtered on status == "succeeded" and stubs just vanished.
+            logger.warning(
+                "pipeline_completed_with_untrained_steps",
+                count=len(untrained),
+                jobs={k: j.status for k, j in untrained.items()},
+                note=(
+                    "These steps produced no trained model. Treat any result derived "
+                    "from them as untrained, not as a baseline."
+                ),
+            )
         return TrainingResult(
             phases_completed=phases_completed,
             phase_results=phase_results,
             total_time_seconds=total_time,
             checkpoint_paths=checkpoint_paths,
+            untrained_jobs={k: j.status for k, j in untrained.items()},
         )
+
+    @staticmethod
+    def _untrained_jobs(phase_results: dict[int, Any]) -> dict[str, Any]:
+        """Collect every job across phases that did not produce a trained model."""
+        untrained: dict[str, Any] = {}
+        for phase, result in phase_results.items():
+            if not isinstance(result, dict):
+                continue
+            for key, job in result.items():
+                status = getattr(job, "status", None)
+                if status in NOT_TRAINED_STATUSES:
+                    untrained[f"phase{phase}:{key}"] = job
+        return untrained
 
     def _run_phase1(self, cases: list[DomainCase]) -> dict[str, FineTuneJob]:
         """Run PEFT for all models. Returns {model_name: FineTuneJob}."""
@@ -189,12 +235,17 @@ class TrainingPipeline:
                             error=str(e),
                         )
                 else:
-                    # Anthropic/Gemini fine-tuning not yet available via API
-                    from src.mh_research.config.types import FineTuneJob
-                    job = FineTuneJob(
+                    # Anthropic/Gemini expose no fine-tuning API at this tier, so this
+                    # model genuinely cannot be trained -- not a transient failure.
+                    job = stub_or_raise(
+                        allow_stub=self._allow_stub,
+                        reason=(
+                            f"No fine-tuning API available for provider "
+                            f"{model_cfg.provider!r} (model {model_cfg.name}). "
+                            "Remove it from the training cohort or run with mock_mode."
+                        ),
                         job_id=f"api-stub-{model_cfg.name}-{level}",
                         model_name=model_cfg.model_id,
-                        status="stub",
                     )
                 results[f"{model_cfg.name}_{level}"] = job
 

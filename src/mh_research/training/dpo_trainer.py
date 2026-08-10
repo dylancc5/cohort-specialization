@@ -9,6 +9,7 @@ import structlog
 
 from src.mh_research.config.models import LoRAConfig
 from src.mh_research.config.types import FineTuneJob
+from src.mh_research.training.failures import stub_or_raise
 from src.mh_research.training.reward_modeling import PreferenceDataset
 
 logger = structlog.get_logger(__name__)
@@ -24,7 +25,9 @@ class DPOTrainer:
         beta: float = 0.1,
         max_length: int = 1024,
         max_prompt_length: int = 512,
+        allow_stub: bool = False,
     ):
+        self._allow_stub = allow_stub
         self._lora_config = lora_config
         self._output_dir = output_dir
         self._beta = beta
@@ -48,13 +51,17 @@ class DPOTrainer:
         try:
             return self._run_dpo(model_id, dataset, adapter_path, run_name)
         except ImportError as e:
-            logger.warning("dpo_import_error", error=str(e),
-                           note="Install mh-research[training] for DPO. Falling back to stub.")
-            return FineTuneJob(
+            return stub_or_raise(
+                allow_stub=self._allow_stub,
+                reason=(
+                    f"DPO training requires the training extra: {e}. "
+                    "Install mh-research[training], or pass allow_stub=True to accept "
+                    "a run that trains nothing."
+                ),
                 job_id=f"dpo-stub-{run_name}",
                 model_name=model_id,
-                status="stub",
                 adapter_path=adapter_path,
+                cause=e,
             )
         except Exception as e:
             logger.warning("dpo_training_error", error=str(e),

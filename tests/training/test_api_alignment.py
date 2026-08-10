@@ -10,6 +10,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from src.mh_research.training.api_alignment import APIAlignmentTrainer
+from src.mh_research.training.failures import TrainingUnavailableError
 from src.mh_research.training.reward_modeling import PreferenceDataset, PreferencePair
 
 
@@ -62,17 +63,36 @@ def test_train_openai_success(trainer, sample_dataset):
     mock_client.fine_tuning.jobs.create.assert_called_once()
 
 
-def test_train_openai_import_error(trainer, sample_dataset):
-    """train_openai returns stub job when openai library not installed."""
+def test_train_openai_import_error_raises_by_default(trainer, sample_dataset):
+    """A missing dependency must raise, not return a job object that trained nothing."""
+    with patch.dict("sys.modules", {"openai": None}):
+        with pytest.raises(TrainingUnavailableError, match="openai"):
+            trainer.train_openai("gpt-4o-mini", sample_dataset, run_name="test_run")
+
+
+def test_train_openai_import_error_stubs_when_opted_in(sample_dataset, tmp_path):
+    """allow_stub=True is the explicit opt-in, and the stub carries its reason."""
+    trainer = APIAlignmentTrainer(output_dir=str(tmp_path), allow_stub=True)
     with patch.dict("sys.modules", {"openai": None}):
         job = trainer.train_openai("gpt-4o-mini", sample_dataset, run_name="test_run")
 
     assert job.status == "stub"
     assert "openai" in job.job_id
+    assert job.error and "openai" in job.error
 
 
-def test_train_anthropic_returns_stub(trainer, sample_dataset):
-    """train_anthropic always returns a stub (enterprise access required)."""
+def test_train_anthropic_raises_by_default(trainer, sample_dataset):
+    """Anthropic exposes no fine-tuning API here, so nothing is ever submitted.
+
+    Previously this returned status="stub" even though the import succeeded, which
+    read downstream as a job rather than as "this model cannot be trained".
+    """
+    with pytest.raises(TrainingUnavailableError, match="enterprise access"):
+        trainer.train_anthropic("claude-3-opus", sample_dataset, run_name="test_run")
+
+
+def test_train_anthropic_stubs_when_opted_in(sample_dataset, tmp_path):
+    trainer = APIAlignmentTrainer(output_dir=str(tmp_path), allow_stub=True)
     job = trainer.train_anthropic("claude-3-opus", sample_dataset, run_name="test_run")
     assert job.status == "stub"
     assert "anthropic" in job.job_id

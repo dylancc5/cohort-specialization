@@ -8,6 +8,7 @@ from pathlib import Path
 import structlog
 
 from src.mh_research.config.types import FineTuneJob
+from src.mh_research.training.failures import stub_or_raise
 from src.mh_research.training.reward_modeling import PreferenceDataset
 
 logger = structlog.get_logger(__name__)
@@ -16,7 +17,8 @@ logger = structlog.get_logger(__name__)
 class APIAlignmentTrainer:
     """Preference fine-tuning for API-based models."""
 
-    def __init__(self, output_dir: str = "data/alignment"):
+    def __init__(self, output_dir: str = "data/alignment", allow_stub: bool = False):
+        self._allow_stub = allow_stub
         self._output_dir = output_dir
         Path(output_dir).mkdir(parents=True, exist_ok=True)
 
@@ -60,9 +62,12 @@ class APIAlignmentTrainer:
                 status="pending",
             )
 
-        except ImportError:
-            logger.warning("openai_not_installed", note="pip install openai")
-            return self._stub_job("openai", model_id, run_name)
+        except ImportError as e:
+            return self._stub_job(
+                "openai", model_id, run_name,
+                note="The openai package is not installed (pip install openai).",
+                cause=e,
+            )
         except Exception as e:
             logger.error("openai_finetune_failed", error=str(e))
             return FineTuneJob(
@@ -86,11 +91,22 @@ class APIAlignmentTrainer:
             import anthropic  # noqa: F401
             logger.info("anthropic_finetune_data_prepared",
                         file=str(training_file), examples=len(dataset.pairs))
-            return self._stub_job("anthropic", model_id, run_name,
-                                  note="Anthropic fine-tuning requires enterprise access. Data prepared.")
-        except ImportError:
-            logger.warning("anthropic_not_installed", note="pip install anthropic")
-            return self._stub_job("anthropic", model_id, run_name)
+            # Note this is not a dependency problem: the import succeeds and the data
+            # is written, but Anthropic exposes no fine-tuning API at this tier, so
+            # nothing is ever submitted. Reporting that as a job was the misleading part.
+            return self._stub_job(
+                "anthropic", model_id, run_name,
+                note=(
+                    "Anthropic fine-tuning requires enterprise access; no job was "
+                    f"submitted. Preference data was written to {training_file}."
+                ),
+            )
+        except ImportError as e:
+            return self._stub_job(
+                "anthropic", model_id, run_name,
+                note="The anthropic package is not installed (pip install anthropic).",
+                cause=e,
+            )
 
     def _write_openai_jsonl(self, dataset: PreferenceDataset, path: Path) -> None:
         with open(path, "w") as f:
@@ -117,11 +133,18 @@ class APIAlignmentTrainer:
                 f.write(json.dumps(record) + "\n")
         logger.info("anthropic_jsonl_written", path=str(path), examples=len(dataset.pairs))
 
-    def _stub_job(self, provider: str, model_id: str, run_name: str, note: str = "") -> FineTuneJob:
-        logger.info(f"{provider}_finetune_stub", model=model_id,
-                    note=note or "API fine-tuning deferred")
-        return FineTuneJob(
+    def _stub_job(
+        self,
+        provider: str,
+        model_id: str,
+        run_name: str,
+        note: str = "",
+        cause: Exception | None = None,
+    ) -> FineTuneJob:
+        return stub_or_raise(
+            allow_stub=self._allow_stub,
+            reason=f"{provider}: {note or 'API fine-tuning deferred; no job submitted.'}",
             job_id=f"{provider}-stub-{run_name}",
             model_name=model_id,
-            status="stub",
+            cause=cause,
         )

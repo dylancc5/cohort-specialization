@@ -7,6 +7,7 @@ from pathlib import Path
 
 import structlog
 
+from src.mh_research.training.failures import stub_or_raise
 from src.mh_research.config.types import DomainCase, FineTuneDataset, FineTuneJob
 from src.mh_research.training.api_finetuner import APIFineTuner
 from src.mh_research.training.peft_trainer import PEFTTrainer
@@ -27,9 +28,15 @@ class ReasoningTrainer:
     The dataset construction is implemented; the training call is stubbed.
     """
 
-    def __init__(self, peft_trainer: PEFTTrainer, api_finetuner: APIFineTuner):
+    def __init__(
+        self,
+        peft_trainer: PEFTTrainer,
+        api_finetuner: APIFineTuner,
+        allow_stub: bool = False,
+    ):
         self._peft_trainer = peft_trainer
         self._api_finetuner = api_finetuner
+        self._allow_stub = allow_stub
 
     def build_cot_dataset(
         self,
@@ -85,16 +92,19 @@ class ReasoningTrainer:
                 logger.info("reasoning_train_api", model=model_name, examples=len(dataset.examples))
                 return self._api_finetuner.fine_tune_openai(dataset, base_model=model_name)
         except ImportError as e:
-            logger.warning(
-                "reasoning_train_import_error",
-                error=str(e),
-                note="Falling back to stub. Install mh-research[training] or openai.",
-            )
+            # Dataset is still written -- it is the expensive artefact and is valid
+            # regardless of whether the training call could run.
             self._save_dataset(dataset)
-            return FineTuneJob(
+            return stub_or_raise(
+                allow_stub=self._allow_stub,
+                reason=(
+                    f"CoT training requires the training extra or openai: {e}. "
+                    "The dataset was saved; install the dependency and re-run, or pass "
+                    "allow_stub=True to accept a run that trains nothing."
+                ),
                 job_id=f"cot-{model_name}",
                 model_name=model_name,
-                status="stub",
+                cause=e,
             )
         except Exception as e:
             logger.warning("reasoning_train_error", error=str(e), note="Training failed.")

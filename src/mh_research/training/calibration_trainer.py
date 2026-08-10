@@ -10,6 +10,7 @@ from typing import Any
 import structlog
 
 from src.mh_research.config.models import LoRAConfig, ModelConfig
+from src.mh_research.training.failures import stub_or_raise
 from src.mh_research.config.types import DomainCase, FineTuneJob
 from src.mh_research.training.reward_modeling import PreferenceDataset, PreferencePair, RewardExtractor
 from src.mh_research.training.dpo_trainer import DPOTrainer
@@ -26,14 +27,17 @@ class CalibrationTrainer:
         lora_config: LoRAConfig | None = None,
         dpo_beta: float = 0.1,
         output_dir: str = "data/adapters/dpo",
+        allow_stub: bool = False,
     ):
+        self._allow_stub = allow_stub
         self._reward_extractor = RewardExtractor()
         self._dpo_trainer = DPOTrainer(
             lora_config=lora_config or LoRAConfig(),
             output_dir=output_dir,
             beta=dpo_beta,
+            allow_stub=allow_stub,
         )
-        self._api_trainer = APIAlignmentTrainer()
+        self._api_trainer = APIAlignmentTrainer(allow_stub=allow_stub)
 
     def generate_calibration_data(
         self,
@@ -92,14 +96,19 @@ class CalibrationTrainer:
         # Handle legacy call signature from training pipeline
         if isinstance(model_config, str):
             model_name_str = model_config
-            logger.info("calibration_train_stub",
-                        model=model_name_str,
-                        examples=len(calibration_data) if calibration_data else 0,
-                        note="Legacy call — no ModelConfig available, using stub.")
-            return FineTuneJob(
+            # This path returned a stub UNCONDITIONALLY -- not on a missing dependency,
+            # simply because it was handed a model name instead of a ModelConfig. It is
+            # also the path TrainingPipeline actually calls, so phase 3 calibration
+            # never trained anything and always reported a job object anyway.
+            return stub_or_raise(
+                allow_stub=self._allow_stub,
+                reason=(
+                    f"Calibration was called with a model name ({model_name_str!r}) "
+                    "rather than a ModelConfig, so there is no provider to route to. "
+                    "Pass the ModelConfig for this model."
+                ),
                 job_id=f"calib-{model_name_str}",
                 model_name=model_name_str,
-                status="stub",
             )
 
         # New path: ModelConfig + PreferenceDataset
@@ -142,10 +151,12 @@ class CalibrationTrainer:
                 model_id, dataset, run_name=f"{run_name}_{model_config.name}"
             )
         else:
-            logger.info("calibration_unsupported_provider",
-                        provider=provider, model=model_config.name)
-            return FineTuneJob(
+            return stub_or_raise(
+                allow_stub=self._allow_stub,
+                reason=(
+                    f"No calibration trainer for provider {provider!r} "
+                    f"(model {model_config.name}). Supported: openai, anthropic."
+                ),
                 job_id=f"unsupported-{model_config.name}",
                 model_name=model_config.name,
-                status="stub",
             )

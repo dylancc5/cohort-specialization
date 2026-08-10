@@ -9,6 +9,7 @@ import structlog
 
 from src.mh_research.config.models import LoRAConfig
 from src.mh_research.config.types import FineTuneDataset, FineTuneJob
+from src.mh_research.training.failures import stub_or_raise
 
 logger = structlog.get_logger(__name__)
 
@@ -21,9 +22,17 @@ class PEFTTrainer:
     Falls back to stub mode if training deps not installed.
     """
 
-    def __init__(self, lora_config: LoRAConfig, output_dir: str = "data/adapters"):
+    def __init__(
+        self,
+        lora_config: LoRAConfig,
+        output_dir: str = "data/adapters",
+        allow_stub: bool = False,
+    ):
         self._lora_config = lora_config
         self._output_dir = Path(output_dir)
+        # Default False: a missing training dependency raises rather than silently
+        # producing a job object that reports success having trained nothing.
+        self._allow_stub = allow_stub
 
     def train(
         self,
@@ -45,16 +54,17 @@ class PEFTTrainer:
         try:
             return self._run_train(model_id, dataset, adapter_path, run_name, init_adapter_path)
         except ImportError as e:
-            logger.warning(
-                "peft_import_error",
-                error=str(e),
-                note="Install mh-research[training] for PEFT. Falling back to stub.",
-            )
-            return FineTuneJob(
+            return stub_or_raise(
+                allow_stub=self._allow_stub,
+                reason=(
+                    f"PEFT training requires the training extra: {e}. "
+                    "Install mh-research[training], or pass allow_stub=True to accept "
+                    "a run that trains nothing."
+                ),
                 job_id=f"local-peft-{run_name}",
                 model_name=model_id,
-                status="stub",
                 adapter_path=adapter_path,
+                cause=e,
             )
         except Exception as e:
             logger.warning("peft_training_error", error=str(e), note="PEFT training failed.")
