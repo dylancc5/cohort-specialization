@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from typing import TYPE_CHECKING
+from src.mh_research.evaluation.metrics import mean_defined
 
 if TYPE_CHECKING:
     from src.mh_research.evaluation.harness import ComparisonReport
@@ -59,11 +60,11 @@ class ResultsReporter:
                 metrics_list = report.results[system]
                 if not metrics_list:
                     continue
-                n = len(metrics_list)
                 row = [system]
                 for k in metric_keys:
-                    avg = sum(getattr(m, k) for m in metrics_list) / n
-                    row.append(f"{avg:.3f}")
+                    avg = mean_defined(metrics_list, k)
+                    # "n/a" rather than 0.000: undefined is not a low score.
+                    row.append("n/a" if avg is None else f"{avg:.3f}")
                 table.add_row(*row)
 
             console.print(table)
@@ -144,10 +145,10 @@ class ResultsReporter:
                 metrics_list = report.results[system]
                 if not metrics_list:
                     continue
-                n = len(metrics_list)
                 from src.mh_research.evaluation.metrics import MetricsResult
                 for k in MetricsResult.model_fields:
-                    avg = sum(getattr(m, k) for m in metrics_list) / n
-                    wandb.summary[f"{run_name}/{system}/{k}"] = avg
+                    avg = mean_defined(metrics_list, k)
+                    if avg is not None:
+                        wandb.summary[f"{run_name}/{system}/{k}"] = avg
         except ImportError:
             pass

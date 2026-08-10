@@ -16,6 +16,7 @@ from src.mh_research.evaluation.metrics import (
     compute_all_metrics,
     corpus_calibration_error,
     mean_consensus_stability,
+    mean_defined,
 )
 from src.mh_research.evaluation.baselines.rag_only import RAGOnlyBaseline
 from src.mh_research.evaluation.baselines.finetune_only import FinetuneOnlyBaseline
@@ -129,12 +130,7 @@ class ComparisonReport(BaseModel):
                 continue
             # Undefined (None) metrics are skipped rather than coerced to 0.0, which
             # would report "perfectly unstable" for systems the metric doesn't apply to.
-            avg = {}
-            for k in MetricsResult.model_fields:
-                values = [
-                    v for v in (getattr(m, k) for m in metrics_list) if v is not None
-                ]
-                avg[k] = sum(values) / len(values) if values else None
+            avg = {k: mean_defined(metrics_list, k) for k in MetricsResult.model_fields}
             avg["system"] = system
             rows.append(avg)
         return pd.DataFrame(rows).set_index("system")

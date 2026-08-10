@@ -372,6 +372,21 @@ def reliability_curve(
     return {"bin_confidence": bin_conf, "bin_accuracy": bin_acc, "bin_counts": bin_counts}
 
 
+def mean_defined(metrics_list: list["MetricsResult"], key: str) -> float | None:
+    """Mean of one metric across results, skipping cases where it is undefined.
+
+    Returns None when no result defines it. Use this everywhere metrics are averaged:
+    metrics that do not apply to a system (consensus stability for a single-shot
+    baseline) are None, and ``sum()`` over them raises. Five separate call sites
+    aggregate metrics -- harness, reporter, stats, ablation, run_manifest -- and
+    patching them one at a time is how the fifth got missed.
+    """
+    values = [v for v in (getattr(m, key, None) for m in metrics_list) if v is not None]
+    if not values:
+        return None
+    return sum(values) / len(values)
+
+
 def is_single_shot(output: PipelineOutput) -> bool:
     """True when the output came from a one-pass, one-rater system.
 

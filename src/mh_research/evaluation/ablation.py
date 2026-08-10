@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from src.mh_research.config.models import PipelineConfig
 from src.mh_research.config.types import DomainCase, PipelineOutput
 from src.mh_research.evaluation.cost_tracker import CostTracker, CostReport
-from src.mh_research.evaluation.metrics import MetricsResult, compute_all_metrics
+from src.mh_research.evaluation.metrics import mean_defined, MetricsResult, compute_all_metrics
 
 
 class AblationConfig(BaseModel):
@@ -45,10 +45,9 @@ class AblationResult:
         """
         if not self.metrics:
             return
-        self.avg_metrics = {}
-        for k in MetricsResult.model_fields:
-            values = [v for v in (getattr(m, k) for m in self.metrics) if v is not None]
-            self.avg_metrics[k] = sum(values) / len(values) if values else None
+        self.avg_metrics = {
+            k: mean_defined(self.metrics, k) for k in MetricsResult.model_fields
+        }
 
 
 class AblationRunner:

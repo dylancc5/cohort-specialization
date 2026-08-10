@@ -223,3 +223,52 @@ class TestDeterminism:
         first = np.random.rand(5).tolist()
         seed_everything(7)
         assert np.random.rand(5).tolist() == first
+
+
+class TestMeanDefined:
+    """Undefined metrics must never reach a `sum()`.
+
+    Five call sites average metrics -- harness, reporter, stats, ablation and
+    run_manifest. Introducing optional metrics broke reporter.py, which no unit test
+    covered; only a full run_evaluation surfaced it. They now share one helper.
+    """
+
+    def _results(self, values):
+        return [
+            compute_all_metrics.__globals__["MetricsResult"](
+                diagnostic_accuracy=0.5,
+                report_completeness=0.5,
+                guideline_adherence=0.5,
+                hallucination_rate=0.0,
+                explainability_quality=0.5,
+                consensus_stability=v,
+                overall_score=0.5,
+            )
+            for v in values
+        ]
+
+    def test_skips_undefined_values(self):
+        from src.mh_research.evaluation.metrics import mean_defined
+
+        assert mean_defined(self._results([0.4, None, 0.6]), "consensus_stability") == 0.5
+
+    def test_returns_none_when_all_undefined(self):
+        from src.mh_research.evaluation.metrics import mean_defined
+
+        assert mean_defined(self._results([None, None]), "consensus_stability") is None
+
+    def test_returns_none_for_unknown_key(self):
+        from src.mh_research.evaluation.metrics import mean_defined
+
+        assert mean_defined(self._results([0.5]), "not_a_metric") is None
+
+    def test_reporter_handles_undefined_metrics(self, capsys):
+        """reporter.print_summary raised TypeError on a None metric."""
+        from src.mh_research.evaluation.harness import ComparisonReport
+        from src.mh_research.evaluation.reporter import ResultsReporter
+
+        report = ComparisonReport(
+            results={"single_shot": self._results([None, None])},
+            system_names=["single_shot"],
+        )
+        ResultsReporter().print_summary(report)
