@@ -7,6 +7,12 @@ import re
 import structlog
 
 from src.mh_research.config.types import DomainCase
+from src.mh_research.evaluation.benchmarks.errors import (
+    BenchmarkUnavailableError,
+    load_failed,
+    missing_dependency,
+)
+
 
 log = structlog.get_logger(__name__)
 
@@ -50,12 +56,17 @@ class MedAlignAdapter:
                 ground_truths.append(gt)
             log.info("medalign_loaded", cases=len(cases))
             return cases, ground_truths
-        except ImportError:
-            log.warning("medalign_datasets_not_installed", note="pip install datasets")
-            return [], []
+        except ImportError as e:
+            raise missing_dependency("MedAlign", "datasets", e) from e
         except Exception as e:
-            log.warning("medalign_load_failed", error=str(e))
-            return [], []
+            raise load_failed(
+                "MedAlign",
+                e,
+                hint=(
+                    "MedAlign is gated behind a Stanford data-use agreement -- an "
+                    "unauthorised download fails exactly like this."
+                ),
+            ) from e
 
     def _to_domain_case(self, record: dict, idx: int) -> DomainCase:
         raw_input = f"{record.get('instruction', '')}\n\n{record.get('note', '')}"

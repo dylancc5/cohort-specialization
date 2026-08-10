@@ -5,6 +5,12 @@ from __future__ import annotations
 import structlog
 
 from src.mh_research.config.types import DomainCase
+from src.mh_research.evaluation.benchmarks.errors import (
+    BenchmarkUnavailableError,
+    load_failed,
+    missing_dependency,
+)
+
 from src.mh_research.domains.neuropsychology.guidelines import DSM5_NEUROCOGNITIVE
 
 log = structlog.get_logger(__name__)
@@ -54,8 +60,7 @@ class INSPECTAdapter:
             log.warning("inspect_ai_not_installed", note="pip install inspect-ai inspect-evals")
             return self._load_medqa_fallback(max_cases)
         except Exception as e:
-            log.warning("inspect_load_failed", error=str(e))
-            return [], []
+            raise load_failed("INSPECT", e) from e
 
     def _load_medqa_fallback(self, max_cases: int) -> tuple[list[DomainCase], list[dict]]:
         """Fall back to MedQA from HuggingFace as a proxy for INSPECT clinical tasks."""
@@ -87,8 +92,11 @@ class INSPECTAdapter:
             log.info("inspect_medqa_fallback_loaded", cases=len(cases))
             return cases, ground_truths
         except Exception as e:
-            log.warning("inspect_fallback_failed", error=str(e))
-            return [], []
+            raise load_failed(
+                "INSPECT MedQA fallback",
+                e,
+                hint="bigbio/med_qa is public; this usually means no network access.",
+            ) from e
 
     def _to_domain_case(self, sample, idx: int) -> DomainCase:
         raw_input = getattr(sample, "input", str(sample))

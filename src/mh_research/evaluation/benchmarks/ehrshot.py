@@ -5,6 +5,12 @@ from __future__ import annotations
 import structlog
 
 from src.mh_research.config.types import DomainCase
+from src.mh_research.evaluation.benchmarks.errors import (
+    BenchmarkUnavailableError,
+    load_failed,
+    missing_dependency,
+)
+
 
 log = structlog.get_logger(__name__)
 
@@ -37,16 +43,18 @@ class EHRSHOTAdapter:
                 ground_truths.append(gt)
             log.info("ehrshot_loaded", cases=len(cases))
             return cases, ground_truths
-        except ImportError:
-            log.warning("ehrshot_datasets_not_installed", note="pip install datasets")
-            return [], []
+        except ImportError as e:
+            raise missing_dependency("EHRSHOT", "datasets", e) from e
         except Exception as e:
-            log.warning(
-                "ehrshot_load_failed",
-                error=str(e),
-                note="Download dataset from https://huggingface.co/datasets/StanfordShahLab/ehrshot-benchmark",
-            )
-            return [], []
+            raise load_failed(
+                "EHRSHOT",
+                e,
+                hint=(
+                    "EHRSHOT is gated behind a Stanford data-use agreement -- an "
+                    "unauthorised download fails exactly like this. Apply at "
+                    "https://huggingface.co/datasets/StanfordShahLab/ehrshot-benchmark"
+                ),
+            ) from e
 
     def _to_domain_case(self, record: dict, idx: int) -> DomainCase:
         raw_input = record.get("note", record.get("text", str(record)))

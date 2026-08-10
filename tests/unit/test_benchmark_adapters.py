@@ -5,6 +5,8 @@ import json
 
 import pytest
 
+from src.mh_research.evaluation.benchmarks.errors import BenchmarkUnavailableError
+
 from src.mh_research.config.types import DomainCase
 
 
@@ -12,11 +14,11 @@ from src.mh_research.config.types import DomainCase
 
 
 class TestHealthBenchAdapter:
-    def test_raises_file_not_found_when_no_data(self, tmp_path, monkeypatch):
+    def test_raises_when_no_data(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
         from src.mh_research.evaluation.benchmarks.healthbench import HealthBenchAdapter
 
-        with pytest.raises(FileNotFoundError, match="HealthBench data not found"):
+        with pytest.raises(BenchmarkUnavailableError, match="HealthBench data not found"):
             HealthBenchAdapter().load_cases()
 
     def test_raises_when_split_missing(self, tmp_path, monkeypatch):
@@ -24,7 +26,7 @@ class TestHealthBenchAdapter:
         (tmp_path / "data" / "benchmarks" / "healthbench").mkdir(parents=True)
         from src.mh_research.evaluation.benchmarks.healthbench import HealthBenchAdapter
 
-        with pytest.raises(FileNotFoundError, match="not found at"):
+        with pytest.raises(BenchmarkUnavailableError, match="not found at"):
             HealthBenchAdapter().load_cases(split="missing_split")
 
     def test_convert_messages_format(self):
@@ -96,13 +98,18 @@ class TestHealthBenchAdapter:
 
 
 class TestEHRSHOTAdapter:
-    def test_returns_empty_when_no_data(self, tmp_path, monkeypatch):
+    def test_raises_rather_than_returning_empty(self, tmp_path, monkeypatch):
+        """An unreachable gated dataset must not look like an empty benchmark.
+
+        EHRSHOT sits behind a Stanford data-use agreement, so the unauthorised case
+        is the likely one. Returning ([], []) let a benchmark run report "0 cases
+        evaluated" as a success.
+        """
         monkeypatch.chdir(tmp_path)
         from src.mh_research.evaluation.benchmarks.ehrshot import EHRSHOTAdapter
 
-        cases, gts = EHRSHOTAdapter().load_cases()
-        assert cases == []
-        assert gts == []
+        with pytest.raises(BenchmarkUnavailableError):
+            EHRSHOTAdapter().load_cases()
 
     def test_to_domain_case(self):
         from src.mh_research.evaluation.benchmarks.ehrshot import EHRSHOTAdapter
@@ -126,13 +133,13 @@ class TestEHRSHOTAdapter:
 
 
 class TestMedAlignAdapter:
-    def test_returns_empty_when_no_data(self, tmp_path, monkeypatch):
-        """MedAlign uses HF datasets; without it installed, returns empty."""
+    def test_raises_rather_than_returning_empty(self, tmp_path, monkeypatch):
+        """Same gating as EHRSHOT: failure must be distinguishable from emptiness."""
+        monkeypatch.chdir(tmp_path)
         from src.mh_research.evaluation.benchmarks.medalign import MedAlignAdapter
 
-        cases, gts = MedAlignAdapter().load_cases()
-        # Returns empty tuple when datasets not installed or load fails
-        assert isinstance(cases, list)
+        with pytest.raises(BenchmarkUnavailableError):
+            MedAlignAdapter().load_cases()
 
     def test_to_domain_case(self):
         from src.mh_research.evaluation.benchmarks.medalign import MedAlignAdapter
@@ -174,3 +181,26 @@ class TestBenchmarksInit:
         assert EHRSHOTAdapter is not None
         assert MedAlignAdapter is not None
         assert INSPECTAdapter is not None
+
+
+class TestBenchmarkCLIWiring:
+    """No script could reach these adapters before; run_benchmark --benchmark can."""
+
+    def test_all_adapters_are_addressable_from_the_cli(self):
+        from scripts.run_benchmark import BENCHMARK_ADAPTERS
+        from src.mh_research.evaluation import benchmarks
+
+        for name, class_name in BENCHMARK_ADAPTERS.items():
+            assert hasattr(benchmarks, class_name), f"{name} -> {class_name} not exported"
+
+    def test_unavailable_benchmark_raises_instead_of_yielding_zero_cases(self, tmp_path, monkeypatch):
+        import click
+        import pytest as _pytest
+
+        monkeypatch.chdir(tmp_path)
+        from scripts.run_benchmark import load_benchmark
+
+        # A ClickException surfaces the reason and exits non-zero, rather than
+        # letting the run proceed and report "0 cases evaluated" as a success.
+        with _pytest.raises(click.ClickException, match="HealthBench data not found"):
+            load_benchmark("healthbench", max_cases=5)

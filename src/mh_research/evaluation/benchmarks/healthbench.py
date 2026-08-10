@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from src.mh_research.config.types import DomainCase
+from src.mh_research.evaluation.benchmarks.errors import BenchmarkUnavailableError
 
 
 class HealthBenchAdapter:
@@ -24,9 +25,9 @@ class HealthBenchAdapter:
         """
         data_path = Path("data/benchmarks/healthbench")
         if not data_path.exists():
-            raise FileNotFoundError(
-                "HealthBench data not found. Download from https://github.com/openai/healthbench "
-                "and place in data/benchmarks/healthbench/"
+            raise BenchmarkUnavailableError(
+                f"HealthBench data not found at {data_path}. Download from "
+                "https://github.com/openai/healthbench and place the split files there."
             )
 
         split_file = data_path / f"{split}.jsonl"
@@ -34,7 +35,10 @@ class HealthBenchAdapter:
             # Try JSON fallback
             split_file = data_path / f"{split}.json"
         if not split_file.exists():
-            raise FileNotFoundError(f"HealthBench split '{split}' not found at {data_path}")
+            raise BenchmarkUnavailableError(
+                f"HealthBench split {split!r} not found at {data_path} "
+                f"(looked for {split}.jsonl and {split}.json)."
+            )
 
         cases: list[DomainCase] = []
         with open(split_file) as f:
