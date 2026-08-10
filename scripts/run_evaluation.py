@@ -19,10 +19,11 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 @click.option("--output", default="results/eval_latest.json")
 @click.option("--mock/--no-mock", default=True)
 @click.option("--wandb", "use_wandb", is_flag=True)
-def main(config, cases, output, mock, use_wandb):
-    asyncio.run(_run(config, cases, output, mock, use_wandb))
+@click.option("--seed", default=42, show_default=True, help="RNG seed for this run")
+def main(config, cases, output, mock, use_wandb, seed):
+    asyncio.run(_run(config, cases, output, mock, use_wandb, seed))
 
-async def _run(config_path, cases_path, output_path, mock, use_wandb):
+async def _run(config_path, cases_path, output_path, mock, use_wandb, seed):
     from src.mh_research.utils import configure_logging
     from src.mh_research.config.loader import load_config
     from src.mh_research.orchestration.pipeline_runner import PipelineRunner
@@ -37,7 +38,10 @@ async def _run(config_path, cases_path, output_path, mock, use_wandb):
     from src.mh_research.rag import VectorStore
     from src.mh_research.config.models import RAGConfig
 
+    from src.mh_research.utils.determinism import seed_everything
+
     configure_logging()
+    seed_everything(seed)
     cfg = load_config(config_path)
     cfg = cfg.model_copy(update={"mock_mode": mock})
 

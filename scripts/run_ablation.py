@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from src.mh_research.config.loader import load_config
 from src.mh_research.config.types import DomainCase
 from src.mh_research.evaluation.ablation import AblationRunner
+from src.mh_research.utils.determinism import DEFAULT_SEED, seed_everything
 from src.mh_research.evaluation.ground_truth import (
     ground_truth_from_metadata,
     has_ground_truth,
@@ -23,8 +24,10 @@ from src.mh_research.evaluation.ground_truth import (
 @click.option("--case-dir", default="data/cases", help="Directory with test case JSON files")
 @click.option("--pricing", default="configs/pricing.yaml", help="Pricing config YAML")
 @click.option("--mock/--no-mock", default=True, help="Use mock mode")
-def main(config_path: str, case_dir: str, pricing: str, mock: bool):
+@click.option("--seed", default=DEFAULT_SEED, show_default=True, help="RNG seed for this run")
+def main(config_path: str, case_dir: str, pricing: str, mock: bool, seed: int):
     """Run ablation sweep across default configurations."""
+    seed_everything(seed)
     config = load_config(config_path)
     if mock:
         config = config.model_copy(update={"mock_mode": True})

@@ -17,6 +17,7 @@ from src.mh_research.evaluation.harness import EvaluationHarness
 from src.mh_research.models import ModelRegistry
 from src.mh_research.orchestration.pipeline_runner import PipelineRunner
 from src.mh_research.rag import VectorStore
+from src.mh_research.utils.determinism import DEFAULT_SEED, seed_everything
 
 
 def load_cases(case_dir: str) -> tuple[list[DomainCase], list[dict]]:
@@ -46,8 +47,10 @@ def load_cases(case_dir: str) -> tuple[list[DomainCase], list[dict]]:
 @click.option("--mock/--no-mock", default=True, help="Use mock mode (no API keys needed)")
 @click.option("--wandb/--no-wandb", "use_wandb", default=False, help="Log to Weights & Biases")
 @click.option("--include-pipeline/--baselines-only", default=True, help="Include full pipeline")
-def main(config_path, case_dir, output_dir, mock, use_wandb, include_pipeline):
+@click.option("--seed", default=DEFAULT_SEED, show_default=True, help="RNG seed for this run")
+def main(config_path, case_dir, output_dir, mock, use_wandb, include_pipeline, seed):
     """Run benchmark comparison: baselines vs full pipeline."""
+    seed_everything(seed)
     config = load_config(config_path)
     if mock:
         config = config.model_copy(update={"mock_mode": True})

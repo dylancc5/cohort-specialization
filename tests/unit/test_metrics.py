@@ -175,3 +175,30 @@ class TestMetrics:
         assert 0 <= result.diagnostic_accuracy <= 1
         assert 0 <= result.report_completeness <= 1
         assert 0 <= result.overall_score <= 1
+
+
+class TestDeterminism:
+    """The repo previously had no RNG seeding at all, so no run was reproducible."""
+
+    def test_same_seed_reproduces_sampling(self):
+        import random
+        from src.mh_research.utils.determinism import seed_everything
+
+        def draw():
+            return [random.random() for _ in range(10)]
+
+        seed_everything(42)
+        first = draw()
+        seed_everything(42)
+        assert draw() == first
+        seed_everything(43)
+        assert draw() != first
+
+    def test_seeds_numpy_when_available(self):
+        from src.mh_research.utils.determinism import seed_everything
+
+        np = pytest.importorskip("numpy")
+        seed_everything(7)
+        first = np.random.rand(5).tolist()
+        seed_everything(7)
+        assert np.random.rand(5).tolist() == first

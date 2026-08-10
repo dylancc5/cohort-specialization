@@ -29,6 +29,8 @@ import click
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from src.mh_research.utils.determinism import DEFAULT_SEED, seed_everything
+
 
 @click.command()
 @click.option("--n-cases", default=10, show_default=True, help="Number of synthetic cases to generate")
@@ -43,8 +45,10 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 )
 @click.option("--domain", default="neuropsychology", show_default=True, help="Target domain")
 @click.option("--concurrency", default=3, show_default=True, help="Max parallel pipeline runs")
+@click.option("--seed", default=DEFAULT_SEED, show_default=True, help="RNG seed for case sampling")
 @click.option("--verbose", is_flag=True)
-def main(n_cases, config, mock, output_dir, difficulty_mix, domain, concurrency, verbose):
+def main(n_cases, config, mock, output_dir, difficulty_mix, domain, concurrency, seed, verbose):
+    seed_everything(seed)
     asyncio.run(_run(n_cases, config, mock, output_dir, difficulty_mix, domain, concurrency, verbose))
 
 
