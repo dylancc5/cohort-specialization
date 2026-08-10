@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 from typing import Any
 
+import structlog
 import yaml
 
 from .models import (
@@ -16,6 +17,8 @@ from .models import (
     RAGConfig,
     TrainingConfig,
 )
+
+log = structlog.get_logger()
 
 # Explicit mapping from MH_ env vars to flat config keys.
 # Values are (nested_key_path, cast_fn) tuples.
@@ -46,6 +49,12 @@ def _merge_domain_overrides(base: dict[str, Any], domain: dict[str, Any]) -> dic
 
     For list fields (e.g. models), domain overrides are applied per-name.
     For scalar/dict fields, domain values win over base values.
+
+    Domain values winning means an explicitly-passed experiment config cannot lower a
+    value its domain file also sets -- configs/mlx_local.yaml asking for max_rounds: 2
+    silently ran 5 rounds because configs/domains/neuropsychology.yaml sets 5. The
+    precedence is deliberate (domain specialization is the point), but a silent
+    discard is not, so every replacement of an explicitly-set value is logged.
     """
     result = copy.deepcopy(base)
 
@@ -59,11 +68,26 @@ def _merge_domain_overrides(base: dict[str, Any], domain: dict[str, Any]) -> dic
                     base_models[name].update(override)
             result["models"] = list(base_models.values())
         elif isinstance(value, dict) and isinstance(result.get(key), dict):
+            for sub_key, sub_value in value.items():
+                _log_replacement(f"{key}.{sub_key}", result[key].get(sub_key), sub_value)
             result[key] = {**result.get(key, {}), **value}
         else:
+            _log_replacement(key, result.get(key), value)
             result[key] = value
 
     return result
+
+
+def _log_replacement(key: str, old: Any, new: Any) -> None:
+    """Warn when a domain file discards a value the passed config explicitly set."""
+    if old is not None and old != new:
+        log.warning(
+            "config_domain_override",
+            key=key,
+            config_value=old,
+            domain_value=new,
+            note="The domain file wins; set this in configs/domains/<domain>.yaml instead.",
+        )
 
 
 def load_config(

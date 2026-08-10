@@ -16,10 +16,27 @@ class ModelPricing(BaseModel):
     output_per_1m: float = 0.0
 
 
+FREE_MODEL_PREFIXES = ("mlx", "llama", "mixtral", "local", "mock")
+
+
 class PricingConfig(BaseModel):
     """Pricing configuration loaded from YAML."""
     models: dict[str, ModelPricing] = {}
     default: ModelPricing = ModelPricing(input_per_1m=10.0, output_per_1m=30.0)
+
+    def for_model(self, model: str) -> ModelPricing:
+        """Price a model, treating locally-served ones as free.
+
+        Lookup used to be an exact dict hit falling through to the $10/$30 default, so
+        a free local cohort named mlx_analytical_reasoner et al. was billed at paid-API
+        rates -- a 5-agent MLX run on this machine reported $2.27 of spend that never
+        happened. Anything served locally costs nothing but electricity.
+        """
+        if model in self.models:
+            return self.models[model]
+        if model.lower().startswith(FREE_MODEL_PREFIXES):
+            return ModelPricing(input_per_1m=0.0, output_per_1m=0.0)
+        return self.default
 
 
 @dataclass
@@ -120,7 +137,7 @@ class CostTracker:
         cost_report.total_tokens = cost_report.total_prompt_tokens + cost_report.total_completion_tokens
 
         for model, stats in cost_report.per_model.items():
-            pricing = self._pricing.models.get(model, self._pricing.default)
+            pricing = self._pricing.for_model(model)
             cost = (stats["prompt_tokens"] / 1_000_000 * pricing.input_per_1m +
                     stats["completion_tokens"] / 1_000_000 * pricing.output_per_1m)
             stats["cost_usd"] = cost

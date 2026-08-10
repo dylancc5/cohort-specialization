@@ -67,3 +67,24 @@ class TestAgentDraft:
         d = draft.model_dump()
         assert "position_hash" in d
         assert "agent_id" in d
+
+
+def test_domain_file_silently_overriding_the_passed_config_is_logged(tmp_path, caplog):
+    """configs/mlx_local.yaml asked for max_rounds: 2 and silently ran 5 rounds.
+
+    The domain file winning is deliberate; discarding the value without a word is not.
+    """
+    import structlog
+    from src.mh_research.config.loader import _merge_domain_overrides
+
+    structlog.configure(
+        logger_factory=structlog.stdlib.LoggerFactory(),
+        wrapper_class=structlog.stdlib.BoundLogger,
+    )
+    with caplog.at_level("WARNING"):
+        merged = _merge_domain_overrides(
+            {"consensus": {"max_rounds": 2}}, {"consensus": {"max_rounds": 5}}
+        )
+    assert merged["consensus"]["max_rounds"] == 5
+    assert "consensus.max_rounds" in caplog.text
+    structlog.reset_defaults()

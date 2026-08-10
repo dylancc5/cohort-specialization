@@ -39,3 +39,39 @@ def test_reset():
     tracker.record("gpt4", {"prompt_tokens": 100, "completion_tokens": 50}, latency_ms=100.0)
     tracker.reset()
     assert tracker.get_total_tokens() == 0
+
+
+class TestLocalModelsAreFree:
+    """A free local run must not report paid-API spend.
+
+    Pricing was an exact dict lookup falling through to the $10/$30 default, so the
+    five-agent MLX cohort (mlx_analytical_reasoner et al., none of them keys in
+    pricing.yaml) reported $2.27 for a run that cost nothing.
+    """
+
+    def test_unlisted_local_model_prices_at_zero(self):
+        from src.mh_research.evaluation.cost_tracker import CostTracker, PricingConfig
+
+        tracker = CostTracker(PricingConfig())
+        tracker.record("mlx_analytical_reasoner",
+                       {"prompt_tokens": 100_000, "completion_tokens": 100_000}, 0.0)
+        assert tracker.report().total_cost_usd == 0.0
+        assert tracker.report().total_tokens == 200_000
+
+    def test_unlisted_paid_model_still_uses_the_default(self):
+        from src.mh_research.evaluation.cost_tracker import CostTracker, PricingConfig
+
+        tracker = CostTracker(PricingConfig())
+        tracker.record("some_new_frontier_model",
+                       {"prompt_tokens": 100_000, "completion_tokens": 100_000}, 0.0)
+        assert tracker.report().total_cost_usd > 0.0
+
+    def test_explicit_pricing_entry_wins_over_the_prefix_rule(self):
+        from src.mh_research.evaluation.cost_tracker import (
+            CostTracker, ModelPricing, PricingConfig,
+        )
+
+        cfg = PricingConfig(models={"llama": ModelPricing(input_per_1m=1.0, output_per_1m=1.0)})
+        tracker = CostTracker(cfg)
+        tracker.record("llama", {"prompt_tokens": 1_000_000, "completion_tokens": 0}, 0.0)
+        assert tracker.report().total_cost_usd == 1.0

@@ -1,0 +1,117 @@
+# Local Apple Silicon cohort — all five specialist roles served by one MLX model.
+#
+# Free to run (no API keys) and the only way to exercise the real, non-mock code path
+# without spending money. Start the server first:
+#
+#   mlx_lm.server --model mlx-community/Llama-3.1-8B-Instruct-4bit --port 8080
+#   python scripts/run_evaluation.py --config configs/mlx_local.yaml --no-mock
+#
+# Two things this file demonstrates that the default config cannot:
+#   * metadata.backend selects the local client class, so the five entries can have
+#     distinct names. Selection used to be by name, which capped a local cohort at one
+#     agent per backend.
+#   * roles stay distinct while the model is shared, which is what makes the agents
+#     differ at all here. That is also this setup's main limitation: one 8B model
+#     wearing five prompts is far less heterogeneous than five different models, so
+#     expect higher agreement and fewer minority positions than a real cohort.
+#
+# max_rounds below asks for 2 because every call is ~15-20s on local hardware. Be aware
+# it does NOT take effect: configs/domains/neuropsychology.yaml sets max_rounds: 5 and
+# domain files win over the config you pass. A measured 5-round run took 297s / 85 calls.
+# To actually shorten a local run, set MH_MAX_ROUNDS=2 (env overrides beat the domain
+# file) or edit the domain file.
+domain: neuropsychology
+experiment_name: mlx_local
+mock_mode: false
+skip_rag: false
+models:
+- name: mlx_analytical_reasoner
+  provider: local
+  model_id: mlx-community/Llama-3.1-8B-Instruct-4bit
+  role: analytical_reasoner
+  max_tokens: 400
+  temperature: 0.7
+  metadata:
+    api_base: http://localhost:8080/v1
+    backend: mlx
+- name: mlx_cautious_synthesizer
+  provider: local
+  model_id: mlx-community/Llama-3.1-8B-Instruct-4bit
+  role: cautious_synthesizer
+  max_tokens: 400
+  temperature: 0.7
+  metadata:
+    api_base: http://localhost:8080/v1
+    backend: mlx
+- name: mlx_multimodal_integrator
+  provider: local
+  model_id: mlx-community/Llama-3.1-8B-Instruct-4bit
+  role: multimodal_integrator
+  max_tokens: 400
+  temperature: 0.7
+  metadata:
+    api_base: http://localhost:8080/v1
+    backend: mlx
+- name: mlx_pattern_matcher
+  provider: local
+  model_id: mlx-community/Llama-3.1-8B-Instruct-4bit
+  role: pattern_matcher
+  max_tokens: 400
+  temperature: 0.7
+  metadata:
+    api_base: http://localhost:8080/v1
+    backend: mlx
+- name: mlx_ensemble_thinker
+  provider: local
+  model_id: mlx-community/Llama-3.1-8B-Instruct-4bit
+  role: ensemble_thinker
+  max_tokens: 400
+  temperature: 0.7
+  metadata:
+    api_base: http://localhost:8080/v1
+    backend: mlx
+training:
+  cross_model_observation: false
+  joint_training: false
+  knowledge_strategy: separate
+  max_curriculum_level: phd
+  peft:
+    rank: 16
+    alpha: 32
+    dropout: 0.1
+    target_modules:
+    - q_proj
+    - v_proj
+    - k_proj
+    - o_proj
+    learning_rate: 0.0003
+    num_epochs: 3
+    batch_size: 4
+consensus:
+  threshold: 0.8
+  max_rounds: 2
+  stability_window: 2
+  collaborative_turns: 1
+  adversarial_turns: 1
+  weight_decay: 0.95
+  max_total_tokens: 0
+  skip_nudge: false
+rag:
+  embedding_model: all-MiniLM-L6-v2
+  chunk_size: 512
+  chunk_overlap: 64
+  top_k: 5
+  graph_max_hops: 2
+  collection_prefix: mh_research
+  include_normative_data: true
+mlflow:
+  enabled: false
+  tracking_uri: mlruns
+  experiment_name: mh_pipeline
+wandb:
+  enabled: false
+  project: mh-agentic-research
+  tags:
+  - research
+  - multi-agent
+  - neuropsychology
