@@ -237,8 +237,14 @@ class RAGSeeder:
             )
             return response.choices[0].message.content or ""
         except Exception as e:
-            logger.warning("llm_call_failed", error=str(e))
-            return ""
+            # Returning "" made a total API failure indistinguishable from the curator
+            # declining every document: seeding "succeeded" with an empty knowledge
+            # base and the run carried on against a KB that was never populated.
+            logger.error("rag_seeder_llm_call_failed", error=str(e))
+            raise RuntimeError(
+                f"RAG seeding LLM call failed: {e}. Re-run with --no-curate to ingest "
+                f"the corpus directly without LLM calls."
+            ) from e
 
     def seed_synthetic_demo(self, domain: str = "neuropsychology") -> None:
         """
