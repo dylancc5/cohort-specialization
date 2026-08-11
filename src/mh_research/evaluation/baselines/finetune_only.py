@@ -20,7 +20,10 @@ import structlog
 
 from src.mh_research.models import BaseLLMClient
 
-from src.mh_research.evaluation.report_parsing import parse_report_sections
+from src.mh_research.evaluation.report_parsing import (
+    parse_report_sections,
+    required_sections_instruction,
+)
 
 logger = structlog.get_logger()
 
@@ -90,8 +93,9 @@ class FinetuneOnlyBaseline:
                 role="system",
                 content=(
                     "You are a domain-specialized neuropsychologist trained on hundreds of "
-                    "evaluation reports. Provide a complete 11-section neuropsychological "
-                    "evaluation report based solely on your training."
+                    "evaluation reports. Provide a complete neuropsychological "
+                    "evaluation report based solely on your training.\n\n"
+                    + required_sections_instruction()
                 ),
             ),
             ChatMessage(

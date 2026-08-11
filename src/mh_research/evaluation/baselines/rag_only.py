@@ -14,7 +14,10 @@ from src.mh_research.config.types import (
     PipelineOutput,
 )
 from src.mh_research.models import BaseLLMClient
-from src.mh_research.evaluation.report_parsing import parse_report_sections
+from src.mh_research.evaluation.report_parsing import (
+    parse_report_sections,
+    required_sections_instruction,
+)
 from src.mh_research.rag import VectorStore
 
 
@@ -106,8 +109,10 @@ class RAGOnlyBaseline:
             ChatMessage(
                 role="user",
                 content=(
-                    "Please analyze the following case and generate a complete 11-section "
-                    "neuropsychological evaluation report:\n\n" + case.raw_input
+                    "Please analyze the following case and generate a complete "
+                    "neuropsychological evaluation report.\n\n"
+                    + required_sections_instruction()
+                    + "\n\nCASE:\n" + case.raw_input
                 ),
             ),
         ]

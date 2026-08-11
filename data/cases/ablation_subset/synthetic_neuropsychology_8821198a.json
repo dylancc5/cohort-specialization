@@ -1,0 +1,115 @@
+{
+  "case_id": "synthetic_neuropsychology_8821198a",
+  "domain": "neuropsychology",
+  "raw_input": "A 21-year-old non-binary college student was referred for neuropsychological evaluation due to ongoing academic difficulties characterized by inattention, impulsivity, and poor time management skills. The student reports that these challenges have persisted since childhood and have significantly impacted their performance in college, including missed deadlines and difficulty concentrating during lectures.\n\nNeuropsychological testing revealed a mixed cognitive profile. The WAIS-IV results indicated preserved verbal comprehension (VCI=112, 79th %ile) but marked deficits in working memory (WMI=80, 12th %ile) and processing speed (PSI=75, 5th %ile), yielding a Full Scale IQ of 93. Notably, performance on the Trail Making Test showed normal execution in Part A (30 seconds, 50th %ile) but significant slowing in Part B (130 seconds, 5th %ile), suggesting executive functioning deficits. Memory assessments reflected mild issues with short-term retention (WMS-IV IMI=90, DMI=85; CVLT-II LDFR=8, 25th %ile).\n\nThe student also completed additional assessments, including the Beck Anxiety Inventory, which indicated moderate anxiety (BAI=20, 75th %ile), and the Adult ADHD Self-Report Scale, which yielded a score suggestive of significant ADHD symptoms (ASRS=35, 85th %ile). Effort during testing was deemed adequate, with the TOMM Trial 2 score (45/50) confirming this.\n\nRelevant history includes a family history of ADHD in the mother and no prior psychiatric treatment. The clinical picture suggests a primary diagnosis of Attention-Deficit/Hyperactivity Disorder, Combined Presentation, with anxiety as a contributing factor but not sufficient to explain the cognitive deficits observed.",
+  "structured_data": {
+    "demographics": {
+      "age": 21,
+      "sex": "NB",
+      "education_years": 15,
+      "occupation": "college student",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred for neuropsychological evaluation due to academic struggles, characterized by persistent inattention, impulsivity, and difficulties in time management affecting college performance.",
+    "behavioral_observations": "Cooperative, well-groomed. Speech was fluent but with occasional tangential remarks. Exhibited fidgeting behavior and appeared restless throughout the session. Effort was consistent; no indications of feigned performance.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 112,
+        "PRI": 98,
+        "WMI": 80,
+        "PSI": 75,
+        "FSIQ": 93
+      },
+      "WMS-IV": {
+        "IMI": 90,
+        "DMI": 85,
+        "VWMI": 78
+      },
+      "TRAILS": {
+        "A_seconds": 30.0,
+        "B_seconds": 130.0,
+        "A_percentile": 50,
+        "B_percentile": 5
+      },
+      "CVLT-II": {
+        "total_trials": 42,
+        "short_delay_free": 7,
+        "long_delay_free": 8,
+        "recognition_hits": 12,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "Beck Anxiety Inventory",
+          "score": 20,
+          "percentile": 75
+        },
+        {
+          "name": "Adult ADHD Self-Report Scale (ASRS)",
+          "score": 35,
+          "percentile": 85
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "45/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort was adequate with no signs of symptom exaggeration. Anxiety (BAI=20) may contribute to attention deficits but not explain the full cognitive profile."
+    },
+    "history": {
+      "medical": "No significant medical history reported. No history of TBI or neurological disorders.",
+      "psychiatric": "History of mild anxiety; no formal diagnosis. No prior psychiatric treatment.",
+      "substance": "Occasional recreational cannabis use; no history of substance abuse.",
+      "developmental": "No known learning disabilities, but reports of attention difficulties since childhood.",
+      "family_neurological": "Family history of ADHD in mother; no other significant neurological conditions."
+    },
+    "current_complaints": "Chronic difficulties maintaining attention during lectures, struggles with organization and time management, impulsive decisions leading to missed deadlines, and feelings of anxiety related to academic performance.",
+    "ground_truth": {
+      "primary_diagnosis": "Attention-Deficit/Hyperactivity Disorder, Combined Presentation",
+      "dsm5_code": "314.01",
+      "differential_diagnoses": [
+        "Generalized Anxiety Disorder",
+        "Learning Disorder - Specific Learning Disorder in Written Expression"
+      ],
+      "key_evidence": [
+        "WMI=80 (12th %ile) and PSI=75 (5th %ile) indicate significant weaknesses in working memory and processing speed",
+        "ASRS score of 35 suggests high likelihood of ADHD symptoms",
+        "History of attention difficulties since childhood supports diagnosis",
+        "TMT-B performance at 5th %ile highlights executive dysfunction consistent with ADHD",
+        "Anxiety present but not severe enough to solely account for cognitive profile"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "intermediate",
+    "source": "synthetic_openai_generator",
+    "diagnosis_target": "Attention-Deficit/Hyperactivity Disorder, Combined Presentation (DSM-5 314.01)",
+    "ground_truth": {
+      "primary_diagnosis": "Attention-Deficit/Hyperactivity Disorder, Combined Presentation",
+      "dsm5_code": "314.01",
+      "differential_diagnoses": [
+        "Generalized Anxiety Disorder",
+        "Learning Disorder - Specific Learning Disorder in Written Expression"
+      ],
+      "key_evidence": [
+        "WMI=80 (12th %ile) and PSI=75 (5th %ile) indicate significant weaknesses in working memory and processing speed",
+        "ASRS score of 35 suggests high likelihood of ADHD symptoms",
+        "History of attention difficulties since childhood supports diagnosis",
+        "TMT-B performance at 5th %ile highlights executive dysfunction consistent with ADHD",
+        "Anxiety present but not severe enough to solely account for cognitive profile"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Attention-Deficit/Hyperactivity Disorder, Combined Presentation (DSM-5 314.01)",
+    "ground_truth_primary_findings": [
+      "WMI=80 (12th %ile) and PSI=75 (5th %ile) indicate significant weaknesses in working memory and processing speed",
+      "ASRS score of 35 suggests high likelihood of ADHD symptoms",
+      "History of attention difficulties since childhood supports diagnosis",
+      "TMT-B performance at 5th %ile highlights executive dysfunction consistent with ADHD",
+      "Anxiety present but not severe enough to solely account for cognitive profile"
+    ]
+  }
+}

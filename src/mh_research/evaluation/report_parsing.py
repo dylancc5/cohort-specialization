@@ -117,3 +117,21 @@ def parse_report_sections(text: str) -> dict:
             report["primary_diagnosis"] = first_sentence
 
     return report
+
+
+#: Every system compared in the harness must be told the same output contract.
+#: Baselines asked for "a complete 11-section report" without ever naming the
+#: sections, while the pipeline's ReportSynthesizer lists them exactly -- so
+#: report_completeness (1.000 vs 0.245-0.518 in the first real run) was substantially
+#: measuring which system was told the headings, not which system reasons better.
+#: Any comparison that does not hold the output contract fixed is confounded.
+def required_sections_instruction() -> str:
+    from src.mh_research.quality.report_synthesizer import NEUROPSYCH_SECTIONS
+
+    return (
+        "Use EXACTLY these section headings, each on its own line, in this order:\n"
+        + "\n".join(NEUROPSYCH_SECTIONS)
+        + "\n\nEvery section must contain at least 50 words. Cite specific test scores "
+        "with percentiles, and state the primary diagnosis with its DSM-5 code "
+        "(e.g. 331.83) in the Diagnostic Impressions section."
+    )

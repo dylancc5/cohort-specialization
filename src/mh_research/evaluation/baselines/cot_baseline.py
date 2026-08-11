@@ -19,7 +19,10 @@ from src.mh_research.config.types import (
     PipelineOutput,
 )
 from src.mh_research.evaluation.baselines.base_baseline import BaseBaseline
-from src.mh_research.evaluation.report_parsing import parse_report_sections
+from src.mh_research.evaluation.report_parsing import (
+    parse_report_sections,
+    required_sections_instruction,
+)
 from src.mh_research.models import BaseLLMClient
 
 logger = structlog.get_logger()
@@ -131,8 +134,9 @@ class CoTBaseline(BaseBaseline):
                     "presenting features, then apply the relevant diagnostic criteria, "
                     "then consider differential diagnoses, then evaluate confounding "
                     "factors, and only then state your conclusion.\n\n"
-                    "After your reasoning, provide a complete 11-section neuropsychological "
-                    "evaluation report."
+                    "After your reasoning, provide a complete neuropsychological "
+                    "evaluation report.\n\n"
+                    + required_sections_instruction()
                 ),
             ),
             ChatMessage(

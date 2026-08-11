@@ -1,0 +1,114 @@
+{
+  "case_id": "synthetic_neuropsychology_1893b535",
+  "domain": "neuropsychology",
+  "raw_input": "A 75-year-old right-handed male, a retired electrician with a high school diploma, was referred for neuropsychological evaluation due to cognitive decline experienced following a mild traumatic brain injury from a fall six months prior. His family reports that he has become increasingly forgetful, especially regarding names and events, and has experienced moments of disorientation. The patient also exhibits difficulty managing complex tasks, such as balancing his finances, which he previously handled without issue.\n\nDuring the evaluation, the patient presented as well-groomed and cooperative, although he appeared mildly anxious when discussing his cognitive challenges. His speech was fluent, but he occasionally hesitated while searching for words. A comprehensive neuropsychological battery revealed a significant scatter in his scores, with the WAIS-IV indicating a Verbal Comprehension Index (VCI) of 95, a Perceptual Reasoning Index (PRI) of 110, a Working Memory Index (WMI) of 80, and a Processing Speed Index (PSI) of only 60, yielding a Full Scale IQ of 85. The Trail Making Test indicated normal performance for Part A (30 seconds, 50th %ile) but significant impairment on Part B (120 seconds, 5th %ile), suggesting pronounced executive dysfunction. Memory assessment using the CVLT-II showed very low performance on free recall, with only 2 items recalled after a short delay.\n\nThe patient has a history of moderate depression, diagnosed post-injury, for which he is currently receiving SSRIs. His medical history includes controlled hypertension and diabetes. Family history is significant for Alzheimer's disease in his father and vascular dementia in his mother. Although depression may influence his cognitive performance, the specific pattern of cognitive decline, particularly in processing speed and memory retention, aligns more closely with a diagnosis of Mild Neurocognitive Disorder due to TBI rather than purely depression. Careful consideration of overlapping symptoms is necessary for accurate diagnosis.",
+  "structured_data": {
+    "demographics": {
+      "age": 75,
+      "sex": "M",
+      "education_years": 12,
+      "occupation": "retired electrician",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred for evaluation after experiencing cognitive decline following a mild traumatic brain injury sustained from a fall 6 months ago. Family reports increased forgetfulness, difficulty with complex tasks, and episodes of disorientation.",
+    "behavioral_observations": "Patient was well-groomed and cooperative. Speech was fluent with some occasional pauses for word retrieval. Mildly anxious demeanor observed, particularly when discussing cognitive difficulties. No overt signs of malingering were noted, and effort appeared consistent throughout testing.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 95,
+        "PRI": 110,
+        "WMI": 80,
+        "PSI": 60,
+        "FSIQ": 85
+      },
+      "WMS-IV": {
+        "IMI": 75,
+        "DMI": 70,
+        "VWMI": 78
+      },
+      "TRAILS": {
+        "A_seconds": 30.0,
+        "B_seconds": 120.0,
+        "A_percentile": 50,
+        "B_percentile": 5
+      },
+      "CVLT-II": {
+        "total_trials": 32,
+        "short_delay_free": 2,
+        "long_delay_free": 3,
+        "recognition_hits": 11,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 45,
+          "percentile": 92
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 22,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "45/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort deemed adequate; TOMM Trial 2 above chance. Moderate depression (BDI-II=22) may contribute to cognitive complaints, particularly in attention and processing speed."
+    },
+    "history": {
+      "medical": "Mild TBI 6 months prior (loss of consciousness briefly but GCS 15 at hospital). Hypertension managed with medication, type 2 diabetes controlled with diet and metformin.",
+      "psychiatric": "Moderate depression diagnosed post-injury, currently on SSRIs. No history of psychosis or bipolar disorder.",
+      "substance": "Occasional alcohol use, no illicit drug use.",
+      "developmental": "No known learning disabilities; reported high school performance was average.",
+      "family_neurological": "Father had Alzheimer's disease, mother suffered from vascular dementia."
+    },
+    "current_complaints": "Patient reports significant memory issues (especially with names and recent events), difficulty concentrating, and increased irritability. Family members report episodes of confusion, particularly in unfamiliar environments.",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to TBI",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Alzheimer's disease",
+        "Vascular MCI"
+      ],
+      "key_evidence": [
+        "PSI=60 (0.1 %ile) and WMI=80 (9th %ile) with preserved PRI=110 (75th %ile) indicating specific processing speed impairment post-TBI",
+        "TMT-B at 5th %ile suggests significant executive dysfunction, likely exacerbated by depression",
+        "Memory deficits on CVLT-II (short-delay free recall=2, 3rd %ile) show poor retention inconsistent with prior functioning",
+        "Moderate depression (BDI-II=22) does complicate presentation but does not fully account for the cognitive profile, particularly with marked PSI drop"
+      ],
+      "confidence": "moderate"
+    }
+  },
+  "metadata": {
+    "difficulty": "advanced",
+    "source": "synthetic_openai_generator",
+    "diagnosis_target": "Mild Neurocognitive Disorder due to TBI (DSM-5 331.83)",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to TBI",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Alzheimer's disease",
+        "Vascular MCI"
+      ],
+      "key_evidence": [
+        "PSI=60 (0.1 %ile) and WMI=80 (9th %ile) with preserved PRI=110 (75th %ile) indicating specific processing speed impairment post-TBI",
+        "TMT-B at 5th %ile suggests significant executive dysfunction, likely exacerbated by depression",
+        "Memory deficits on CVLT-II (short-delay free recall=2, 3rd %ile) show poor retention inconsistent with prior functioning",
+        "Moderate depression (BDI-II=22) does complicate presentation but does not fully account for the cognitive profile, particularly with marked PSI drop"
+      ],
+      "confidence": "moderate"
+    },
+    "ground_truth_diagnosis": "Mild Neurocognitive Disorder due to TBI (DSM-5 331.83)",
+    "ground_truth_primary_findings": [
+      "PSI=60 (0.1 %ile) and WMI=80 (9th %ile) with preserved PRI=110 (75th %ile) indicating specific processing speed impairment post-TBI",
+      "TMT-B at 5th %ile suggests significant executive dysfunction, likely exacerbated by depression",
+      "Memory deficits on CVLT-II (short-delay free recall=2, 3rd %ile) show poor retention inconsistent with prior functioning",
+      "Moderate depression (BDI-II=22) does complicate presentation but does not fully account for the cognitive profile, particularly with marked PSI drop"
+    ]
+  }
+}

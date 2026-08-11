@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 
 from src.mh_research.config.models import PipelineConfig
+from src.mh_research.evaluation.report_parsing import required_sections_instruction
 from src.mh_research.config.types import (
     AgentDraft,
     AgentVote,
@@ -43,15 +44,18 @@ class PromptEngineeringBaseline:
 
     name = "prompt_engineering"
 
-    ZERO_SHOT_SYSTEM = (
-        "You are an expert neuropsychologist. Analyze the following case and provide a complete "
-        "neuropsychological evaluation report with the following sections:\n"
-        "1. Reason for Referral, 2. Background History, 3. Behavioral Observations, "
-        "4. Tests Administered, 5. Cognitive Functioning, 6. Memory Functioning, "
-        "7. Language Functioning, 8. Attention and Executive Functioning, "
-        "9. Emotional/Behavioral Functioning, 10. Diagnostic Impressions, 11. Recommendations.\n\n"
-        "Cite specific test scores with percentiles. Apply DSM-5-TR criteria explicitly."
-    )
+    #: This baseline was the only one that named the report's sections, and it scored
+    #: highest of the four on completeness (0.518 vs 0.245-0.336) in the first real run
+    #: -- which says more about the prompt than about prompt engineering as a technique.
+    #: All systems now share one output contract so the comparison isolates reasoning.
+    @property
+    def ZERO_SHOT_SYSTEM(self) -> str:  # noqa: N802 - kept as the original name
+        return (
+            "You are an expert neuropsychologist. Analyze the following case and provide "
+            "a complete neuropsychological evaluation report.\n\n"
+            + required_sections_instruction()
+            + "\n\nApply DSM-5-TR criteria explicitly."
+        )
 
     def __init__(self, config: PipelineConfig, llm_client: BaseLLMClient, variant: str = "zero_shot"):
         """variant: "zero_shot" or "few_shot" """
