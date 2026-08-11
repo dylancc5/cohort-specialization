@@ -46,13 +46,29 @@ from src.mh_research.utils.determinism import DEFAULT_SEED, seed_everything
 @click.option("--domain", default="neuropsychology", show_default=True, help="Target domain")
 @click.option("--concurrency", default=3, show_default=True, help="Max parallel pipeline runs")
 @click.option("--seed", default=DEFAULT_SEED, show_default=True, help="RNG seed for case sampling")
+@click.option(
+    "--generator-provider",
+    default="openai",
+    show_default=True,
+    type=click.Choice(["openai", "deepseek", "anthropic"]),
+    help="Provider for synthetic case generation",
+)
+@click.option(
+    "--generator-model",
+    default="gpt-4o-mini",
+    show_default=True,
+    help="Model id used to generate cases",
+)
 @click.option("--verbose", is_flag=True)
-def main(n_cases, config, mock, output_dir, difficulty_mix, domain, concurrency, seed, verbose):
+def main(n_cases, config, mock, output_dir, difficulty_mix, domain, concurrency, seed,
+         generator_provider, generator_model, verbose):
     seed_everything(seed)
-    asyncio.run(_run(n_cases, config, mock, output_dir, difficulty_mix, domain, concurrency, verbose))
+    asyncio.run(_run(n_cases, config, mock, output_dir, difficulty_mix, domain, concurrency,
+                     generator_provider, generator_model, verbose))
 
 
-async def _run(n_cases, config_path, mock, output_dir, difficulty_mix_json, domain, concurrency, verbose):
+async def _run(n_cases, config_path, mock, output_dir, difficulty_mix_json, domain, concurrency,
+               generator_provider="openai", generator_model="gpt-4o-mini", verbose=False):
     from src.mh_research.config.loader import load_config
     from src.mh_research.config.models import ModelConfig
     from src.mh_research.models.registry import ModelRegistry
@@ -82,31 +98,42 @@ async def _run(n_cases, config_path, mock, output_dir, difficulty_mix_json, doma
     # Build pipeline runner (handles full agent cohort, RAG, consensus, etc.)
     runner = PipelineRunner.from_config(cfg)
 
-    # Build DeepSeek client for case generation
-    # In mock_mode, we skip DeepSeek and generate minimal stub cases instead
+    # Build the case-generation client.
+    # This was hardcoded to DeepSeek's "deepseek-reasoner", which the provider retired
+    # on 2026-07-24 -- confirmed against /v1/models, which now lists only
+    # deepseek-v4-flash and deepseek-v4-pro. A --no-mock run therefore failed on a dead
+    # model name regardless of credentials. Provider and model are now flags.
     if cfg.mock_mode:
-        click.echo("mock_mode=True: using stub case generator (no DeepSeek API calls)")
+        click.echo("mock_mode=True: using stub case generator (no API calls)")
         generator = _MockCaseGenerator(domain=domain)
     else:
-        # DeepSeekClient raises RuntimeError at init if DEEPSEEK_API_KEY is missing
         from src.mh_research.config.models import ModelConfig
-        from src.mh_research.models.deepseek import DeepSeekClient
 
-        deepseek_cfg = ModelConfig(
-            name="deepseek_generator",
-            provider="deepseek",
-            model_id="deepseek-reasoner",
+        _CLIENTS = {
+            "openai": ("src.mh_research.models.gpt4", "GPT4Client"),
+            "deepseek": ("src.mh_research.models.deepseek", "DeepSeekClient"),
+            "anthropic": ("src.mh_research.models.claude", "ClaudeClient"),
+        }
+        module_path, class_name = _CLIENTS[generator_provider]
+        client_cls = getattr(__import__(module_path, fromlist=[class_name]), class_name)
+
+        generator_cfg = ModelConfig(
+            name=f"{generator_provider}_generator",
+            provider=generator_provider,
+            model_id=generator_model,
             role="analytical_reasoner",
             max_tokens=4096,
             temperature=0.85,
         )
         try:
-            deepseek_client = DeepSeekClient(deepseek_cfg)
+            # Clients raise RuntimeError at init when their API key is missing.
+            generator_client = client_cls(generator_cfg)
         except RuntimeError as e:
             click.echo(f"Error: {e}", err=True)
             sys.exit(1)
 
-        generator = SyntheticCaseGenerator(deepseek_client, domain=domain)
+        click.echo(f"Generating cases with {generator_provider}/{generator_model}")
+        generator = SyntheticCaseGenerator(generator_client, domain=domain)
 
     # Wire training components
     # ReasoningTrainer needs PEFTTrainer + APIFineTuner but we only call build_cot_dataset()

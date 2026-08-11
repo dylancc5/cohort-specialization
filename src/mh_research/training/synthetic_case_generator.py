@@ -16,7 +16,7 @@ from typing import Any
 import structlog
 
 from src.mh_research.config.types import ChatMessage, DomainCase
-from src.mh_research.models.deepseek import DeepSeekClient
+from src.mh_research.models.base import BaseLLMClient
 from src.mh_research.training.rag_seeder import _SYNTHETIC_NEUROPSYCHOLOGY_DOCS
 
 logger = structlog.get_logger(__name__)
@@ -225,7 +225,7 @@ class SyntheticCaseGenerator:
 
     def __init__(
         self,
-        client: DeepSeekClient,
+        client: BaseLLMClient,
         domain: str = "neuropsychology",
         max_concurrency: int = DEFAULT_GENERATION_CONCURRENCY,
     ) -> None:
