@@ -43,6 +43,12 @@ class PerCaseRecord(BaseModel):
     # metrics that do not apply to a system (e.g. consensus stability for a single-shot
     # baseline) are recorded as null rather than as a misleading 0.0.
     metrics: dict[str, float | None] = {}
+    # What the system actually concluded. Without these, a manifest records that a case
+    # scored 0.0 but not what was predicted, so a failure cannot be diagnosed without
+    # paying to re-run: there is no way to tell over-diagnosis from a parse failure
+    # from a wrong specifier.
+    predicted_diagnosis: str = ""
+    predicted_codes: list[str] = []
 
 
 class RunManifest(BaseModel):
@@ -101,6 +107,8 @@ class ManifestBuilder:
             rounds_taken=output.consensus.rounds_taken,
             agreement_score=output.consensus.agreement_score,
             metrics=metrics.model_dump() if metrics is not None else {},
+            predicted_diagnosis=str(output.report.get("primary_diagnosis", "") or "")[:300],
+            predicted_codes=list(output.report.get("dsm5_codes", []) or []),
         )
         self._records.append(record)
 
