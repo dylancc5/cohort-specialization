@@ -29,6 +29,15 @@ models:
   gpt4o_mini:           # model_id: gpt-4o-mini
     input_per_1m: 0.15
     output_per_1m: 0.60
+  gpt4o_mini_b:         # same model, second role in configs/real_cohort.yaml
+    input_per_1m: 0.15
+    output_per_1m: 0.60
+  gpt41_mini:           # model_id: gpt-4.1-mini
+    input_per_1m: 0.40
+    output_per_1m: 1.60
+  gpt41_mini_b:
+    input_per_1m: 0.40
+    output_per_1m: 1.60
 
   # --- Anthropic ---
   # Sonnet is on introductory pricing ($2/$10) through 2026-08-31, after which it

@@ -1,0 +1,77 @@
+# Real two-vendor cohort — the cheapest configuration that still makes the
+# heterogeneity claim honestly.
+#
+#   python scripts/run_evaluation.py --config configs/real_cohort.yaml --no-mock --seed 42
+#
+# Model choice is cost-driven and deliberate:
+#   * gpt-4o-mini and gpt-4.1-mini are non-reasoning models, so max_tokens and
+#     temperature behave normally. The gpt-5 family spends its completion budget on
+#     reasoning tokens first -- a 16-token cap returned EMPTY content with
+#     finish_reason "length", which would have produced silently blank drafts.
+#     Do not swap in a gpt-5 model without also switching to max_completion_tokens
+#     and setting reasoning_effort.
+#   * claude-haiku-4-5 is the cheapest Anthropic tier ($1/$5) and is billed to a
+#     separate account from the OpenAI budget.
+#
+# Honest limitation: this is three distinct models across two vendors, with two of
+# the five roles reusing a model. That is real heterogeneity -- unlike the MLX config
+# where one 8B model wore all five prompts and produced exactly one distinct vote
+# position -- but it is not five independent frontier models. Say so in the writeup.
+#
+# max_tokens is 1200 rather than default.yaml's 4096: output tokens are 4-10x the
+# price of input across every model here, and drafts do not need 4k.
+domain: neuropsychology
+experiment_name: real_cohort
+mock_mode: false
+skip_rag: false
+
+models:
+  - name: gpt4o_mini
+    provider: openai
+    model_id: gpt-4o-mini
+    role: analytical_reasoner
+    max_tokens: 1200
+    temperature: 0.7
+
+  - name: claude_haiku
+    provider: anthropic
+    model_id: claude-haiku-4-5-20251001
+    role: cautious_synthesizer
+    max_tokens: 1200
+    temperature: 0.7
+
+  - name: gpt41_mini
+    provider: openai
+    model_id: gpt-4.1-mini
+    role: multimodal_integrator
+    max_tokens: 1200
+    temperature: 0.7
+
+  - name: gpt4o_mini_b
+    provider: openai
+    model_id: gpt-4o-mini
+    role: pattern_matcher
+    max_tokens: 1200
+    temperature: 0.7
+
+  - name: gpt41_mini_b
+    provider: openai
+    model_id: gpt-4.1-mini
+    role: ensemble_thinker
+    max_tokens: 1200
+    temperature: 0.7
+
+consensus:
+  threshold: 0.85
+  max_rounds: 3          # NOTE: configs/domains/neuropsychology.yaml sets 5 and wins.
+  stability_window: 2    # Override with MH_MAX_ROUNDS=3 to actually cap it.
+  collaborative_turns: 1
+  adversarial_turns: 1
+  weight_decay: 0.95
+  max_total_tokens: 0
+  skip_nudge: false
+
+rag:
+  embedding_model: all-MiniLM-L6-v2
+  chunk_size: 512
+  chunk_overlap: 64

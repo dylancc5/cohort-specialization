@@ -25,6 +25,7 @@ from src.mh_research.quality import (
     ExplainabilityModule,
     ReportFormatter,
 )
+from src.mh_research.quality.report_synthesizer import ReportSynthesizer
 from src.mh_research.rag import GraphRAG, KnowledgeGraph, VectorStore
 from src.mh_research.training.rag_seeder import RAGSeeder
 from src.mh_research.utils import get_logger
@@ -64,6 +65,7 @@ class PipelineRunner:
         camel_bridge: CAMELBridge | None = None,
         tracker: ExperimentTracker | None = None,
         registry: "ModelRegistry | None" = None,
+        report_synthesizer: "ReportSynthesizer | None" = None,
     ):
         self._config = config
         self._cohort = cohort
@@ -77,6 +79,9 @@ class PipelineRunner:
         self._router = task_router
         self._camel = camel_bridge
         self._tracker = tracker
+        #: Renders the agreed position into the schema's sections. None disables the
+        #: step and falls back to using the raw debate draft as the report.
+        self._synthesizer = report_synthesizer
         #: Exposed so callers can attach a CostTracker to every client in this run
         #: (registry.attach_cost_tracker). from_config built a registry and dropped
         #: the reference, leaving no way to reach the clients that spend the tokens.
@@ -133,10 +138,23 @@ class PipelineRunner:
         if self._router.should_force_escalation(task_type):
             consensus_result = consensus_result.model_copy(update={"requires_escalation": True})
 
-        # Format report
+        # Render the agreed position as a report before formatting it. The consensus
+        # draft is a debate artifact -- after the adversarial phase it is literally a
+        # critique of the majority view -- and no prompt in the debate ever asked for
+        # the schema's sections. Handing it straight to the formatter is why
+        # report_completeness read 0.000 in every run this project has done.
+        report_text = consensus_result.final_draft.content
+        if self._synthesizer is not None:
+            try:
+                report_text = await self._synthesizer.synthesize(case, consensus_result)
+            except Exception as e:
+                # Fall back to the debate draft rather than failing the case; the
+                # formatter below will report what it could and could not parse.
+                self._log.warning("report_synthesis_failed", error=str(e))
+
         try:
             report_dict = self._formatter.validate_and_format(
-                consensus_result.final_draft.content,
+                report_text,
                 case_id=case.case_id,
                 confidence=consensus_result.agreement_score,
             )
@@ -146,8 +164,17 @@ class PipelineRunner:
             ))
         except Exception as e:
             self._log.warning("report_validation_failed", error=str(e))
-            # Fall back to raw content wrapped in minimal report structure
-            report_dict = {"raw_output": consensus_result.final_draft.content, "error": str(e)}
+            # Keep whatever did parse. Discarding it left the caller with only
+            # {"raw_output", "error"}, so a report where 6 of 11 sections were fine
+            # was indistinguishable from one that parsed to nothing at all.
+            from src.mh_research.evaluation.report_parsing import parse_report_sections
+
+            try:
+                report_dict = parse_report_sections(report_text)
+            except Exception:
+                report_dict = {}
+            report_dict["raw_output"] = report_text
+            report_dict["error"] = str(e)
 
         # Score confidence
         confidence = self._scorer.score(consensus_result, self._config.consensus.max_rounds)
@@ -226,6 +253,9 @@ class PipelineRunner:
         consensus_engine = ConsensusEngine(config.consensus, weight_tracker, debate_round, vote_collector)
 
         formatter = ReportFormatter(domain)
+        # Uses the controller client: one call per case, and it must be a model that
+        # follows formatting instructions reliably.
+        synthesizer = ReportSynthesizer(controller_client)
         scorer = ConfidenceScorer()
         explainability = ExplainabilityModule()
         audit = AuditTrail()
@@ -241,6 +271,7 @@ class PipelineRunner:
             graph_rag=graph_rag,
             audit_trail=audit,
             report_formatter=formatter,
+            report_synthesizer=synthesizer,
             confidence_scorer=scorer,
             explainability=explainability,
             task_router=router,
