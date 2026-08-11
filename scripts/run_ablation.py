@@ -185,11 +185,19 @@ def main(config_path: str, case_dir: str, pricing: str, mock: bool, output_dir: 
 
 
 def _serialise_result(result) -> dict:
-    """Flatten an AblationResult for JSON, including its cost report."""
+    """Flatten an AblationResult for JSON, including its cost report.
+
+    Per-case metrics are written alongside the means. Storing only the means made the
+    saved sweep unanalysable after the fact: with no per-case values there is no
+    variance, no confidence interval and no paired significance test, so an arm
+    scoring 1.00 against another at 0.90 could not be distinguished from noise
+    without paying to run the whole sweep again.
+    """
     cost = result.cost_report
     return {
         "config_name": result.config_name,
         "avg_metrics": result.avg_metrics,
+        "per_case_metrics": [m.model_dump() for m in result.metrics],
         "num_cases": len(result.metrics),
         "cost": {
             "total_tokens": cost.total_prompt_tokens + cost.total_completion_tokens,
