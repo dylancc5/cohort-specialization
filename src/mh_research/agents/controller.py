@@ -77,7 +77,7 @@ class ControllerAgent:
             ChatMessage(role="system", content="You are a clinical research coordinator."),
             ChatMessage(role="user", content=prompt),
         ]
-        response = await self._client.complete(messages)
+        response = await self._client.complete_with_retry(messages)
         self._log.info("perspectives_assigned", case_id=case.case_id)
 
         import json, re
@@ -121,7 +121,7 @@ class ControllerAgent:
             ChatMessage(role="system", content="You are a clinical debate facilitator."),
             ChatMessage(role="user", content=prompt),
         ]
-        response = await self._client.complete(messages)
+        response = await self._client.complete_with_retry(messages)
         self._log.info("nudge_generated", case_id=case.case_id, round=round_number)
         return response.content.strip()
 

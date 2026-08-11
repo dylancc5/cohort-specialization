@@ -84,7 +84,7 @@ class PromptEngineeringBaseline:
             ),
         ]
 
-        response = await self._llm.complete(messages)
+        response = await self._llm.complete_with_retry(messages)
         elapsed_ms = (time.monotonic() - start) * 1000.0
 
         draft = AgentDraft(

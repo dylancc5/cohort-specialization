@@ -265,7 +265,7 @@ class SyntheticCaseGenerator:
         ]
 
         # Lower temperature for structural JSON reliability; difficulty prompt drives variation
-        response = await self._client.complete(messages, temperature=0.7)
+        response = await self._client.complete_with_retry(messages, temperature=0.7)
         expert_trace = self._extract_reasoning_trace(response.content)
         case = self._parse_case(response.content, difficulty, dx_target)
 

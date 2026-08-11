@@ -53,7 +53,7 @@ class RAGOnlyBaseline:
         )
 
         messages = self._build_prompt(case, docs)
-        response = await self._llm.complete(messages)
+        response = await self._llm.complete_with_retry(messages)
 
         elapsed_ms = (time.monotonic() - start) * 1000.0
 

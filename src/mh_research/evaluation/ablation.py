@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+import structlog
 from pydantic import BaseModel
 
 from src.mh_research.config.models import PipelineConfig
@@ -16,6 +18,8 @@ from src.mh_research.evaluation.metrics import (
     mean_defined,
     MetricsResult,
 )
+
+log = structlog.get_logger()
 
 
 class AblationConfig(BaseModel):
@@ -120,12 +124,29 @@ class AblationRunner:
         ablations: list[AblationConfig],
         test_cases: list[DomainCase],
         ground_truths: list[dict],
+        on_result: "Callable[[AblationResult], None] | None" = None,
     ) -> list[AblationResult]:
-        """Run all ablation experiments and return results."""
+        """Run all ablation experiments and return results.
+
+        ``on_result`` is called after each arm finishes, so a caller can persist
+        incrementally. A sweep is hours of billable API calls; the first real run died
+        56 minutes in on a transient provider timeout and wrote nothing at all, losing
+        every completed arm. An arm that has been paid for should survive the next
+        arm's failure.
+
+        A failing arm is logged and skipped rather than taking the remaining arms
+        down with it; the returned list simply omits it.
+        """
         results = []
         for ablation in ablations:
-            result = await self.run_experiment(ablation, test_cases, ground_truths)
+            try:
+                result = await self.run_experiment(ablation, test_cases, ground_truths)
+            except Exception as exc:
+                log.error("ablation_arm_failed", arm=ablation.name, error=str(exc))
+                continue
             results.append(result)
+            if on_result is not None:
+                on_result(result)
         return results
 
     @staticmethod

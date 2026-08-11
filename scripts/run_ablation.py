@@ -79,14 +79,48 @@ def main(config_path: str, case_dir: str, pricing: str, mock: bool, output_dir: 
     ablations = AblationRunner.default_sweep()
 
     click.echo(f"Running {len(ablations)} ablation experiments on {len(cases)} test cases...")
-    results = asyncio.run(runner.run_sweep(ablations, cases, ground_truths))
-    AblationRunner.print_results(results)
 
     # This script previously printed the sweep to stdout and discarded it -- no results
     # file, no manifest, nothing to cite or re-analyse afterwards.
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+
+    # Persist each arm the moment it finishes. A sweep is hours of billable calls, and
+    # the first real run died 56 minutes in on a transient provider timeout having
+    # written nothing -- every completed arm was lost along with the money that paid
+    # for it. The partial file is overwritten by the complete one at the end.
+    partial_path = out_dir / f"ablation_{timestamp}.partial.json"
+
+    def _persist(result) -> None:
+        _completed.append(result)
+        partial_path.write_text(
+            json.dumps(
+                {
+                    "timestamp": timestamp,
+                    "seed": seed,
+                    "domain": config.domain,
+                    "status": "in_progress",
+                    "arms_completed": len(_completed),
+                    "arms_total": len(ablations),
+                    "case_ids": [c.case_id for c in cases],
+                    "results": [_serialise_result(r) for r in _completed],
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        click.echo(
+            f"  [{len(_completed)}/{len(ablations)}] {result.config_name}: "
+            f"{result.cost_report.total_tokens:,} tokens, "
+            f"${result.cost_report.total_cost_usd:.4f}"
+        )
+
+    _completed: list = []
+    results = asyncio.run(
+        runner.run_sweep(ablations, cases, ground_truths, on_result=_persist)
+    )
+    AblationRunner.print_results(results)
 
     results_path = out_dir / f"ablation_{timestamp}.json"
     results_path.write_text(
@@ -108,8 +142,16 @@ def main(config_path: str, case_dir: str, pricing: str, mock: bool, output_dir: 
     )
     manifest_path = ManifestBuilder.save(manifest, out_dir)
 
+    # The complete file supersedes the crash-safety copy.
+    partial_path.unlink(missing_ok=True)
+
     click.echo(f"\nResults:  {results_path}")
     click.echo(f"Manifest: {manifest_path}")
+    if len(results) < len(ablations):
+        click.echo(
+            f"WARNING: {len(ablations) - len(results)} arm(s) failed and are absent "
+            f"from these results. Check the log before comparing arms."
+        )
 
 
 def _serialise_result(result) -> dict:

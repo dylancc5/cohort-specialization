@@ -68,7 +68,7 @@ class VoteCollector:
             from src.mh_research.config.types import ChatMessage
             messages = [ChatMessage(role="user", content=prompt)]
             client = agent_clients[draft.agent_id]
-            response = await client.complete(messages)
+            response = await client.complete_with_retry(messages)
             tokens = (
                 response.usage.get("prompt_tokens", 0)
                 + response.usage.get("completion_tokens", 0)

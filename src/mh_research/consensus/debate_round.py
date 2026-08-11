@@ -114,5 +114,5 @@ class DebateRound:
         )
         from src.mh_research.config.types import ChatMessage
         messages = [ChatMessage(role="user", content=prompt)]
-        response = await self._controller_client.complete(messages)
+        response = await self._controller_client.complete_with_retry(messages)
         return response.content, response_tokens(response)

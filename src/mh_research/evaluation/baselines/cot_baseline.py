@@ -77,7 +77,7 @@ class CoTBaseline(BaseBaseline):
             confidence = _DEFAULT_CONFIDENCE
             agent_id = "cot_baseline"
         else:
-            response = await self._llm.complete(self._build_prompt(case))
+            response = await self._llm.complete_with_retry(self._build_prompt(case))
             content = response.content
             confidence = _DEFAULT_CONFIDENCE
             agent_id = self._llm.model_name

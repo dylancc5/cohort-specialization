@@ -49,7 +49,7 @@ Be specific: cite test scores, DSM-5 criteria, and clinical guidelines."""
             from src.mh_research.config.types import ChatMessage
             messages = [ChatMessage(role="user", content=prompt)]
             client = agent_clients[draft.agent_id]
-            response = await client.complete(messages)
+            response = await client.complete_with_retry(messages)
             return AgentDraft(
                 agent_id=draft.agent_id,
                 agent_role=draft.agent_role,
