@@ -347,3 +347,55 @@ class TestGroundTruthSchemas:
         assert infer_category("Mild Neurocognitive Disorder due to TBI") == "neurocognitive"
         assert infer_category("Alzheimer's disease") == "neurocognitive"
         assert infer_category("Phototoxic drug reaction") == "unknown"
+
+    def test_codeless_label_is_scored_not_treated_as_missing(self):
+        """"Normal aging, no diagnosable NCD" is a real label with no DSM-5 code.
+
+        It used to hit diagnostic_accuracy's unlabelled sentinel and score a flat
+        0.5 however the pipeline answered, making the negative controls in a corpus
+        unscoreable in both directions.
+        """
+        from src.mh_research.config.types import (
+            AgentDraft, ConsensusResult, PipelineOutput,
+        )
+        from src.mh_research.evaluation.ground_truth import ground_truth_from_metadata
+
+        gt = ground_truth_from_metadata(
+            {"ground_truth_diagnosis": "Normal aging with no diagnosable NCD"}
+        )
+        assert gt["dsm5_code"] == ""
+        assert gt["category"] == "normal"
+
+        def _output(diagnosis_text):
+            draft = AgentDraft(agent_id="a", agent_role="analytical_reasoner",
+                               content="x", confidence=0.8, round_number=1)
+            consensus = ConsensusResult(
+                reached=True, agreement_score=0.9, rounds_taken=2,
+                stability_score=0.8, final_draft=draft, all_votes=[],
+                requires_escalation=False,
+            )
+            return PipelineOutput(
+                case_id="C", domain="neuropsychology",
+                report={"primary_diagnosis": diagnosis_text, "dsm5_codes": []},
+                consensus=consensus, confidence=0.8,
+            )
+
+        correct = diagnostic_accuracy(_output("Findings are within normal limits"), gt)
+        wrong = diagnostic_accuracy(_output("Major Neurocognitive Disorder, severe"), gt)
+        assert correct > wrong
+        assert wrong == 0.0
+
+    def test_truly_unlabelled_case_still_returns_the_sentinel(self):
+        from src.mh_research.config.types import (
+            AgentDraft, ConsensusResult, PipelineOutput,
+        )
+        draft = AgentDraft(agent_id="a", agent_role="analytical_reasoner",
+                           content="x", confidence=0.8, round_number=1)
+        consensus = ConsensusResult(
+            reached=True, agreement_score=0.9, rounds_taken=2, stability_score=0.8,
+            final_draft=draft, all_votes=[], requires_escalation=False,
+        )
+        out = PipelineOutput(case_id="C", domain="neuropsychology",
+                             report={"primary_diagnosis": "anything", "dsm5_codes": []},
+                             consensus=consensus, confidence=0.8)
+        assert diagnostic_accuracy(out, {"dsm5_code": "", "category": "unknown"}) == 0.5

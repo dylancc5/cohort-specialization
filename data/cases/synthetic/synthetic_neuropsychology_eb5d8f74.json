@@ -1,0 +1,110 @@
+{
+  "case_id": "synthetic_neuropsychology_eb5d8f74",
+  "domain": "neuropsychology",
+  "raw_input": "A 30-year-old right-handed female nurse was referred for a neuropsychological evaluation due to increasing concerns about memory loss and difficulty concentrating over the past year. The patient reported experiencing forgetfulness, such as misplacing items and having trouble remembering names, which has begun to interfere with her work responsibilities. She also noted a sense of fatigue that has compounded her cognitive difficulties.\n\nDuring the evaluation, her performance on the WAIS-IV indicated significant cognitive impairment, with a Full Scale IQ of 78, primarily driven by low scores in the Working Memory Index (WMI=77, 7th %ile) and Processing Speed Index (PSI=72, 2nd %ile). The Trail Making Test showed marked difficulty with Part B (140 seconds, 2nd %ile), further indicating executive dysfunction. Memory tests revealed reduced performance on the WMS-IV (IMI=75, DMI=70) and the CVLT-II (short delay free recall=5, long delay free recall=4), confirming impairments in memory consolidation.\n\nThe patient's medical history was unremarkable, with no prior head injuries and no significant vascular risk factors, although there is a family history of hypertension and cognitive decline in her grandmother. Mild anxiety and depression symptoms were noted but deemed insufficient to explain the full cognitive profile. Overall, the findings are consistent with a diagnosis of Mild Neurocognitive Disorder due to Vascular Disease.",
+  "structured_data": {
+    "demographics": {
+      "age": 30,
+      "sex": "F",
+      "education_years": 16,
+      "occupation": "nurse",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred for neuropsychological evaluation due to concerns about memory loss, difficulty concentrating, and increased forgetfulness over the past year.",
+    "behavioral_observations": "Patient appeared anxious but was cooperative during the evaluation. Speech was fluent, though occasionally hesitant due to difficulty finding words. No signs of malingering were observed.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 85,
+        "PRI": 78,
+        "WMI": 77,
+        "PSI": 72,
+        "FSIQ": 78
+      },
+      "WMS-IV": {
+        "IMI": 75,
+        "DMI": 70,
+        "VWMI": 80
+      },
+      "TRAILS": {
+        "A_seconds": 48.0,
+        "B_seconds": 140.0,
+        "A_percentile": 16,
+        "B_percentile": 2
+      },
+      "CVLT-II": {
+        "total_trials": 30,
+        "short_delay_free": 5,
+        "long_delay_free": 4,
+        "recognition_hits": 10,
+        "recognition_false_positives": 1
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 45,
+          "percentile": 90
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 20,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "45/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort deemed adequate; TOMM Trial 2 score indicates valid performance. Mild depressive symptoms (BDI-II=20) may contribute to cognitive complaints but are insufficient to explain overall profile."
+    },
+    "history": {
+      "medical": "No significant past medical history. No known vascular risk factors. No prior head injuries.",
+      "psychiatric": "Mild anxiety and depression reported, currently untreated.",
+      "substance": "Occasional alcohol use; denies illicit drugs.",
+      "developmental": "No history of learning disabilities. Performed well academically.",
+      "family_neurological": "Family history of hypertension and mild cognitive impairment in maternal grandmother."
+    },
+    "current_complaints": "Persistent forgetfulness (e.g., misplacing items, forgetting names), difficulty concentrating at work, and fatigue.",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to Vascular Disease",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Mild Neurocognitive Disorder due to another medical condition"
+      ],
+      "key_evidence": [
+        "FSIQ=78 (5th %ile) indicates overall cognitive impairment across multiple domains",
+        "WMI=77 (7th %ile) and PSI=72 (2nd %ile) are notably low, consistent with vascular cognitive impairment",
+        "Significant slowing on Trails B (140 seconds, 2nd %ile) suggests executive dysfunction indicative of vascular changes",
+        "History of increased cognitive decline correlates with family history of vascular issues"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "elementary",
+    "source": "synthetic_openai_generator",
+    "diagnosis_target": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to Vascular Disease",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Mild Neurocognitive Disorder due to another medical condition"
+      ],
+      "key_evidence": [
+        "FSIQ=78 (5th %ile) indicates overall cognitive impairment across multiple domains",
+        "WMI=77 (7th %ile) and PSI=72 (2nd %ile) are notably low, consistent with vascular cognitive impairment",
+        "Significant slowing on Trails B (140 seconds, 2nd %ile) suggests executive dysfunction indicative of vascular changes",
+        "History of increased cognitive decline correlates with family history of vascular issues"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Mild Neurocognitive Disorder due to Vascular Disease (DSM-5 331.83)",
+    "ground_truth_primary_findings": [
+      "FSIQ=78 (5th %ile) indicates overall cognitive impairment across multiple domains",
+      "WMI=77 (7th %ile) and PSI=72 (2nd %ile) are notably low, consistent with vascular cognitive impairment",
+      "Significant slowing on Trails B (140 seconds, 2nd %ile) suggests executive dysfunction indicative of vascular changes",
+      "History of increased cognitive decline correlates with family history of vascular issues"
+    ]
+  }
+}

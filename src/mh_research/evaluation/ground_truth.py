@@ -31,17 +31,27 @@ _CATEGORY_KEYWORDS = {
         "depress", "anxi", "adhd", "attention-deficit", "ptsd", "traumatic stress",
         "bipolar", "psychotic", "schizophren", "somatic symptom",
     ),
+    # diagnostic_accuracy has always scored a "normal" category, but infer_category
+    # could never produce one, so a correct "no diagnosable disorder" finding had no
+    # way to be marked correct.
+    "normal": (
+        "normal aging", "no diagnosable", "no diagnosis", "within normal limits",
+        "no disorder", "not clinically significant",
+    ),
 }
 
 
 def extract_dsm5_code(diagnosis_text: str) -> str:
     """Pull a DSM-5 code (e.g. ``331.83``, ``F02.80``) out of free-text diagnosis.
 
-    Falls back to the raw text when no code is present, so keyword-based category
-    matching downstream still has something to work with.
+    Returns "" when the diagnosis carries no code. It used to fall back to the raw
+    text, which put a whole sentence where a code belongs: a legitimately codeless
+    label like "Normal aging with no diagnosable NCD" became the expected *code*,
+    matched nothing, and skipped diagnostic_accuracy's category fallback -- scoring
+    0.0 for a correct "no diagnosis" answer.
     """
     match = re.search(r"\b[A-Z]?\d{2,3}\.\d{1,2}\b", diagnosis_text)
-    return match.group(0) if match else diagnosis_text
+    return match.group(0) if match else ""
 
 
 def infer_category(diagnosis_text: str) -> str:

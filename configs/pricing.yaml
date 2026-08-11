@@ -39,6 +39,10 @@ models:
     input_per_1m: 0.40
     output_per_1m: 1.60
 
+  openai_generator:     # scripts/generate_eval_cases.py, model_id: gpt-4o-mini
+    input_per_1m: 0.15
+    output_per_1m: 0.60
+
   # --- Anthropic ---
   # Sonnet is on introductory pricing ($2/$10) through 2026-08-31, after which it
   # returns to $3/$15. Priced at the post-introductory rate so estimates do not

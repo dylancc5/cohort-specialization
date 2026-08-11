@@ -1,0 +1,109 @@
+{
+  "case_id": "synthetic_neuropsychology_ee282868",
+  "domain": "neuropsychology",
+  "raw_input": "A 72-year-old right-handed male retired electrician was referred for neuropsychological evaluation following a mild traumatic brain injury sustained three months ago from a fall. The patient has reported significant cognitive difficulties, including memory loss and confusion, which have raised concerns among family members regarding possible dementia. He describes experiences of losing track of conversations and forgetting appointments, leading to noticeable frustration in his daily activities.\n\nDuring the evaluation, the patient presented as well-groomed and cooperative; however, he demonstrated inconsistent effort throughout the testing. His verbal fluency was intact, but he made exaggerated claims about his cognitive difficulties, which were not entirely consistent with his testing performance. Notably, the WAIS-IV revealed a Full Scale IQ of 77, with a significant discrepancy between processing speed (PSI=65, 1st %ile) and verbal comprehension (VCI=85). Trail Making Test performance indicated executive dysfunction, particularly in Part B (140 seconds, 2nd %ile). \n\nValidity testing using the TOMM indicated inadequate effort on his part, with a score of 40/50, suggesting potential feigning of cognitive impairment. The Beck Depression Inventory-II score was low, indicating minimal depressive symptoms. Given the overall testing profile and the inconsistencies in effort, the differential diagnosis includes Mild Neurocognitive Disorder due to TBI and Major Depressive Disorder with cognitive symptoms, but the evidence points toward malingering as the primary concern.",
+  "structured_data": {
+    "demographics": {
+      "age": 72,
+      "sex": "M",
+      "education_years": 12,
+      "occupation": "retired electrician",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred for neuropsychological evaluation due to reported cognitive difficulties, including memory loss and confusion, following a fall that resulted in a mild TBI. Concerns raised by family regarding potential dementia.",
+    "behavioral_observations": "Patient appeared well-groomed and was cooperative, but demonstrated inconsistent effort during testing. Speech was fluent; however, he frequently expressed frustration with tasks and made exaggerated claims about his cognitive difficulties. No signs of anxiety or depression were observed during the session.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 85,
+        "PRI": 90,
+        "WMI": 70,
+        "PSI": 65,
+        "FSIQ": 77
+      },
+      "WMS-IV": {
+        "IMI": 72,
+        "DMI": 70,
+        "VWMI": 68
+      },
+      "TRAILS": {
+        "A_seconds": 30.0,
+        "B_seconds": 140.0,
+        "A_percentile": 50,
+        "B_percentile": 2
+      },
+      "CVLT-II": {
+        "total_trials": 40,
+        "short_delay_free": 4,
+        "long_delay_free": 5,
+        "recognition_hits": 12,
+        "recognition_false_positives": 0
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 40,
+          "percentile": 50
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 8,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "40/50",
+      "svt_passed": false,
+      "pvt_notes": "Effort was inconsistent, with a failing score on TOMM suggesting possible feigning of cognitive impairment. BDI-II score indicates minimal depressive symptoms."
+    },
+    "history": {
+      "medical": "Mild TBI 3 months ago (GCS 14), controlled hypertension, hyperlipidemia. No prior neurological conditions reported.",
+      "psychiatric": "No significant psychiatric history. Mild depressive symptoms noted but not clinically significant.",
+      "substance": "Occasional alcohol use; denies drug use.",
+      "developmental": "No reported learning disabilities; completed high school.",
+      "family_neurological": "No known family history of dementia or significant neurological disorders."
+    },
+    "current_complaints": "Reports significant memory issues, such as losing track of conversations and forgetting appointments. Expresses worry about developing dementia.",
+    "ground_truth": {
+      "primary_diagnosis": "Malingering / Feigned Cognitive Impairment",
+      "dsm5_code": "V65.2",
+      "differential_diagnoses": [
+        "Mild Neurocognitive Disorder due to TBI",
+        "Major Depressive Disorder with cognitive symptoms"
+      ],
+      "key_evidence": [
+        "PSI=65 (1st %ile) and WMI=70 (2nd %ile) with VCI=85 indicating possible cognitive impairment; however, TOMM score=40/50 raises suspicion of effort inconsistency.",
+        "TMT-B performance at 2nd %ile suggests executive dysfunction, but overall profile inconsistent with organic impairment due to high variability in effort during testing.",
+        "BDI-II score of 8 indicates mild depression, insufficient to account for the full extent of cognitive complaints reported."
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "intermediate",
+    "source": "synthetic_openai_generator",
+    "diagnosis_target": "Malingering / Feigned Cognitive Impairment (DSM-5 V65.2)",
+    "ground_truth": {
+      "primary_diagnosis": "Malingering / Feigned Cognitive Impairment",
+      "dsm5_code": "V65.2",
+      "differential_diagnoses": [
+        "Mild Neurocognitive Disorder due to TBI",
+        "Major Depressive Disorder with cognitive symptoms"
+      ],
+      "key_evidence": [
+        "PSI=65 (1st %ile) and WMI=70 (2nd %ile) with VCI=85 indicating possible cognitive impairment; however, TOMM score=40/50 raises suspicion of effort inconsistency.",
+        "TMT-B performance at 2nd %ile suggests executive dysfunction, but overall profile inconsistent with organic impairment due to high variability in effort during testing.",
+        "BDI-II score of 8 indicates mild depression, insufficient to account for the full extent of cognitive complaints reported."
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Malingering / Feigned Cognitive Impairment (DSM-5 V65.2)",
+    "ground_truth_primary_findings": [
+      "PSI=65 (1st %ile) and WMI=70 (2nd %ile) with VCI=85 indicating possible cognitive impairment; however, TOMM score=40/50 raises suspicion of effort inconsistency.",
+      "TMT-B performance at 2nd %ile suggests executive dysfunction, but overall profile inconsistent with organic impairment due to high variability in effort during testing.",
+      "BDI-II score of 8 indicates mild depression, insufficient to account for the full extent of cognitive complaints reported."
+    ]
+  }
+}

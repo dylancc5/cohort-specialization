@@ -1,0 +1,112 @@
+{
+  "case_id": "synthetic_neuropsychology_b2f8e719",
+  "domain": "neuropsychology",
+  "raw_input": "A 32-year-old right-handed female nurse was referred for neuropsychological evaluation due to increasing concerns about her memory and cognitive abilities. She reports that she has been experiencing difficulties with remembering details from conversations and feeling confused during her night shifts, which has caused her to feel anxious about her job performance. \n\nTesting revealed a mixed cognitive profile. The WAIS-IV results showed a Verbal Comprehension Index (VCI) of 115 (84th %ile), indicating preserved verbal abilities. However, her Processing Speed Index (PSI) was significantly lower at 80 (9th %ile) and her Working Memory Index (WMI) was 85 (16th %ile), suggesting weaknesses in these domains. The Trail Making Test performance was consistent with executive function challenges, as she scored in the 20th percentile for Part B but 65th for Part A. Memory performance on the WMS-IV and CVLT-II showed mild deficits, with scores indicating difficulties in both immediate and delayed recall. \n\nIn her history, the patient identifies chronic sleep disruption due to her night shift schedule, which may contribute to her cognitive difficulties. She also reports mild anxiety, as indicated by a Beck Anxiety Inventory score of 16. However, she denies any significant psychiatric history or depressive symptoms. The presence of anxiety and sleep issues raises the possibility that her cognitive difficulties may not be indicative of a neurocognitive disorder but rather normal aging processes complicated by her work schedule.",
+  "structured_data": {
+    "demographics": {
+      "age": 32,
+      "sex": "F",
+      "education_years": 16,
+      "occupation": "nurse",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred for neuropsychological evaluation due to concerns about memory difficulties and occasional confusion at work, particularly during night shifts.",
+    "behavioral_observations": "Patient appeared well-groomed and engaged. Speech was clear, but she occasionally paused as if searching for words. Mood was slightly anxious, particularly when discussing memory lapses. No signs of significant distress or malingering were observed.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 115,
+        "PRI": 100,
+        "WMI": 85,
+        "PSI": 80,
+        "FSIQ": 95
+      },
+      "WMS-IV": {
+        "IMI": 90,
+        "DMI": 85,
+        "VWMI": 88
+      },
+      "TRAILS": {
+        "A_seconds": 34.0,
+        "B_seconds": 95.0,
+        "A_percentile": 65,
+        "B_percentile": 20
+      },
+      "CVLT-II": {
+        "total_trials": 45,
+        "short_delay_free": 7,
+        "long_delay_free": 6,
+        "recognition_hits": 12,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "Beck Anxiety Inventory",
+          "score": 16,
+          "percentile": null
+        },
+        {
+          "name": "Sleep Quality Index",
+          "score": 10,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "49/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort was deemed adequate with significant performance on the TOMM. Anxiety and sleep disruption likely confounding cognitive performance."
+    },
+    "history": {
+      "medical": "No significant medical history. Reports chronic sleep disruption related to night shifts.",
+      "psychiatric": "Mild anxiety (BAI=16) but no history of depression or other psychiatric disorders.",
+      "substance": "Occasional alcohol use, no substance abuse history.",
+      "developmental": "No history of learning disabilities. High academic performance in nursing school.",
+      "family_neurological": "No known neurological disorders in family."
+    },
+    "current_complaints": "Difficulty remembering details from conversations and reports, increased confusion during night shifts, mental fatigue, and sleep issues.",
+    "ground_truth": {
+      "primary_diagnosis": "Normal aging with no diagnosable NCD",
+      "dsm5_code": "n/a",
+      "differential_diagnoses": [
+        "Mild Neurocognitive Disorder",
+        "Anxiety-related cognitive impairment"
+      ],
+      "key_evidence": [
+        "PSI=80 (9th %ile) and WMI=85 (16th %ile) show specific weaknesses but VCI=115 (84th %ile) is preserved",
+        "TMT-B performance indicates some executive function challenges but is likely exacerbated by anxiety and sleep disruption",
+        "Cognitive deficits do not significantly interfere with daily functioning; patient remains independent in daily activities",
+        "Chronic sleep issues linked to work schedule likely impact cognitive performance."
+      ],
+      "confidence": "moderate"
+    }
+  },
+  "metadata": {
+    "difficulty": "intermediate",
+    "source": "synthetic_openai_generator",
+    "diagnosis_target": "Normal aging \u2014 no diagnosable NCD",
+    "ground_truth": {
+      "primary_diagnosis": "Normal aging with no diagnosable NCD",
+      "dsm5_code": "n/a",
+      "differential_diagnoses": [
+        "Mild Neurocognitive Disorder",
+        "Anxiety-related cognitive impairment"
+      ],
+      "key_evidence": [
+        "PSI=80 (9th %ile) and WMI=85 (16th %ile) show specific weaknesses but VCI=115 (84th %ile) is preserved",
+        "TMT-B performance indicates some executive function challenges but is likely exacerbated by anxiety and sleep disruption",
+        "Cognitive deficits do not significantly interfere with daily functioning; patient remains independent in daily activities",
+        "Chronic sleep issues linked to work schedule likely impact cognitive performance."
+      ],
+      "confidence": "moderate"
+    },
+    "ground_truth_diagnosis": "Normal aging with no diagnosable NCD (DSM-5 n/a)",
+    "ground_truth_primary_findings": [
+      "PSI=80 (9th %ile) and WMI=85 (16th %ile) show specific weaknesses but VCI=115 (84th %ile) is preserved",
+      "TMT-B performance indicates some executive function challenges but is likely exacerbated by anxiety and sleep disruption",
+      "Cognitive deficits do not significantly interfere with daily functioning; patient remains independent in daily activities",
+      "Chronic sleep issues linked to work schedule likely impact cognitive performance."
+    ]
+  }
+}

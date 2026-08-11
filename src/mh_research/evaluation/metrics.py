@@ -48,19 +48,25 @@ def diagnostic_accuracy(output: PipelineOutput, ground_truth: dict) -> float:
     found_codes = re.findall(r"\b[A-Z]?\d{2,3}\.\d{1,2}\b", all_text)
     all_predicted = [c.strip() for c in predicted_codes + found_codes]
 
-    if not gt_code:
+    # No code AND no category means the case is genuinely unlabelled -- 0.5 is a
+    # "cannot score this" sentinel. A labelled but legitimately codeless diagnosis
+    # ("Normal aging, no diagnosable NCD") used to hit this same branch and score
+    # 0.5 no matter what the pipeline said, so the negative controls in a corpus
+    # were unscoreable. Those now fall through to category matching below.
+    if not gt_code and gt_category in ("", "unknown"):
         return 0.5
 
-    # Exact match
-    if gt_code in all_predicted:
-        return 1.0
+    if gt_code:
+        # Exact match
+        if gt_code in all_predicted:
+            return 1.0
 
-    # Same base code (e.g. 331.83 vs 331.82 → category match)
-    gt_base = gt_code.rsplit(".", 1)[0] if "." in gt_code else gt_code
-    for code in all_predicted:
-        base = code.rsplit(".", 1)[0] if "." in code else code
-        if base == gt_base:
-            return 0.75
+        # Same base code (e.g. 331.83 vs 331.82 → category match)
+        gt_base = gt_code.rsplit(".", 1)[0] if "." in gt_code else gt_code
+        for code in all_predicted:
+            base = code.rsplit(".", 1)[0] if "." in code else code
+            if base == gt_base:
+                return 0.75
 
     # Broad category match via text content
     category_keywords = {

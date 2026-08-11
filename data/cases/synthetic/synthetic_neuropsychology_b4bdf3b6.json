@@ -1,0 +1,105 @@
+{
+  "case_id": "synthetic_neuropsychology_b4bdf3b6",
+  "domain": "neuropsychology",
+  "raw_input": "A 44-year-old right-handed male civil engineer was referred for neuropsychological evaluation due to a year-long history of increasing memory issues and attentional difficulties that are affecting his work. He reports significant trouble with remembering names and often misplaces items, causing frustration and anxiety about his job performance.\n\nTesting revealed a consistent pattern of cognitive impairment. The WAIS-IV indicated low scores across all domains, with a Verbal Comprehension Index of 82 (12th %ile), Perceptual Reasoning Index of 76 (5th %ile), Working Memory Index of 70 (5th %ile), and Processing Speed Index of 68 (2nd %ile), resulting in a Full Scale IQ of 74. Performance on the WMS-IV showed similar deficits in memory with an Immediate Memory Index of 70 and a Delayed Memory Index of 65. The Trail Making Test revealed a significant delay in Part B (180 seconds, 5th %ile) compared to Part A (50 seconds, 20th %ile), indicating executive dysfunction.\n\nValidity testing via the TOMM yielded a score of 35, suggesting possible issues with effort. Despite this, the overall cognitive profile aligns with mild neurocognitive disorder due to Alzheimer's disease, especially given the family history of the condition and the patient's insight into his cognitive decline.",
+  "structured_data": {
+    "demographics": {
+      "age": 44,
+      "sex": "M",
+      "education_years": 18,
+      "occupation": "civil engineer",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred for neuropsychological evaluation due to increasing memory problems and difficulty with attention over the past year, which have started to impact work performance.",
+    "behavioral_observations": "The patient appeared well-groomed and cooperative. Speech was fluent but occasionally tangential. He exhibited noticeable frustration when attempting to recall words, suggesting possible word-finding difficulties. Effort appeared consistent throughout the evaluation.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 82,
+        "PRI": 76,
+        "WMI": 70,
+        "PSI": 68,
+        "FSIQ": 74
+      },
+      "WMS-IV": {
+        "IMI": 70,
+        "DMI": 65,
+        "VWMI": 72
+      },
+      "TRAILS": {
+        "A_seconds": 50.0,
+        "B_seconds": 180.0,
+        "A_percentile": 20,
+        "B_percentile": 5
+      },
+      "CVLT-II": {
+        "total_trials": 30,
+        "short_delay_free": 5,
+        "long_delay_free": 4,
+        "recognition_hits": 10,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 35,
+          "percentile": 2
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "35/50",
+      "svt_passed": false,
+      "pvt_notes": "The score on TOMM suggests potential issues with effort or engagement. The patient\u2019s performance on other tests indicates significant cognitive impairment."
+    },
+    "history": {
+      "medical": "No significant medical history reported. No prior head injuries.",
+      "psychiatric": "No history of psychiatric disorders.",
+      "substance": "Occasional alcohol use, no illicit drug use.",
+      "developmental": "No reported learning disabilities; high academic achievement.",
+      "family_neurological": "Family history of Alzheimer's disease in maternal grandmother."
+    },
+    "current_complaints": "Significant memory loss (forgetting names, misplacing items), difficulty focusing on tasks, and increased anxiety about work performance.",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to Alzheimer's Disease",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder (rule out)"
+      ],
+      "key_evidence": [
+        "Consistently low scores across cognitive domains, particularly in WMI (70, 5th %ile) and PSI (68, 2nd %ile)",
+        "History of gradual cognitive decline with preserved insight into deficits",
+        "Family history of Alzheimer's disease",
+        "TOMM score indicates potential engagement issues, but overall cognitive performance supports neurocognitive impairment."
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "elementary",
+    "source": "synthetic_openai_generator",
+    "diagnosis_target": "Mild NCD due to Alzheimer's Disease (DSM-5 331.83)",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to Alzheimer's Disease",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder (rule out)"
+      ],
+      "key_evidence": [
+        "Consistently low scores across cognitive domains, particularly in WMI (70, 5th %ile) and PSI (68, 2nd %ile)",
+        "History of gradual cognitive decline with preserved insight into deficits",
+        "Family history of Alzheimer's disease",
+        "TOMM score indicates potential engagement issues, but overall cognitive performance supports neurocognitive impairment."
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Mild Neurocognitive Disorder due to Alzheimer's Disease (DSM-5 331.83)",
+    "ground_truth_primary_findings": [
+      "Consistently low scores across cognitive domains, particularly in WMI (70, 5th %ile) and PSI (68, 2nd %ile)",
+      "History of gradual cognitive decline with preserved insight into deficits",
+      "Family history of Alzheimer's disease",
+      "TOMM score indicates potential engagement issues, but overall cognitive performance supports neurocognitive impairment."
+    ]
+  }
+}
