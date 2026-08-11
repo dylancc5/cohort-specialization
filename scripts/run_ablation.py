@@ -28,7 +28,14 @@ from src.mh_research.evaluation.ground_truth import (
 @click.option("--mock/--no-mock", default=True, help="Use mock mode")
 @click.option("--output-dir", default="results/ablation", show_default=True, help="Where to write results + manifest")
 @click.option("--seed", default=DEFAULT_SEED, show_default=True, help="RNG seed for this run")
-def main(config_path: str, case_dir: str, pricing: str, mock: bool, output_dir: str, seed: int):
+@click.option(
+    "--resume",
+    default=None,
+    help="Previous results JSON (complete or .partial). Arms already present are "
+         "skipped and merged into the new output, so a stopped sweep is not paid for twice.",
+)
+def main(config_path: str, case_dir: str, pricing: str, mock: bool, output_dir: str,
+         seed: int, resume: str | None):
     """Run ablation sweep across default configurations."""
     seed_everything(seed)
     config = load_config(config_path)
@@ -78,6 +85,29 @@ def main(config_path: str, case_dir: str, pricing: str, mock: bool, output_dir: 
     runner = AblationRunner(config, pricing)
     ablations = AblationRunner.default_sweep()
 
+    # Arms already paid for in an earlier (possibly interrupted) sweep. Each arm is
+    # hours of billable calls, so re-running one that already succeeded is money burnt
+    # for a number we already have.
+    resumed: list[dict] = []
+    if resume:
+        resume_path = Path(resume)
+        if not resume_path.exists():
+            click.echo(f"Error: --resume file not found: {resume_path}", err=True)
+            raise SystemExit(1)
+        prior = json.loads(resume_path.read_text())
+        if prior.get("case_ids") != [c.case_id for c in cases]:
+            click.echo(
+                "Error: --resume file was produced from a different case set; arms "
+                "would not be comparable. Re-run the whole sweep or pass the matching "
+                "--case-dir.",
+                err=True,
+            )
+            raise SystemExit(1)
+        resumed = prior.get("results", [])
+        done = {r["config_name"] for r in resumed}
+        ablations = [a for a in ablations if a.name not in done]
+        click.echo(f"Resuming: {len(done)} arm(s) already complete ({', '.join(sorted(done))})")
+
     click.echo(f"Running {len(ablations)} ablation experiments on {len(cases)} test cases...")
 
     # This script previously printed the sweep to stdout and discarded it -- no results
@@ -101,10 +131,10 @@ def main(config_path: str, case_dir: str, pricing: str, mock: bool, output_dir: 
                     "seed": seed,
                     "domain": config.domain,
                     "status": "in_progress",
-                    "arms_completed": len(_completed),
-                    "arms_total": len(ablations),
+                    "arms_completed": len(resumed) + len(_completed),
+                    "arms_total": len(resumed) + len(ablations),
                     "case_ids": [c.case_id for c in cases],
-                    "results": [_serialise_result(r) for r in _completed],
+                    "results": resumed + [_serialise_result(r) for r in _completed],
                 },
                 indent=2,
             ),
@@ -130,7 +160,7 @@ def main(config_path: str, case_dir: str, pricing: str, mock: bool, output_dir: 
                 "seed": seed,
                 "domain": config.domain,
                 "case_ids": [c.case_id for c in cases],
-                "results": [_serialise_result(r) for r in results],
+                "results": resumed + [_serialise_result(r) for r in results],
             },
             indent=2,
         ),
