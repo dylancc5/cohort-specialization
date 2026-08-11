@@ -272,3 +272,78 @@ class TestMeanDefined:
             system_names=["single_shot"],
         )
         ResultsReporter().print_summary(report)
+
+
+class TestGroundTruthSchemas:
+    """Both label schemas in this repo must produce a usable ground truth.
+
+    Hand-written neuropsych cases use flat ground_truth_diagnosis. The synthetic
+    generator and the legal/financial cases nest a richer dict under ground_truth.
+    Reading only the flat form left every generated case unlabelled, and an
+    unlabelled case scores the constant 0.5 -- which reads as a mediocre result
+    rather than a missing label, and would make a whole eval corpus worthless.
+    """
+
+    def test_flat_schema(self):
+        from src.mh_research.evaluation.ground_truth import (
+            ground_truth_from_metadata, has_ground_truth,
+        )
+        md = {
+            "ground_truth_diagnosis": "Mild Neurocognitive Disorder (DSM-5 331.83) after TBI",
+            "ground_truth_primary_findings": ["PSI=74"],
+        }
+        gt = ground_truth_from_metadata(md)
+        assert gt["dsm5_code"] == "331.83"
+        assert gt["category"] == "neurocognitive"
+        assert has_ground_truth(md)
+
+    def test_nested_generator_schema(self):
+        from src.mh_research.evaluation.ground_truth import (
+            ground_truth_from_metadata, has_ground_truth,
+        )
+        md = {
+            "ground_truth": {
+                "primary_diagnosis": "Mild Neurocognitive Disorder due to TBI",
+                "dsm5_code": "331.83",
+                "key_evidence": ["PSI=74 (4th %ile)", "WMI=82"],
+            }
+        }
+        gt = ground_truth_from_metadata(md)
+        assert gt["dsm5_code"] == "331.83"
+        assert gt["diagnosis"].startswith("Mild Neurocognitive Disorder")
+        assert gt["category"] == "neurocognitive"
+        assert gt["primary_findings"] == ["PSI=74 (4th %ile)", "WMI=82"]
+        assert has_ground_truth(md)
+
+    def test_unlabelled_case_is_reported_as_unlabelled(self):
+        from src.mh_research.evaluation.ground_truth import (
+            ground_truth_from_metadata, has_ground_truth,
+        )
+        assert not has_ground_truth({})
+        assert not has_ground_truth({"ground_truth": {}})
+        assert ground_truth_from_metadata({})["diagnosis"] == ""
+
+    def test_generated_case_carries_both_forms(self):
+        """A generated case must be labelled identically however it is read."""
+        from src.mh_research.evaluation.ground_truth import ground_truth_from_metadata
+
+        metadata = {
+            "ground_truth": {"primary_diagnosis": "Major Depressive Disorder",
+                             "dsm5_code": "296.22", "key_evidence": ["PHQ-9=18"]},
+            "ground_truth_diagnosis": "Major Depressive Disorder (DSM-5 296.22)",
+            "ground_truth_primary_findings": ["PHQ-9=18"],
+        }
+        gt = ground_truth_from_metadata(metadata)
+        assert gt["dsm5_code"] == "296.22"
+        assert gt["category"] == "psychiatric"
+
+    def test_canonical_dsm_names_are_categorised(self):
+        """The DSM's own wording must match; "depression" alone missed "Depressive"."""
+        from src.mh_research.evaluation.ground_truth import infer_category
+
+        assert infer_category("Major Depressive Disorder") == "psychiatric"
+        assert infer_category("Generalized Anxiety Disorder") == "psychiatric"
+        assert infer_category("Posttraumatic Stress Disorder") == "psychiatric"
+        assert infer_category("Mild Neurocognitive Disorder due to TBI") == "neurocognitive"
+        assert infer_category("Alzheimer's disease") == "neurocognitive"
+        assert infer_category("Phototoxic drug reaction") == "unknown"

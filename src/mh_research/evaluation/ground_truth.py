@@ -17,9 +17,20 @@ import re
 
 _GROUND_TRUTH_KEY = "ground_truth_diagnosis"
 
+# Stems, not whole words: the DSM's own names are "Major Depressive Disorder" and
+# "Generalized Anxiety Disorder", so matching "depression" missed the canonical
+# spelling of the diagnosis it was meant to catch and returned "unknown" -- which
+# scores as a category miss against a correct answer.
 _CATEGORY_KEYWORDS = {
-    "neurocognitive": ("neurocognitive", "dementia"),
-    "psychiatric": ("depression", "anxiety", "adhd", "ptsd"),
+    "neurocognitive": (
+        "neurocognitive", "dementia", "alzheimer", "amnestic", "cognitive disorder",
+    ),
+    "psychiatric": (
+        # "traumatic stress" rather than "post-traumatic stress" so the unhyphenated
+        # "Posttraumatic" matches too. It stays clear of "traumatic brain injury".
+        "depress", "anxi", "adhd", "attention-deficit", "ptsd", "traumatic stress",
+        "bipolar", "psychotic", "schizophren", "somatic symptom",
+    ),
 }
 
 
@@ -42,22 +53,67 @@ def infer_category(diagnosis_text: str) -> str:
     return "unknown"
 
 
+def _from_nested(metadata: dict) -> dict | None:
+    """Read the nested ``metadata.ground_truth`` form, or None if absent.
+
+    Two label schemas exist in this repo and both are legitimate. Hand-written
+    neuropsychology cases use flat ``ground_truth_diagnosis`` /
+    ``ground_truth_primary_findings``. The synthetic generator -- and the legal and
+    financial cases -- nest a richer dict under ``ground_truth``:
+
+        {"primary_diagnosis": ..., "dsm5_code": ..., "key_evidence": [...], ...}
+
+    Reading only the flat form left every generated case unlabelled, and an unlabelled
+    case scores the constant 0.5 in :func:`diagnostic_accuracy` -- which looks like a
+    mediocre result rather than a missing one, and would have made a whole eval corpus
+    silently worthless.
+    """
+    nested = metadata.get("ground_truth")
+    if not isinstance(nested, dict) or not nested:
+        return None
+
+    diagnosis = str(nested.get("primary_diagnosis", "") or "")
+    code = str(nested.get("dsm5_code", "") or "")
+    if not diagnosis and not code:
+        return None
+
+    return {
+        # Prefer the explicit code; fall back to digging one out of the text.
+        "dsm5_code": code or extract_dsm5_code(diagnosis),
+        "diagnosis": diagnosis,
+        "category": infer_category(f"{diagnosis} {code}"),
+        "primary_findings": nested.get("key_evidence", []) or [],
+    }
+
+
 def ground_truth_from_metadata(metadata: dict) -> dict:
     """Build the ground-truth dict :func:`compute_all_metrics` expects.
 
-    Returns empty strings rather than raising when the case carries no label; callers
-    that need to distinguish labelled from unlabelled cases should use
-    :func:`has_ground_truth`.
+    Accepts either label schema (see :func:`_from_nested`). Returns empty strings
+    rather than raising when the case carries no label; callers that need to
+    distinguish labelled from unlabelled cases should use :func:`has_ground_truth`.
     """
     diagnosis = metadata.get(_GROUND_TRUTH_KEY, "") or ""
+    if diagnosis:
+        return {
+            "dsm5_code": extract_dsm5_code(diagnosis),
+            "diagnosis": diagnosis,
+            "category": infer_category(diagnosis),
+            "primary_findings": metadata.get("ground_truth_primary_findings", []),
+        }
+
+    nested = _from_nested(metadata)
+    if nested is not None:
+        return nested
+
     return {
-        "dsm5_code": extract_dsm5_code(diagnosis),
-        "diagnosis": diagnosis,
-        "category": infer_category(diagnosis),
+        "dsm5_code": "",
+        "diagnosis": "",
+        "category": "unknown",
         "primary_findings": metadata.get("ground_truth_primary_findings", []),
     }
 
 
 def has_ground_truth(metadata: dict) -> bool:
-    """True when the case carries a usable diagnosis label."""
-    return bool(metadata.get(_GROUND_TRUTH_KEY))
+    """True when the case carries a usable diagnosis label, in either schema."""
+    return bool(metadata.get(_GROUND_TRUTH_KEY)) or _from_nested(metadata) is not None

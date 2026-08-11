@@ -373,6 +373,14 @@ class SyntheticCaseGenerator:
             raw_input = f"Synthetic {self._domain} case (difficulty: {difficulty}). Structured data available."
 
         case_id = f"synthetic_{self._domain}_{uuid.uuid4().hex[:8]}"
+
+        # Render the nested label as the flat string form too. The DSM-5 code is
+        # embedded in the text because extract_dsm5_code() reads it back out of there.
+        ground_truth = structured_data.get("ground_truth", {}) or {}
+        _dx = str(ground_truth.get("primary_diagnosis", "") or "")
+        _code = str(ground_truth.get("dsm5_code", "") or "")
+        flat_diagnosis = f"{_dx} (DSM-5 {_code})" if _dx and _code else (_dx or _code)
+
         return DomainCase(
             case_id=case_id,
             domain=self._domain,
@@ -380,9 +388,14 @@ class SyntheticCaseGenerator:
             structured_data=structured_data,
             metadata={
                 "difficulty": difficulty,
-                "source": "synthetic_deepseek",
+                "source": f"synthetic_{self._client.model_name}",
                 "diagnosis_target": diagnosis_target,
                 # Carry ground_truth into metadata so downstream can use it for eval
-                "ground_truth": structured_data.get("ground_truth", {}),
+                "ground_truth": ground_truth,
+                # Also emit the flat keys the hand-written cases use, so a generated
+                # case is labelled identically to a curated one no matter which
+                # extractor path a caller takes.
+                "ground_truth_diagnosis": flat_diagnosis,
+                "ground_truth_primary_findings": ground_truth.get("key_evidence", []),
             },
         )
