@@ -1,16 +1,62 @@
-# Per-model token pricing (USD per 1M tokens)
-# Update these when provider pricing changes
+# Per-model token pricing (USD per 1M tokens).
+#
+# Keys are the *config entry name* (configs/*.yaml `models[].name`), not the
+# provider's model_id -- that is what CostTracker records. Keep a key here for every
+# named agent, or it falls through to `default` below.
+#
+# Verified against provider pricing pages on 2026-08-10. Re-check before quoting
+# costs in a writeup; these move.
+#
+# This file previously priced `gpt4` at $30/$60 -- legacy GPT-4 rates -- while the
+# config's model_id was already `gpt-4o` at $2.50/$10. Every cost figure the ablation
+# produced was therefore ~12x too high, in the one table whose entire purpose is
+# cost-vs-accuracy.
+#
+# Locally-served models (provider: local) are priced at zero by CostTracker itself and
+# do not need entries here.
 
 models:
-  gpt4:
-    input_per_1m: 30.0
-    output_per_1m: 60.0
+  # --- OpenAI (model_id -> rate) ---
+  gpt4:                 # model_id: gpt-4o
+    input_per_1m: 2.50
+    output_per_1m: 10.0
+  gpt5_mini:            # model_id: gpt-5-mini
+    input_per_1m: 0.25
+    output_per_1m: 2.00
+  gpt5_nano:            # model_id: gpt-5-nano -- cheapest available
+    input_per_1m: 0.05
+    output_per_1m: 0.40
+  gpt4o_mini:           # model_id: gpt-4o-mini
+    input_per_1m: 0.15
+    output_per_1m: 0.60
+
+  # --- Anthropic ---
+  # Sonnet is on introductory pricing ($2/$10) through 2026-08-31, after which it
+  # returns to $3/$15. Priced at the post-introductory rate so estimates do not
+  # silently understate once the promo lapses.
   claude:
-    input_per_1m: 15.0
-    output_per_1m: 75.0
+    input_per_1m: 3.00
+    output_per_1m: 15.0
+  claude_haiku:
+    input_per_1m: 1.00
+    output_per_1m: 5.00
+
+  # --- DeepSeek ---
+  # deepseek-reasoner / deepseek-chat were retired 2026-07-24; only v4-flash and
+  # v4-pro exist now (confirmed against /v1/models with our key).
+  deepseek_generator:   # model_id: deepseek-v4-flash
+    input_per_1m: 0.14
+    output_per_1m: 0.28
+  deepseek_pro:         # model_id: deepseek-v4-pro
+    input_per_1m: 0.435
+    output_per_1m: 0.87
+
+  # --- Google ---
   gemini:
     input_per_1m: 7.0
     output_per_1m: 21.0
+
+  # --- Local (free; also enforced in code by provider == "local") ---
   llama:
     input_per_1m: 0.0
     output_per_1m: 0.0
@@ -18,7 +64,9 @@ models:
     input_per_1m: 0.0
     output_per_1m: 0.0
 
-# Fallback for unknown models
+# Fallback for models with no entry above. Deliberately set to a mid-tier frontier
+# rate rather than something cheap: an unpriced model should over-estimate, so a
+# missing entry shows up as a suspicious number rather than a free lunch.
 default:
-  input_per_1m: 10.0
-  output_per_1m: 30.0
+  input_per_1m: 2.50
+  output_per_1m: 10.0
