@@ -10,7 +10,12 @@ from pydantic import BaseModel
 from src.mh_research.config.models import PipelineConfig
 from src.mh_research.config.types import DomainCase, PipelineOutput
 from src.mh_research.evaluation.cost_tracker import CostTracker, CostReport
-from src.mh_research.evaluation.metrics import mean_defined, MetricsResult, compute_all_metrics
+from src.mh_research.evaluation.metrics import (
+    case_reference_data,
+    compute_all_metrics,
+    mean_defined,
+    MetricsResult,
+)
 
 
 class AblationConfig(BaseModel):
@@ -97,7 +102,9 @@ class AblationRunner:
         metrics_list = []
         for case, gt in zip(test_cases, ground_truths):
             output = await runner.run(case)
-            metrics = compute_all_metrics(output, gt)
+            metrics = compute_all_metrics(
+                output, gt, reference_data=case_reference_data(case)
+            )
             metrics_list.append(metrics)
 
         result = AblationResult(

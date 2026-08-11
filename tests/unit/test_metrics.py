@@ -399,3 +399,58 @@ class TestGroundTruthSchemas:
                              report={"primary_diagnosis": "anything", "dsm5_codes": []},
                              consensus=consensus, confidence=0.8)
         assert diagnostic_accuracy(out, {"dsm5_code": "", "category": "unknown"}) == 0.5
+
+
+class TestHallucinationIsNotCircular:
+    """The metric must not accept the report's own claims as evidence for themselves.
+
+    ref_text was unconditionally topped up with the report's data sections, so a score
+    invented in cognitive_functioning and restated in diagnostic_impressions counted as
+    supported. A real 10-case run scored 0.000 hallucinations that way.
+    """
+
+    def _output(self, invented_score):
+        from src.mh_research.config.types import (
+            AgentDraft, ConsensusResult, PipelineOutput,
+        )
+        draft = AgentDraft(agent_id="a", agent_role="analytical_reasoner",
+                           content="x", confidence=0.8, round_number=1)
+        consensus = ConsensusResult(
+            reached=True, agreement_score=0.9, rounds_taken=2, stability_score=0.8,
+            final_draft=draft, all_votes=[], requires_escalation=False,
+        )
+        return PipelineOutput(
+            case_id="C", domain="neuropsychology",
+            report={
+                # The fabricated score appears in BOTH a data section and the synthesis.
+                "cognitive_functioning": {"content": f"WMI = {invented_score} recorded."},
+                "diagnostic_impressions": {"content": f"Given WMI = {invented_score}, "
+                                                      "a diagnosis is supported."},
+            },
+            consensus=consensus, confidence=0.8,
+        )
+
+    def test_score_absent_from_the_case_counts_as_fabricated(self):
+        case_data = {"test_scores": {"WMI": 92, "PSI": 88}}
+        assert hallucination_rate(self._output(777), case_data) > 0.0
+
+    def test_score_present_in_the_case_is_supported(self):
+        case_data = {"test_scores": {"WMI": 92, "PSI": 88}}
+        assert hallucination_rate(self._output(92), case_data) == 0.0
+
+    def test_opting_into_self_reference_reproduces_the_old_blind_spot(self):
+        case_data = {"test_scores": {"WMI": 92}}
+        assert hallucination_rate(
+            self._output(777), case_data, trust_report_data_sections=True
+        ) == 0.0
+
+    def test_case_reference_data_carries_scores_and_raw_input(self):
+        from src.mh_research.config.types import DomainCase
+        from src.mh_research.evaluation.metrics import case_reference_data
+
+        case = DomainCase(case_id="C", domain="neuropsychology",
+                          raw_input="WAIS-IV FSIQ = 108",
+                          structured_data={"test_battery": {"WMI": 92}}, metadata={})
+        ref = case_reference_data(case)
+        assert ref["test_battery"] == {"WMI": 92}
+        assert "108" in ref["_raw_input"]

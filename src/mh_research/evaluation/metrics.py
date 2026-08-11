@@ -161,12 +161,27 @@ def guideline_adherence(output: PipelineOutput, guidelines: dict) -> float:
     return score
 
 
-def hallucination_rate(output: PipelineOutput, reference_data: dict) -> float:
+def hallucination_rate(
+    output: PipelineOutput,
+    reference_data: dict,
+    trust_report_data_sections: bool = False,
+) -> float:
     """Structured claim extraction: factual errors + fabricated citations + unsupported inferences.
 
     Extracts factual claims (score references, percentiles, DSM codes, test names) from the
     report and checks each against reference_data.
     Returns: fabricated_claims / total_claims (lower is better).
+
+    ``reference_data`` must be the *case's* data -- the scores the pipeline was given.
+    Passing anything derived from the report makes this circular.
+
+    ``trust_report_data_sections`` adds the report's own data sections to the corpus of
+    accepted facts. That was the unconditional behaviour, and it made the metric grade
+    the report against itself: a score invented in cognitive_functioning and repeated in
+    diagnostic_impressions counted as supported. A real 10-case run scored 0.000
+    hallucinations that way, which reads as a strong result and measured almost nothing.
+    Left available because a claim may legitimately restate a value the report itself
+    computed, but it defaults off and should stay off for any reported number.
     """
     report = output.report
 
@@ -185,7 +200,10 @@ def hallucination_rate(output: PipelineOutput, reference_data: dict) -> float:
         (report.get(s, {}) if isinstance(report.get(s), dict) else {}).get("content", "")
         for s in data_sections
     )
-    ref_text = (_flatten_dict_to_text(reference_data) + " " + report_source_text).lower()
+    ref_text = _flatten_dict_to_text(reference_data)
+    if trust_report_data_sections:
+        ref_text += " " + report_source_text
+    ref_text = ref_text.lower()
 
     claims = _extract_claims(synthesis_text)
     if not claims:
@@ -468,8 +486,15 @@ def compute_all_metrics(
     ground_truth: dict,
     required_sections: list[str] | None = None,
     guidelines: dict | None = None,
+    reference_data: dict | None = None,
 ) -> "MetricsResult":
-    """Compute all metrics and return a MetricsResult."""
+    """Compute all metrics and return a MetricsResult.
+
+    ``reference_data`` is the case's own data (structured_data / raw_input), used to
+    decide whether a cited score was actually given to the pipeline. Callers that omit
+    it get a hallucination_rate computed against the ground-truth label alone, which
+    carries almost no numbers and therefore says almost nothing -- pass it.
+    """
     if required_sections is None:
         required_sections = [
             "referral_reason",
@@ -487,9 +512,10 @@ def compute_all_metrics(
     if guidelines is None:
         guidelines = {}
 
-    # Reference data for hallucination check: use structured_data from the case if available
-    # ground_truth may contain the original case data
-    reference_data = ground_truth.get("structured_data", ground_truth)
+    # Reference data for the hallucination check. Callers should pass the case's own
+    # data; the ground-truth label is a poor stand-in but better than the report itself.
+    if reference_data is None:
+        reference_data = ground_truth.get("structured_data", ground_truth)
 
     da = diagnostic_accuracy(output, ground_truth)
     rc = report_completeness(output, required_sections)
@@ -599,3 +625,18 @@ def _flatten_dict_to_text(d: dict) -> str:
         else:
             parts.append(str(v))
     return " ".join(parts)
+
+
+def case_reference_data(case) -> dict:
+    """The facts a report is allowed to cite: what the case actually provided.
+
+    hallucination_rate is only meaningful against the input the pipeline was given.
+    Callers used to pass the ground-truth label, which carries almost no numbers, and
+    the metric then topped its corpus up from the report's own sections -- grading the
+    report against itself.
+    """
+    data = dict(getattr(case, "structured_data", None) or {})
+    raw = getattr(case, "raw_input", "") or ""
+    if raw:
+        data["_raw_input"] = raw
+    return data

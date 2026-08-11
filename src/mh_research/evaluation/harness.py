@@ -14,6 +14,7 @@ from src.mh_research.rag import VectorStore
 from src.mh_research.evaluation.metrics import (
     MetricsResult,
     compute_all_metrics,
+    case_reference_data,
     corpus_calibration_error,
     mean_consensus_stability,
     mean_defined,
@@ -72,7 +73,9 @@ class EvaluationHarness:
             for case, gt in zip(test_cases, ground_truths):
                 output = await baseline.run(case)
                 system_outputs.append(output)
-                metrics = compute_all_metrics(output, gt)
+                metrics = compute_all_metrics(
+                    output, gt, reference_data=case_reference_data(case)
+                )
                 system_results.append(metrics)
                 if self._use_wandb:
                     self._log_to_wandb(baseline.name, case.case_id, metrics)
@@ -90,7 +93,9 @@ class EvaluationHarness:
             for case, gt in zip(test_cases, ground_truths):
                 output = await pipeline_runner.run(case)
                 pipeline_outputs.append(output)
-                metrics = compute_all_metrics(output, gt)
+                metrics = compute_all_metrics(
+                    output, gt, reference_data=case_reference_data(case)
+                )
                 pipeline_results.append(metrics)
                 if manifest_builder is not None:
                     manifest_builder.record_case(output, metrics)
