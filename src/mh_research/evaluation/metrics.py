@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 
+from src.mh_research.evaluation.dsm_codes import find_codes, find_first_code
 from pydantic import BaseModel
 
 from src.mh_research.config.types import PipelineOutput
@@ -45,7 +46,7 @@ def diagnostic_accuracy(output: PipelineOutput, ground_truth: dict) -> float:
 
     # Extract all DSM-5 codes from text (patterns like 331.83 or F02.80)
     all_text = f"{primary_diagnosis} {diag_text} {' '.join(predicted_codes)} {' '.join(diag_citations)}"
-    found_codes = re.findall(r"\b[A-Z]?\d{2,3}\.\d{1,2}\b", all_text)
+    found_codes = find_codes(all_text)
     all_predicted = [c.strip() for c in predicted_codes + found_codes]
 
     # No code AND no category means the case is genuinely unlabelled -- 0.5 is a
@@ -133,7 +134,7 @@ def guideline_adherence(output: PipelineOutput, guidelines: dict) -> float:
     score = 0.0
 
     # DSM-5 codes (e.g. 331.83, F02.80)
-    if re.search(r"\b[A-Z]?\d{2,3}\.\d{1,2}\b", full_text):
+    if find_codes(full_text):
         score += 0.25
 
     # Test scores with percentiles

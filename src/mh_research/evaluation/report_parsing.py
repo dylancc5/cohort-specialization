@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 
+from src.mh_research.evaluation.dsm_codes import find_codes, find_first_code
 #: A heading is short. Body prose that merely mentions "history" or "attention" is not.
 #: Without this bound, every sentence containing a section keyword was read as a new
 #: heading -- which reset the section being collected and threw its content away. A
@@ -79,8 +80,7 @@ def parse_report_sections(text: str) -> dict:
     }
 
     # Extract DSM-5 codes from full text
-    codes = re.findall(r"\b[A-Z]?\d{2,3}\.\d{1,2}\b", text)
-    report["dsm5_codes"] = list(dict.fromkeys(codes))  # deduplicate preserving order
+    report["dsm5_codes"] = find_codes(text)
 
     # Split text into lines to find section headers
     lines = text.split("\n")

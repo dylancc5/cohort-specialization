@@ -1,0 +1,104 @@
+{
+  "case_id": "synthetic_neuropsychology_e43004a0",
+  "domain": "neuropsychology",
+  "raw_input": "A 72-year-old right-handed male, retired electrician, was referred for a neuropsychological evaluation 6 months after sustaining a mild traumatic brain injury from a fall that resulted in a Glasgow Coma Scale score of 14. The patient reports ongoing memory difficulties, trouble concentrating, and increased fatigue that have worsened since the injury. He expresses frustration about his forgetfulness and has noted that his energy levels decline significantly in the afternoons.\n\nNeuropsychological testing revealed a mixed cognitive profile. The WAIS-IV results indicated a Verbal Comprehension Index of 104 (50th %ile) but notable deficits in Working Memory (85, 16th %ile) and Processing Speed (78, 7th %ile), yielding a Full Scale IQ of 91. The Trail Making Test demonstrated a time of 102 seconds on Part B (15th %ile), indicating executive function challenges. Memory testing on the WMS-IV and CVLT-II showed moderately impaired immediate recall but preserved recognition abilities, suggesting some consolidation difficulties. Symptom validity testing indicated adequate effort, although a Beck Depression Inventory-II score of 16 points suggests mild depressive symptoms may be impacting cognitive performance.\n\nThe patient has a history of mild depression treated with counseling following the injury but has no significant psychiatric history prior to this event. There is no known family history of neurological disorders. Given the cognitive profile and temporal relationship to the TBI, distinguishing between Post-Concussion Syndrome and a mild neurocognitive disorder related to TBI versus depression-related cognitive impairment is essential for appropriate intervention.",
+  "structured_data": {
+    "demographics": {
+      "age": 72,
+      "sex": "M",
+      "education_years": 12,
+      "occupation": "retired electrician",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred for neuropsychological evaluation following a mild traumatic brain injury (TBI) sustained from a fall 6 months ago. Complaints include memory issues, difficulty concentrating, and increased fatigue.",
+    "behavioral_observations": "Patient appeared well-groomed and engaged. Speech was fluent but occasionally tangential. Expressed frustration over memory lapses, and mild anxiety was observable. No signs of gross cognitive impairment or malingering.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 104,
+        "PRI": 98,
+        "WMI": 85,
+        "PSI": 78,
+        "FSIQ": 91
+      },
+      "WMS-IV": {
+        "IMI": 85,
+        "DMI": 82,
+        "VWMI": 90
+      },
+      "TRAILS": {
+        "A_seconds": 34.0,
+        "B_seconds": 102.0,
+        "A_percentile": 50,
+        "B_percentile": 15
+      },
+      "CVLT-II": {
+        "total_trials": 36,
+        "short_delay_free": 7,
+        "long_delay_free": 6,
+        "recognition_hits": 10,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 16,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM Trial 2",
+      "svt_score": "45/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort was adequate as evidenced by TOMM performance; mild depression (BDI-II=16) may be contributing to cognitive complaints."
+    },
+    "history": {
+      "medical": "6 months ago, sustained a mild TBI from a fall (GCS 14). History of hypertension managed with medication. No history of strokes or previous head injuries.",
+      "psychiatric": "Mild depression diagnosed post-injury; treated with counseling and monitoring.",
+      "substance": "Occasional alcohol use, no significant abuse history.",
+      "developmental": "No known learning disabilities; high school diploma with a history of vocational training in electrical work.",
+      "family_neurological": "No known neurological disorders in the family."
+    },
+    "current_complaints": "Persistent forgetfulness (e.g., misplacing items), difficulty concentrating during tasks, and increased tiredness in the afternoon.",
+    "ground_truth": {
+      "primary_diagnosis": "Post-Concussion Syndrome",
+      "dsm5_code": "F07.81",
+      "differential_diagnoses": [
+        "Mild Neurocognitive Disorder due to TBI",
+        "Depression-related cognitive impairment"
+      ],
+      "key_evidence": [
+        "WMI=85 (16th %ile) and PSI=78 (7th %ile) indicate specific deficits in working memory and processing speed following TBI",
+        "TMT-B at 15th %ile suggests executive dysfunction consistent with post-concussive effects, rather than primary depression",
+        "BDI-II score of 16 indicates mild depression but not severe enough to account for the cognitive profile observed"
+      ],
+      "confidence": "moderate"
+    }
+  },
+  "metadata": {
+    "difficulty": "intermediate",
+    "source": "synthetic_openai_generator",
+    "diagnosis_target": "Post-Concussion Syndrome with subclinical cognitive sequelae",
+    "ground_truth": {
+      "primary_diagnosis": "Post-Concussion Syndrome",
+      "dsm5_code": "F07.81",
+      "differential_diagnoses": [
+        "Mild Neurocognitive Disorder due to TBI",
+        "Depression-related cognitive impairment"
+      ],
+      "key_evidence": [
+        "WMI=85 (16th %ile) and PSI=78 (7th %ile) indicate specific deficits in working memory and processing speed following TBI",
+        "TMT-B at 15th %ile suggests executive dysfunction consistent with post-concussive effects, rather than primary depression",
+        "BDI-II score of 16 indicates mild depression but not severe enough to account for the cognitive profile observed"
+      ],
+      "confidence": "moderate"
+    },
+    "ground_truth_diagnosis": "Post-Concussion Syndrome (DSM-5 F07.81)",
+    "ground_truth_primary_findings": [
+      "WMI=85 (16th %ile) and PSI=78 (7th %ile) indicate specific deficits in working memory and processing speed following TBI",
+      "TMT-B at 15th %ile suggests executive dysfunction consistent with post-concussive effects, rather than primary depression",
+      "BDI-II score of 16 indicates mild depression but not severe enough to account for the cognitive profile observed"
+    ]
+  }
+}

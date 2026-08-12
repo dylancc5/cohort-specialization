@@ -1,0 +1,112 @@
+{
+  "case_id": "synthetic_neuropsychology_b40b023d",
+  "domain": "neuropsychology",
+  "raw_input": "A 62-year-old right-handed female professor of biology was referred by her primary care physician due to a significant decline in cognitive abilities over the past year. The patient reports increasing difficulties with memory, concentration, and word retrieval, which have begun to impact her effectiveness in teaching and managing her academic responsibilities. Eighteen months prior, she sustained a mild traumatic brain injury from a fall (GCS 14, LOC < 1 minute), which was initially thought to have resolved without complications.\n\nNeuropsychological testing revealed a cognitive profile characterized by notably low processing speed (PSI=71, 2nd %ile) and working memory (WMI=78, 7th %ile), alongside relatively preserved verbal comprehension (VCI=113, 84th %ile). The Trail Making Test showed significant executive dysfunction, with Part B completed in 118 seconds (8th %ile). Memory performance was also affected, as evidenced by a WMS-IV Immediate Memory Index of 75 and a long-delay free recall score of 5 on the CVLT-II, suggesting marked challenges in memory consolidation.\n\nThe patient is currently being treated for moderate depression (BDI-II=19) following the injury, which may be exacerbating her cognitive difficulties. Her medical history includes controlled hypertension and hyperlipidemia, with a family history of neurodegenerative diseases, including Alzheimer's and Parkinson's. While the cognitive difficulties could suggest Mild Neurocognitive Disorder due to TBI, the significant nature of the deficits and their impact on daily functioning indicates a diagnosis of Major Neurocognitive Disorder due to TBI should be considered.",
+  "structured_data": {
+    "demographics": {
+      "age": 62,
+      "sex": "F",
+      "education_years": 20,
+      "occupation": "professor of biology",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by her primary care physician due to significant cognitive decline over the past year, including memory loss and difficulty concentrating, which has impacted her ability to teach effectively.",
+    "behavioral_observations": "Well-groomed and articulate. Mildly anxious demeanor during testing, particularly when discussing cognitive concerns. No evidence of gross cognitive distortions or disorganization. Effort appeared consistent throughout the assessment, with no indications of malingering.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 113,
+        "PRI": 100,
+        "WMI": 78,
+        "PSI": 71,
+        "FSIQ": 88
+      },
+      "WMS-IV": {
+        "IMI": 75,
+        "DMI": 70,
+        "VWMI": 80
+      },
+      "TRAILS": {
+        "A_seconds": 34.0,
+        "B_seconds": 118.0,
+        "A_percentile": 42,
+        "B_percentile": 8
+      },
+      "CVLT-II": {
+        "total_trials": 44,
+        "short_delay_free": 6,
+        "long_delay_free": 5,
+        "recognition_hits": 12,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 46,
+          "percentile": 95
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 19,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "46/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort was adequate; TOMM Trial 2 indicates good engagement. Moderate depression (BDI-II=19) may be influencing cognitive performance, particularly in memory and processing speed."
+    },
+    "history": {
+      "medical": "History of mild TBI from a fall 18 months ago (GCS 14, LOC < 1 minute), currently managed hypertension and hyperlipidemia with medication. No history of seizures or neurological disorders.",
+      "psychiatric": "Moderate depression diagnosed post-TBI, currently treated with SSRIs, contributing to cognitive symptoms.",
+      "substance": "No significant substance use; occasional alcohol use socially.",
+      "developmental": "No known learning disabilities. High achiever in academic settings.",
+      "family_neurological": "Father had Alzheimer's disease; mother with Parkinson's disease."
+    },
+    "current_complaints": "Significant forgetfulness (misplacing items, forgetting names), difficulty concentrating during lectures, and increased fatigue, especially after teaching.",
+    "ground_truth": {
+      "primary_diagnosis": "Major Neurocognitive Disorder due to TBI",
+      "dsm5_code": "294.11",
+      "differential_diagnoses": [
+        "Mild Neurocognitive Disorder due to TBI",
+        "Major Depressive Disorder with cognitive symptoms"
+      ],
+      "key_evidence": [
+        "PSI=71 (2nd %ile) and WMI=78 (7th %ile) with preserved VCI=113 \u2014 indicative of significant cognitive decline post-TBI",
+        "TMT-B performance (118 seconds, 8th %ile) reveals severe executive dysfunction beyond normative expectations for depression alone",
+        "History of TBI with gradual decline in cognitive functioning over 18 months, correlating with current deficits",
+        "TOMM results and depressive symptoms support cognitive impairment rather than normal age-related decline"
+      ],
+      "confidence": "moderate"
+    }
+  },
+  "metadata": {
+    "difficulty": "intermediate",
+    "source": "synthetic_openai_generator",
+    "diagnosis_target": "Major Neurocognitive Disorder due to TBI (DSM-5 294.11)",
+    "ground_truth": {
+      "primary_diagnosis": "Major Neurocognitive Disorder due to TBI",
+      "dsm5_code": "294.11",
+      "differential_diagnoses": [
+        "Mild Neurocognitive Disorder due to TBI",
+        "Major Depressive Disorder with cognitive symptoms"
+      ],
+      "key_evidence": [
+        "PSI=71 (2nd %ile) and WMI=78 (7th %ile) with preserved VCI=113 \u2014 indicative of significant cognitive decline post-TBI",
+        "TMT-B performance (118 seconds, 8th %ile) reveals severe executive dysfunction beyond normative expectations for depression alone",
+        "History of TBI with gradual decline in cognitive functioning over 18 months, correlating with current deficits",
+        "TOMM results and depressive symptoms support cognitive impairment rather than normal age-related decline"
+      ],
+      "confidence": "moderate"
+    },
+    "ground_truth_diagnosis": "Major Neurocognitive Disorder due to TBI (DSM-5 294.11)",
+    "ground_truth_primary_findings": [
+      "PSI=71 (2nd %ile) and WMI=78 (7th %ile) with preserved VCI=113 \u2014 indicative of significant cognitive decline post-TBI",
+      "TMT-B performance (118 seconds, 8th %ile) reveals severe executive dysfunction beyond normative expectations for depression alone",
+      "History of TBI with gradual decline in cognitive functioning over 18 months, correlating with current deficits",
+      "TOMM results and depressive symptoms support cognitive impairment rather than normal age-related decline"
+    ]
+  }
+}

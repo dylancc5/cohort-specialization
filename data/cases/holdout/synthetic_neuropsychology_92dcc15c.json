@@ -1,0 +1,112 @@
+{
+  "case_id": "synthetic_neuropsychology_92dcc15c",
+  "domain": "neuropsychology",
+  "raw_input": "A 62-year-old right-handed female administrative assistant was referred for neuropsychological evaluation by her primary care physician due to persistent memory issues, word-finding difficulties, and attention problems following a mild traumatic brain injury sustained in a fall 6 months prior. The patient reports increasing challenges in managing her daily tasks and has noticed that her cognitive difficulties have worsened since the injury.\n\nDuring neuropsychological assessment, she demonstrated a mixed cognitive profile. The WAIS-IV results showed a Verbal Comprehension Index (VCI) of 102, indicative of preserved verbal abilities, but significant impairments in Working Memory Index (WMI=76, 5th %ile) and Processing Speed Index (PSI=72, 2nd %ile), yielding a Full Scale IQ of 85. The Trail Making Test revealed normal performance on Part A (36.5 seconds, 50th %ile) but considerable delays on Part B (145 seconds, 5th %ile), suggesting marked executive dysfunction. Memory performance on the WMS-IV indicated mild impairment as well, with immediate and delayed recall scores below normative expectations.\n\nThe patient's history includes moderate depression (BDI-II=20) following her injury, treated with SSRIs, and reports of sleep disturbances, which may further complicate her cognitive presentation. Family history reveals a mother diagnosed with Alzheimer's disease, raising concerns about potential genetic predispositions. The assessment's validity indicators confirmed adequate effort on cognitive tasks (TOMM Trial 2=47/50). The pattern of cognitive deficits aligns more closely with neurocognitive disorder due to TBI rather than being solely attributed to depressive symptoms, despite the latter's influence on her cognitive function.",
+  "structured_data": {
+    "demographics": {
+      "age": 62,
+      "sex": "F",
+      "education_years": 14,
+      "occupation": "administrative assistant",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by primary care physician after experiencing persistent memory issues, word-finding difficulties, and problems with attention following a mild traumatic brain injury sustained in a fall 6 months ago.",
+    "behavioral_observations": "Well-groomed, cooperative, and engaged during the assessment. Mildly anxious demeanor noted. Speech was fluent but occasionally punctuated by hesitations when retrieving words. No evidence of gross cognitive impairment in engagement.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 102,
+        "PRI": 90,
+        "WMI": 76,
+        "PSI": 72,
+        "FSIQ": 85
+      },
+      "WMS-IV": {
+        "IMI": 80,
+        "DMI": 78,
+        "VWMI": 82
+      },
+      "TRAILS": {
+        "A_seconds": 36.5,
+        "B_seconds": 145.0,
+        "A_percentile": 50,
+        "B_percentile": 5
+      },
+      "CVLT-II": {
+        "total_trials": 36,
+        "short_delay_free": 6,
+        "long_delay_free": 7,
+        "recognition_hits": 12,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 47,
+          "percentile": 95
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 20,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "47/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort was adequate as evidenced by TOMM score well above chance. Moderate depression (BDI-II=20) may negatively affect cognitive performance, particularly in attention and processing speed."
+    },
+    "history": {
+      "medical": "Mild TBI 6 months ago (no loss of consciousness, GCS 15). History of hypertension managed with medication. No other significant medical issues.",
+      "psychiatric": "Moderate depression diagnosed post-injury, currently treated with an SSRI. Reports sleep disturbances.",
+      "substance": "Occasional alcohol use; denies recreational drug use.",
+      "developmental": "No history of learning disabilities; average academic performance.",
+      "family_neurological": "Mother had Alzheimer's disease; no other significant family history of neurological disorders."
+    },
+    "current_complaints": "Persistent memory lapses (forgetting names and appointments), difficulty concentrating at work, and occasional fatigue. Reports that these issues have worsened since the TBI.",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to TBI",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Normal age-related cognitive decline"
+      ],
+      "key_evidence": [
+        "WMI=76 (5th %ile) and PSI=72 (2nd %ile) indicate significant deficits in working memory and processing speed, characteristic of TBI.",
+        "TMT-B at 5th %ile confirms pronounced executive dysfunction, which is less likely to be solely attributable to depression.",
+        "Mild depression noted but does not fully explain the cognitive profile, particularly the decline in memory and executive function.",
+        "Symptom onset and worsening correlates with the TBI, suggesting direct cognitive impact."
+      ],
+      "confidence": "moderate"
+    }
+  },
+  "metadata": {
+    "difficulty": "intermediate",
+    "source": "synthetic_openai_generator",
+    "diagnosis_target": "Mild Neurocognitive Disorder due to TBI (DSM-5 331.83)",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to TBI",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Normal age-related cognitive decline"
+      ],
+      "key_evidence": [
+        "WMI=76 (5th %ile) and PSI=72 (2nd %ile) indicate significant deficits in working memory and processing speed, characteristic of TBI.",
+        "TMT-B at 5th %ile confirms pronounced executive dysfunction, which is less likely to be solely attributable to depression.",
+        "Mild depression noted but does not fully explain the cognitive profile, particularly the decline in memory and executive function.",
+        "Symptom onset and worsening correlates with the TBI, suggesting direct cognitive impact."
+      ],
+      "confidence": "moderate"
+    },
+    "ground_truth_diagnosis": "Mild Neurocognitive Disorder due to TBI (DSM-5 331.83)",
+    "ground_truth_primary_findings": [
+      "WMI=76 (5th %ile) and PSI=72 (2nd %ile) indicate significant deficits in working memory and processing speed, characteristic of TBI.",
+      "TMT-B at 5th %ile confirms pronounced executive dysfunction, which is less likely to be solely attributable to depression.",
+      "Mild depression noted but does not fully explain the cognitive profile, particularly the decline in memory and executive function.",
+      "Symptom onset and worsening correlates with the TBI, suggesting direct cognitive impact."
+    ]
+  }
+}

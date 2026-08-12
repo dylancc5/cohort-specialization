@@ -1,0 +1,112 @@
+{
+  "case_id": "synthetic_neuropsychology_e37b615c",
+  "domain": "neuropsychology",
+  "raw_input": "A 63-year-old right-handed female administrative assistant was referred for a neuropsychological evaluation due to ongoing cognitive complaints that have persisted following a significant depressive episode. The patient reports considerable difficulties with memory and concentration, which she attributes to her depression. She describes feelings of hopelessness and chronic fatigue, which have intensified her cognitive struggles.\n\nDuring the evaluation, the patient presented with a flat affect and appeared fatigued. She was cooperative but expressed frustration over her cognitive issues. Neuropsychological testing revealed a pattern of cognitive functioning with significant scatter. The WAIS-IV showed a Verbal Comprehension Index (VCI) of 116, suggesting preserved verbal abilities, while the Working Memory Index (WMI) was markedly lower at 78, and the Processing Speed Index (PSI) was even lower at 70. The Full Scale IQ (FSIQ) calculated to 91. The Trail Making Test Part B indicated severe executive dysfunction with a score placing her at the 2nd percentile, while part A was within normal limits at the 50th percentile.\n\nThe patient\u2019s performance on the CVLT-II indicated difficulties with short-term recall, as she only recalled 5 items after a short delay, and recognition performance was also compromised. Symptom validity testing (TOMM Trial 2) suggested that she was putting forth adequate effort. Her Beck Depression Inventory score of 28 indicated severe depression, which likely exacerbates her cognitive deficits.\n\nGiven her history of Major Depressive Disorder, which has been poorly controlled due to inconsistent medication adherence, this case requires a thorough evaluation of the cognitive deficits in the context of her depressive symptoms. The cognitive profile suggests that her significant memory and processing speed deficits may be attributable to the impact of her depression rather than a primary neurocognitive disorder.",
+  "structured_data": {
+    "demographics": {
+      "age": 63,
+      "sex": "F",
+      "education_years": 14,
+      "occupation": "administrative assistant",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred for neuropsychological evaluation due to persistent cognitive complaints, including memory issues and difficulty concentrating, following a significant depressive episode lasting several months.",
+    "behavioral_observations": "Patient appeared fatigued and somewhat disheveled, with a flat affect. She was cooperative but expressed frustration about her cognitive difficulties. Speech was coherent but slowed, with occasional word-finding difficulties. Adequate effort was maintained throughout testing.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 116,
+        "PRI": 102,
+        "WMI": 78,
+        "PSI": 70,
+        "FSIQ": 91
+      },
+      "WMS-IV": {
+        "IMI": 82,
+        "DMI": 76,
+        "VWMI": 75
+      },
+      "TRAILS": {
+        "A_seconds": 35.0,
+        "B_seconds": 145.0,
+        "A_percentile": 50,
+        "B_percentile": 2
+      },
+      "CVLT-II": {
+        "total_trials": 44,
+        "short_delay_free": 5,
+        "long_delay_free": 6,
+        "recognition_hits": 10,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 45,
+          "percentile": 95
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 28,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "45/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort was adequate; TOMM Trial 2 score indicates strong performance. However, significant cognitive deficits observed raise concerns about the potential impact of depression on cognitive functioning."
+    },
+    "history": {
+      "medical": "No significant past medical history. Reports chronic insomnia and fatigue. No prior neurological issues. No recent head trauma.",
+      "psychiatric": "History of Major Depressive Disorder with cognitive features. Current depressive episode lasting approximately 6 months, previously treated with SSRIs, but medication adherence has been inconsistent.",
+      "substance": "Denies alcohol or drug use.",
+      "developmental": "No reported learning disabilities. Average academic performance in school.",
+      "family_neurological": "Mother with a history of depression; no known neurological disorders in the family."
+    },
+    "current_complaints": "Complains of significant memory issues (forgetting names, misplacing items), difficulties concentrating at work, and feelings of hopelessness. Reports that cognitive difficulties have exacerbated her depressive symptoms.",
+    "ground_truth": {
+      "primary_diagnosis": "Major Depressive Disorder with cognitive symptoms",
+      "dsm5_code": "296.22",
+      "differential_diagnoses": [
+        "Mild Neurocognitive Disorder due to depression",
+        "Normal Age-Related Cognitive Decline"
+      ],
+      "key_evidence": [
+        "WMI=78 (10th %ile) and PSI=70 (2nd %ile) indicate significant deficits in working memory and processing speed.",
+        "VCI=116 (85th %ile) demonstrates preserved crystallized intelligence, contrasting with fluid deficits.",
+        "TMT-B performance at 2nd %ile suggests severe executive dysfunction, likely exacerbated by depressive symptoms.",
+        "Beck Depression Inventory score of 28 indicates severe depressive symptoms, potentially overshadowing cognitive performance."
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "advanced",
+    "source": "synthetic_openai_generator",
+    "diagnosis_target": "Major Depressive Disorder with cognitive symptoms \u2014 no structural NCD (DSM-5 296.22)",
+    "ground_truth": {
+      "primary_diagnosis": "Major Depressive Disorder with cognitive symptoms",
+      "dsm5_code": "296.22",
+      "differential_diagnoses": [
+        "Mild Neurocognitive Disorder due to depression",
+        "Normal Age-Related Cognitive Decline"
+      ],
+      "key_evidence": [
+        "WMI=78 (10th %ile) and PSI=70 (2nd %ile) indicate significant deficits in working memory and processing speed.",
+        "VCI=116 (85th %ile) demonstrates preserved crystallized intelligence, contrasting with fluid deficits.",
+        "TMT-B performance at 2nd %ile suggests severe executive dysfunction, likely exacerbated by depressive symptoms.",
+        "Beck Depression Inventory score of 28 indicates severe depressive symptoms, potentially overshadowing cognitive performance."
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Major Depressive Disorder with cognitive symptoms (DSM-5 296.22)",
+    "ground_truth_primary_findings": [
+      "WMI=78 (10th %ile) and PSI=70 (2nd %ile) indicate significant deficits in working memory and processing speed.",
+      "VCI=116 (85th %ile) demonstrates preserved crystallized intelligence, contrasting with fluid deficits.",
+      "TMT-B performance at 2nd %ile suggests severe executive dysfunction, likely exacerbated by depressive symptoms.",
+      "Beck Depression Inventory score of 28 indicates severe depressive symptoms, potentially overshadowing cognitive performance."
+    ]
+  }
+}

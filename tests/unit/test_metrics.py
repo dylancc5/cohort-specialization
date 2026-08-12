@@ -454,3 +454,58 @@ class TestHallucinationIsNotCircular:
         ref = case_reference_data(case)
         assert ref["test_battery"] == {"WMI": 92}
         assert "108" in ref["_raw_input"]
+
+
+class TestDsmCodeExtraction:
+    """Test scores must not be mistaken for diagnostic codes.
+
+    The pattern allowed a two-digit stem, so "Trail Making A = 36.5 seconds" and
+    "PHQ-9 = 11.5" parsed as DSM-5 codes. Every neuropsychological report is dense
+    with such decimals, so report.dsm5_codes was polluted with reaction times and
+    guideline_adherence awarded its "cites DSM-5 codes" quarter-point to any report
+    that mentioned one.
+    """
+
+    def test_reaction_times_are_not_codes(self):
+        from src.mh_research.evaluation.dsm_codes import find_codes
+
+        assert find_codes("Trail Making A = 36.5 seconds, Part B = 82.0 seconds") == []
+        assert find_codes("PHQ-9 = 11.5 and PCL-5 = 28") == []
+
+    def test_real_codes_are_found(self):
+        from src.mh_research.evaluation.dsm_codes import find_codes
+
+        assert find_codes("Mild NCD 331.83") == ["331.83"]
+        assert find_codes("Major NCD due to TBI 294.11") == ["294.11"]
+        assert find_codes("Specific Learning Disorder 315.00") == ["315.00"]
+        assert find_codes("PTSD F43.10") == ["F43.10"]
+        assert find_codes("Malingering V65.2") == ["V65.2"]
+
+    def test_a_report_full_of_scores_yields_only_the_diagnosis(self):
+        text = (
+            "Cognitive Functioning\nWMI = 92, PSI = 88, FSIQ = 108. "
+            "Trail Making B 82.0 seconds, 16th percentile. PHQ-9 = 11.5.\n"
+            "Diagnostic Impressions\nMild Neurocognitive Disorder due to TBI (331.83)."
+        )
+        from src.mh_research.evaluation.dsm_codes import find_codes
+
+        assert find_codes(text) == ["331.83"]
+
+    def test_guideline_adherence_no_longer_rewards_a_reaction_time(self):
+        from src.mh_research.config.types import (
+            AgentDraft, ConsensusResult, PipelineOutput,
+        )
+        draft = AgentDraft(agent_id="a", agent_role="analytical_reasoner",
+                           content="x", confidence=0.8, round_number=1)
+        consensus = ConsensusResult(
+            reached=True, agreement_score=0.9, rounds_taken=1, stability_score=1.0,
+            final_draft=draft, all_votes=[], requires_escalation=False,
+        )
+        out = PipelineOutput(
+            case_id="C", domain="neuropsychology",
+            report={"cognitive_functioning": {
+                "content": "Trail Making B was 82.0 seconds. No diagnosis is offered."}},
+            consensus=consensus, confidence=0.8,
+        )
+        # No real code present, so the DSM-5-citation quarter-point must not be awarded.
+        assert guideline_adherence(out, {}) < 0.25

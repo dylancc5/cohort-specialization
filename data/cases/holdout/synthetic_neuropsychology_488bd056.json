@@ -1,0 +1,102 @@
+{
+  "case_id": "synthetic_neuropsychology_488bd056",
+  "domain": "neuropsychology",
+  "raw_input": "A 30-year-old right-handed female nurse has been referred for a neuropsychological evaluation due to complaints of significant memory and attention difficulties that she asserts are affecting her ability to perform her job. During the evaluation, she appeared well-groomed and cooperative, but her effort was inconsistent. At times, she looked at the examiner for guidance and expressed anxiety about her performance.\n\nNeuropsychological testing revealed a concerning pattern of cognitive impairment. The WAIS-IV indicated severely impaired scores across all indices, with a Full Scale IQ of 73. The Verbal Comprehension Index was 75 (2nd %ile), the Perceptual Reasoning Index was 78 (7th %ile), the Working Memory Index was 70 (2nd %ile), and the Processing Speed Index was 68 (1st %ile). The WMS-IV results corroborated these findings, with an Immediate Memory Index of 65 and a Delayed Memory Index of 60.\n\nPerformance on the Trail Making Test was notably poor, with Part A taking 60 seconds (2nd %ile) and Part B taking 180 seconds (1st %ile), indicating extreme difficulty with attention and executive functioning. The California Verbal Learning Test-II results showed very low memory recall, with only 2 words recalled in the short delay and 1 in the long delay, suggesting significant memory impairment. However, the scores on the Test of Memory Malingering revealed a low score of 35 out of 50, indicating potential feigning of cognitive impairment.\n\nThere is no significant medical or psychiatric history that would account for her reported difficulties, and she denies any substance use. Given the presentation, scores across various tasks, and validity concerns, the diagnostic impression points clearly towards malingering, with no other differential diagnoses necessary.",
+  "structured_data": {
+    "demographics": {
+      "age": 30,
+      "sex": "F",
+      "education_years": 16,
+      "occupation": "nurse",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred for neuropsychological evaluation due to reported difficulties with memory and attention that have affected her job performance as a nurse.",
+    "behavioral_observations": "Appeared well-groomed and cooperative, but demonstrated inconsistent effort during testing. Frequently looked at the examiner for cues and displayed anxiety regarding her performance.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 75,
+        "PRI": 78,
+        "WMI": 70,
+        "PSI": 68,
+        "FSIQ": 73
+      },
+      "WMS-IV": {
+        "IMI": 65,
+        "DMI": 60,
+        "VWMI": 62
+      },
+      "TRAILS": {
+        "A_seconds": 60.0,
+        "B_seconds": 180.0,
+        "A_percentile": 2,
+        "B_percentile": 1
+      },
+      "CVLT-II": {
+        "total_trials": 15,
+        "short_delay_free": 2,
+        "long_delay_free": 1,
+        "recognition_hits": 5,
+        "recognition_false_positives": 4
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 35,
+          "percentile": 1
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "35/50",
+      "svt_passed": false,
+      "pvt_notes": "Performance on validity testing suggests inadequate effort. Significant discrepancies between reported cognitive difficulties and performance on objective measures."
+    },
+    "history": {
+      "medical": "No significant medical history reported.",
+      "psychiatric": "No prior psychiatric diagnoses or treatment.",
+      "substance": "Denies recreational drug use; reports minimal alcohol use.",
+      "developmental": "No learning disabilities reported.",
+      "family_neurological": "No family history of neurological disorders."
+    },
+    "current_complaints": "Reports extreme difficulty with memory tasks, trouble concentrating during nursing shifts, and frequent forgetfulness.",
+    "ground_truth": {
+      "primary_diagnosis": "Malingering / Feigned Cognitive Impairment",
+      "dsm5_code": "V65.2",
+      "differential_diagnoses": [
+        "None"
+      ],
+      "key_evidence": [
+        "WAIS-IV scores: VCI=75 (2nd %ile), PRI=78 (7th %ile), WMI=70 (2nd %ile), PSI=68 (1st %ile) \u2014 all scores indicate significant impairment",
+        "TOMM Trial 2 score of 35/50 suggests inadequate effort and raises concern for feigned cognitive impairment",
+        "Inconsistent performance across tasks, including significantly impaired memory on CVLT-II despite intact abilities in daily activities"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "elementary",
+    "source": "synthetic_openai_generator",
+    "diagnosis_target": "Malingering / Feigned Cognitive Impairment (DSM-5 V65.2)",
+    "ground_truth": {
+      "primary_diagnosis": "Malingering / Feigned Cognitive Impairment",
+      "dsm5_code": "V65.2",
+      "differential_diagnoses": [
+        "None"
+      ],
+      "key_evidence": [
+        "WAIS-IV scores: VCI=75 (2nd %ile), PRI=78 (7th %ile), WMI=70 (2nd %ile), PSI=68 (1st %ile) \u2014 all scores indicate significant impairment",
+        "TOMM Trial 2 score of 35/50 suggests inadequate effort and raises concern for feigned cognitive impairment",
+        "Inconsistent performance across tasks, including significantly impaired memory on CVLT-II despite intact abilities in daily activities"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Malingering / Feigned Cognitive Impairment (DSM-5 V65.2)",
+    "ground_truth_primary_findings": [
+      "WAIS-IV scores: VCI=75 (2nd %ile), PRI=78 (7th %ile), WMI=70 (2nd %ile), PSI=68 (1st %ile) \u2014 all scores indicate significant impairment",
+      "TOMM Trial 2 score of 35/50 suggests inadequate effort and raises concern for feigned cognitive impairment",
+      "Inconsistent performance across tasks, including significantly impaired memory on CVLT-II despite intact abilities in daily activities"
+    ]
+  }
+}

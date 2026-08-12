@@ -1,0 +1,114 @@
+{
+  "case_id": "synthetic_neuropsychology_e7d91942",
+  "domain": "neuropsychology",
+  "raw_input": "A 72-year-old right-handed male, retired electrician, was referred for neuropsychological evaluation by his primary care physician due to increasing cognitive difficulties over the past year, particularly in attention and organization. The patient reports frequent forgetfulness, distractibility, and frustrations with his inability to complete tasks. During the assessment, he appeared somewhat disheveled and exhibited a distractible demeanor, often interrupting the examiner with tangential comments. Insight into his difficulties seemed limited, though he expressed concern over his memory lapses.\n\nNeuropsychological testing revealed a complex cognitive profile. The WAIS-IV indicated a Verbal Comprehension Index (VCI) of 95, a Perceptual Reasoning Index (PRI) of 110, a Working Memory Index (WMI) of 70, and a Processing Speed Index (PSI) of 80, yielding a Full Scale IQ of 85. The significant scatter among these scores suggests specific deficits in working memory and processing speed. The Trail Making Test performance was notably poor, with Part A completed in 30 seconds (50th %ile) but Part B taking 90 seconds (5th %ile), indicating considerable executive dysfunction. Memory consolidation appeared impaired on the WMS-IV, with an Immediate Memory Index (IMI) of 75 and a Delayed Memory Index (DMI) of 70.\n\nThe patient's history is notable for mild depressive symptoms (BDI-II score of 22) diagnosed 6 months prior, currently untreated, which may confound some of the cognitive testing results. He reported occasional alcohol use but denied any illicit drug use. Importantly, while he has no significant medical history or family history of neurological disorders, he acknowledges that he struggled with attention during his school years. The differential diagnosis includes Major Depressive Disorder with cognitive impairment and Mild Neurocognitive Disorder. However, the evidence of long-standing attention difficulties suggests that the primary diagnosis is Attention-Deficit/Hyperactivity Disorder, Combined Presentation, despite the atypical late presentation.",
+  "structured_data": {
+    "demographics": {
+      "age": 72,
+      "sex": "M",
+      "education_years": 12,
+      "occupation": "retired electrician",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by primary care physician for evaluation of cognitive difficulties, particularly in attention and organization, following reports of forgetfulness and distractibility that have worsened over the past year.",
+    "behavioral_observations": "Patient appeared somewhat disheveled, with a distractible demeanor during the assessment. Frequently interrupted the examiner with tangential comments. Insight into his difficulties was limited, though he expressed frustration over his memory lapses. Effort was variable, with some inconsistencies noted.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 95,
+        "PRI": 110,
+        "WMI": 70,
+        "PSI": 80,
+        "FSIQ": 85
+      },
+      "WMS-IV": {
+        "IMI": 75,
+        "DMI": 70,
+        "VWMI": 78
+      },
+      "TRAILS": {
+        "A_seconds": 30.0,
+        "B_seconds": 90.0,
+        "A_percentile": 50,
+        "B_percentile": 5
+      },
+      "CVLT-II": {
+        "total_trials": 30,
+        "short_delay_free": 5,
+        "long_delay_free": 6,
+        "recognition_hits": 12,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 45,
+          "percentile": 88
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 22,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "45/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort deemed adequate; TOMM Trial 2 indicates valid performance. However, the patient's elevated depressive symptoms (BDI-II=22) may confound attention and processing results."
+    },
+    "history": {
+      "medical": "No significant past medical history; reports occasional headaches but denies loss of consciousness. Mild hypertension controlled with medication. No history of seizures or stroke.",
+      "psychiatric": "Mild depression diagnosed 6 months ago; currently untreated. Patient expresses anxiety surrounding memory loss.",
+      "substance": "Occasional alcohol use, denies illicit drug use.",
+      "developmental": "No reported learning disabilities; was a good student in school but struggled with attention in class.",
+      "family_neurological": "No significant neurological disorders reported in family history."
+    },
+    "current_complaints": "Patient reports ongoing issues with distractibility, difficulty completing tasks, and frequent forgetfulness, often misplacing items or forgetting appointments.",
+    "ground_truth": {
+      "primary_diagnosis": "Attention-Deficit/Hyperactivity Disorder, Combined Presentation",
+      "dsm5_code": "314.01",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive impairment",
+        "Mild Neurocognitive Disorder due to other medical condition",
+        "Anxiety Disorder"
+      ],
+      "key_evidence": [
+        "WMI=70 (3rd %ile) and PSI=80 (9th %ile) with VCI=95 (37th %ile) \u2014 significant scatter with low processing abilities.",
+        "TRAILS-B=90 seconds (5th %ile) indicating severe executive dysfunction and attention issues.",
+        "History of lifelong attention difficulties consistent with ADHD diagnosis, despite late presentation.",
+        "Elevated depressive symptoms may complicate the cognitive profile but do not fully explain the attention deficits."
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "advanced",
+    "source": "synthetic_openai_generator",
+    "diagnosis_target": "Attention-Deficit/Hyperactivity Disorder, Combined Presentation (DSM-5 314.01)",
+    "ground_truth": {
+      "primary_diagnosis": "Attention-Deficit/Hyperactivity Disorder, Combined Presentation",
+      "dsm5_code": "314.01",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive impairment",
+        "Mild Neurocognitive Disorder due to other medical condition",
+        "Anxiety Disorder"
+      ],
+      "key_evidence": [
+        "WMI=70 (3rd %ile) and PSI=80 (9th %ile) with VCI=95 (37th %ile) \u2014 significant scatter with low processing abilities.",
+        "TRAILS-B=90 seconds (5th %ile) indicating severe executive dysfunction and attention issues.",
+        "History of lifelong attention difficulties consistent with ADHD diagnosis, despite late presentation.",
+        "Elevated depressive symptoms may complicate the cognitive profile but do not fully explain the attention deficits."
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Attention-Deficit/Hyperactivity Disorder, Combined Presentation (DSM-5 314.01)",
+    "ground_truth_primary_findings": [
+      "WMI=70 (3rd %ile) and PSI=80 (9th %ile) with VCI=95 (37th %ile) \u2014 significant scatter with low processing abilities.",
+      "TRAILS-B=90 seconds (5th %ile) indicating severe executive dysfunction and attention issues.",
+      "History of lifelong attention difficulties consistent with ADHD diagnosis, despite late presentation.",
+      "Elevated depressive symptoms may complicate the cognitive profile but do not fully explain the attention deficits."
+    ]
+  }
+}

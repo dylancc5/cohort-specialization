@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from src.mh_research.evaluation.dsm_codes import find_codes, find_first_code
 import structlog
 
 from src.mh_research.config.types import DomainCase
@@ -79,7 +80,7 @@ class MedAlignAdapter:
 
     def _extract_ground_truth(self, record: dict) -> dict:
         response = record.get("response", "")
-        codes = re.findall(r"\b[A-Z]?\d{2,3}\.\d{1,2}\b", response)
+        codes = find_codes(response)
         dsm_code = codes[0] if codes else ""
         return {
             "dsm5_code": dsm_code,

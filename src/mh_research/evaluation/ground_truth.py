@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import re
 
+from src.mh_research.evaluation.dsm_codes import find_codes, find_first_code
 _GROUND_TRUTH_KEY = "ground_truth_diagnosis"
 
 # Stems, not whole words: the DSM's own names are "Major Depressive Disorder" and
@@ -50,8 +51,7 @@ def extract_dsm5_code(diagnosis_text: str) -> str:
     matched nothing, and skipped diagnostic_accuracy's category fallback -- scoring
     0.0 for a correct "no diagnosis" answer.
     """
-    match = re.search(r"\b[A-Z]?\d{2,3}\.\d{1,2}\b", diagnosis_text)
-    return match.group(0) if match else ""
+    return find_first_code(diagnosis_text)
 
 
 def infer_category(diagnosis_text: str) -> str:
