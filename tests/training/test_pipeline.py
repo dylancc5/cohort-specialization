@@ -27,8 +27,12 @@ def test_training_pipeline_mock_phases_1_2_3():
     peft = PEFTTrainer(LoRAConfig())
     api = APIFineTuner()
     seeder = RAGSeeder(vs, kg, mock_mode=True)
-    reasoning = ReasoningTrainer(peft, api)
-    calibration = CalibrationTrainer()
+    # These two defaulted to mock_mode=False while the seeder above was explicitly
+    # mocked, so a "mock phases" test drove the real training path: phase 3 reached
+    # fine_tune_openai for the gpt4 model and only a missing API key stopped it from
+    # submitting a paid fine-tuning job. Mock the whole pipeline, as the name claims.
+    reasoning = ReasoningTrainer(peft, api, mock_mode=True)
+    calibration = CalibrationTrainer(mock_mode=True)
     curriculum = CurriculumManager()
 
     pipeline = TrainingPipeline(

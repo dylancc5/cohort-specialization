@@ -460,13 +460,23 @@ class TrainingPipeline:
             )
         if self._config.training.joint_training:
             logger.info("phase3_joint_training", models=[m.name for m in self._config.models])
-            merged_job = self._reasoning_trainer.train(model_name="joint", dataset=dataset)
+            # Joint training has no single provider. Claim "local" only when every
+            # model is local; otherwise leave it unset so ReasoningTrainer refuses
+            # rather than guessing its way into a paid job.
+            providers = {m.provider for m in self._config.models}
+            joint_provider = "local" if providers == {"local"} else ""
+            merged_job = self._reasoning_trainer.train(
+                model_name="joint", dataset=dataset, provider=joint_provider
+            )
             return {"joint": merged_job}
 
         for model_cfg in self._config.models:
+            # Pass the provider through: the trainer routes local-vs-paid on it, and
+            # the config has always known it.
             job = self._reasoning_trainer.train(
                 model_name=model_cfg.name,
                 dataset=dataset,
+                provider=model_cfg.provider,
             )
             results[model_cfg.name] = job
         return results
