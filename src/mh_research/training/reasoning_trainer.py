@@ -7,10 +7,30 @@ from pathlib import Path
 
 import structlog
 
-from src.mh_research.training.failures import stub_or_raise
+from src.mh_research.training.failures import TrainingUnavailableError, stub_or_raise
 from src.mh_research.config.types import DomainCase, FineTuneDataset, FineTuneJob
 from src.mh_research.training.api_finetuner import APIFineTuner
 from src.mh_research.training.peft_trainer import PEFTTrainer
+
+#: Providers whose training runs on this machine and bills nobody.
+_LOCAL_PROVIDERS = frozenset({"local", "mlx", "vllm", "huggingface", "hf"})
+
+#: Last-resort hints for callers that pass no provider. Deliberately narrow: guessing
+#: wrong in the permissive direction costs money, so anything unrecognised raises.
+_LOCAL_NAME_HINTS = ("llama", "mixtral", "mlx-community/", "mistral", "qwen/", "phi-")
+
+
+def _is_local(provider: str, model_name: str) -> bool:
+    """Whether training this model runs on-device.
+
+    Provider is authoritative. The name is consulted only when no provider was given,
+    and only to recognise local models -- never to conclude that something is a paid
+    API model, because that conclusion is the one that spends money.
+    """
+    if provider:
+        return provider.lower() in _LOCAL_PROVIDERS
+    lowered = model_name.lower()
+    return any(hint in lowered for hint in _LOCAL_NAME_HINTS)
 
 logger = structlog.get_logger(__name__)
 
@@ -79,12 +99,28 @@ class ReasoningTrainer:
         logger.info("cot_dataset_built", domain=domain, examples=len(examples))
         return dataset
 
-    def train(self, model_name: str, dataset: FineTuneDataset) -> FineTuneJob:
+    def train(
+        self,
+        model_name: str,
+        dataset: FineTuneDataset,
+        provider: str = "",
+        allow_api_spend: bool = False,
+    ) -> FineTuneJob:
         """
         Train on CoT reasoning traces.
 
-        Routes to PEFTTrainer for local models (llama/mixtral),
-        APIFineTuner for API models. Falls back to stub on ImportError.
+        Routing used to be a substring test on the model *name*: anything not containing
+        "llama" or "mixtral" fell through to ``fine_tune_openai`` -- so a local MLX model
+        named, say, ``mlx-community/Mistral-7B`` silently submitted a **paid OpenAI
+        fine-tuning job**. Fine-tuning jobs are neither cheap nor interruptible, and the
+        name of a model is not evidence about who bills for it.
+
+        Routing is now keyed on ``provider``, and the paid branch additionally requires
+        ``allow_api_spend=True``. A caller that has not said it is willing to spend money
+        gets an exception rather than an invoice.
+
+        ``provider`` defaults to "" for backwards compatibility; an unrecognised provider
+        is treated as local-capable only if the name looks local, and otherwise raises.
         """
         if self._mock_mode:
             # The dataset is still written -- that is the artefact worth keeping.
@@ -95,15 +131,35 @@ class ReasoningTrainer:
                 job_id=f"cot-{model_name}",
                 model_name=model_name,
             )
+        local = _is_local(provider, model_name)
+
+        # Checked OUTSIDE the try: the generic `except Exception` below would otherwise
+        # catch this and return status="failed", turning a deliberate refusal to spend
+        # money into just another silent failure the caller has to notice.
+        if not local and not allow_api_spend:
+            self._save_dataset(dataset)
+            raise TrainingUnavailableError(
+                f"Refusing to submit a paid fine-tuning job for {model_name!r} "
+                f"(provider={provider or 'unknown'!r}) without allow_api_spend=True. "
+                f"The dataset was saved. Pass allow_api_spend=True if you intend to "
+                f"spend money, or set provider='local' to train on-device."
+            )
+
         try:
-            if any(x in model_name.lower() for x in ("llama", "mixtral")):
+            if local:
                 logger.info("reasoning_train_local", model=model_name, examples=len(dataset.examples))
                 return self._peft_trainer.train(
                     model_name, dataset, run_name=f"cot_{model_name}"
                 )
-            else:
-                logger.info("reasoning_train_api", model=model_name, examples=len(dataset.examples))
-                return self._api_finetuner.fine_tune_openai(dataset, base_model=model_name)
+
+            logger.warning(
+                "reasoning_train_api_billable",
+                model=model_name,
+                provider=provider,
+                examples=len(dataset.examples),
+                note="Submitting a PAID fine-tuning job.",
+            )
+            return self._api_finetuner.fine_tune_openai(dataset, base_model=model_name)
         except ImportError as e:
             # Dataset is still written -- it is the expensive artefact and is valid
             # regardless of whether the training call could run.
