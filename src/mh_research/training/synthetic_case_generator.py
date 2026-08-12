@@ -196,7 +196,14 @@ REQUIREMENTS:
 - All percentiles must exactly match the SS↔%ile table above
 - ground_truth.key_evidence must cite specific scores (e.g., "PSI=74, 4th %ile")
 - raw_input must read like a real clinical referral letter — not a bulleted list
-- Do not include any text outside the JSON object"""
+- Do not include any text outside the JSON object
+- BLINDING: raw_input must NEVER name, abbreviate or paraphrase the target diagnosis,
+  and must not state a diagnostic conclusion. Report only the referral question,
+  history, observations and test scores, exactly as a referring clinician would before
+  the evaluation is interpreted. Words such as "malingering", "feigning", "normal
+  aging", "post-concussion", "ADHD", "learning disorder", "neurocognitive disorder",
+  "depressive disorder", "vascular" or "Alzheimer" must not appear in raw_input when
+  they are the answer. The diagnosis belongs in structured_data.ground_truth only."""
 
 _USER_TEMPLATE = """Generate a synthetic neuropsychological evaluation case.
 

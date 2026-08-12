@@ -78,3 +78,32 @@ class TestLeakDetector:
         case = DomainCase(case_id="C", domain="neuropsychology",
                           raw_input="malingering", metadata={})
         assert not is_leaked(case)
+
+    def test_family_history_is_not_a_leak(self):
+        """A relative's diagnosis is history a real referral carries, not the answer.
+
+        The first blinded generation run was rejected on "family history of vascular
+        dementia in her maternal grandmother" -- the model had correctly withheld the
+        diagnosis and the detector threw the case away anyway.
+        """
+        case = DomainCase(
+            case_id="C", domain="neuropsychology",
+            raw_input=(
+                "62-year-old with hypertension and hyperlipidemia, mild word-finding "
+                "difficulty, and a family history of vascular dementia in her maternal "
+                "grandmother. No premorbid cognitive concerns."
+            ),
+            metadata={"ground_truth": {
+                "primary_diagnosis": "Vascular Neurocognitive Disorder, Mild"}},
+        )
+        assert diagnosis_leak_terms(case) == []
+        assert not is_leaked(case)
+
+    def test_the_patient_s_own_diagnosis_is_still_a_leak(self):
+        case = DomainCase(
+            case_id="C", domain="neuropsychology",
+            raw_input="Findings are consistent with a mild neurocognitive disorder.",
+            metadata={"ground_truth": {
+                "primary_diagnosis": "Vascular Neurocognitive Disorder, Mild"}},
+        )
+        assert "neurocognitive disorder" in diagnosis_leak_terms(case)

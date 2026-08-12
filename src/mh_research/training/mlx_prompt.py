@@ -17,6 +17,7 @@ reported split by :func:`is_leaked`.
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING
 
 from src.mh_research.config.types import ChatMessage
@@ -40,25 +41,34 @@ _ABSTENTION_INSTRUCTION = (
     f"Diagnostic Impressions and use code {NO_DIAGNOSIS_CODE}."
 )
 
-#: Phrases that give a case's own answer away. A hit only counts when it also appears
-#: in *that case's* ground-truth diagnosis -- a differential list mentioning
+#: Phrases that assert a diagnosis *about this patient*. A hit only counts when the
+#: phrase also appears in that case's own ground truth -- a differential list mentioning
 #: "malingering" in a TBI case is legitimate clinical reasoning, not a leak.
-_LEAK_TERMS: tuple[str, ...] = (
+#:
+#: Bare etiology words ("vascular", "alzheimer") are deliberately absent. A vascular-NCD
+#: case cannot be written without describing vascular risk factors, and "family history
+#: of vascular dementia in her maternal grandmother" is context a real referral would
+#: carry. Counting those as leaks rejected correctly-blinded generated cases.
+_CONCLUSION_TERMS: tuple[str, ...] = (
     "malinger",
     "feign",
     "normal aging",
     "no diagnosable",
-    "post-concussion",
-    "postconcussion",
+    "post-concussion syndrome",
+    "postconcussion syndrome",
     "attention-deficit",
     "adhd",
     "learning disorder",
     "dyslex",
-    "major neurocognitive",
-    "mild neurocognitive",
-    "major depressive",
-    "vascular",
-    "alzheimer",
+    "neurocognitive disorder",
+    "major depressive disorder",
+)
+
+#: A diagnosis attributed to a relative is history, not the answer to this case.
+_FAMILY_CONTEXT = re.compile(
+    r"(family history|maternal|paternal|grandmother|grandfather|"
+    r"\bmother\b|\bfather\b|sibling|\baunt\b|\buncle\b)[^.]{0,80}$",
+    re.IGNORECASE,
 )
 
 
@@ -87,18 +97,32 @@ def build_eval_messages(case: "DomainCase") -> list[ChatMessage]:
 
 
 def diagnosis_leak_terms(case: "DomainCase") -> list[str]:
-    """Terms from the case's own diagnosis that also appear in its narrative.
+    """Terms from the case's own diagnosis that the narrative asserts about the patient.
 
-    Empty means the narrative does not name its own answer.
+    Empty means the narrative does not name its own answer. Mentions attributed to a
+    relative are excluded -- they are history a real referral would carry, not a leak.
     """
     metadata = case.metadata or {}
     truth = metadata.get("ground_truth") or {}
     diagnosis = str(truth.get("primary_diagnosis") or "").lower()
     if not diagnosis:
         diagnosis = str(metadata.get("ground_truth_diagnosis") or "").lower()
+    if not diagnosis:
+        return []
 
-    narrative = (case.raw_input or "").lower()
-    return [t for t in _LEAK_TERMS if t in narrative and t in diagnosis]
+    narrative = case.raw_input or ""
+    lowered = narrative.lower()
+
+    found: list[str] = []
+    for term in _CONCLUSION_TERMS:
+        if term not in diagnosis:
+            continue
+        for match in re.finditer(re.escape(term), lowered):
+            if _FAMILY_CONTEXT.search(narrative[: match.start()]):
+                continue  # attributed to a relative
+            found.append(term)
+            break
+    return found
 
 
 def is_leaked(case: "DomainCase") -> bool:
