@@ -19,6 +19,12 @@ and teaches the model to hallucinate a referent at inference time.
 Every row records its source. If a downstream gain is carried entirely by teacher-forced
 rows, that is a weaker claim -- distillation from a hinted teacher -- and must be said.
 
+Generation runs **in-process and batched** via ``mlx_lm.batch_generate``. Measured on
+this machine: 110s per case generating one at a time, 5s per case at batch size 8 -- a
+20x difference that turns a 7-hour job into 25 minutes. Work is therefore organised as
+whole passes over the case list (sample everything, keep what passes, re-sample the
+rest) rather than case-by-case.
+
 Usage:
     env -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u DEEPSEEK_API_KEY \\
         uv run python scripts/mlx_build_sft.py --cases data/cases/mlx_train
@@ -26,9 +32,10 @@ Usage:
 
 from __future__ import annotations
 
-import asyncio
 import json
+import random
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -37,6 +44,8 @@ import click
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from src.mh_research.utils.determinism import seed_everything
+
+BASE_MODEL = "mlx-community/Llama-3.1-8B-Instruct-4bit"
 
 #: Phrases that betray the answer having been in the generating prompt. A completion
 #: containing one of these is unusable: at inference there is no such referent.
@@ -52,187 +61,228 @@ _META_REFERENCES = (
     "the target diagnosis",
     "as specified",
     "as instructed",
+    "conclusion to support",
 )
 
 
-def _extract_code(text: str) -> str:
-    """The scorer, verbatim: code stated in Diagnostic Impressions."""
+def _impressions_codes(text: str):
+    """The scorer, verbatim: codes stated in Diagnostic Impressions."""
     from src.mh_research.evaluation.dsm_codes import find_codes
     from src.mh_research.evaluation.report_parsing import parse_report_sections
 
     parsed = parse_report_sections(text)
-    impressions = parsed.get("diagnostic_impressions") or {}
-    content = impressions.get("content", "") if isinstance(impressions, dict) else ""
-    codes = find_codes(content)
-    return codes[0] if codes else ""
+    section = parsed.get("diagnostic_impressions") or {}
+    content = section.get("content", "") if isinstance(section, dict) else ""
+    return find_codes(content), bool(content.strip())
 
 
 def _accepts(text: str, gt_code: str, no_diagnosis_code: str) -> bool:
-    """Whether a completion is a usable target for this case."""
-    from src.mh_research.evaluation.dsm_codes import find_codes
+    """Whether a completion is a usable training target for this case."""
+    from src.mh_research.training.mlx_prompt import is_no_diagnosis_label
 
     if any(m in text.lower() for m in _META_REFERENCES):
         return False
 
-    from src.mh_research.training.mlx_prompt import is_no_diagnosis_label
+    codes, parsed_ok = _impressions_codes(text)
+    if not parsed_ok:
+        return False
 
     if is_no_diagnosis_label(gt_code):
-        # The no-diagnosis class: require the positive abstention token, and require
-        # that no competing diagnostic code was also emitted. Accepting "emitted no
-        # code" would let a truncated generation qualify.
-        from src.mh_research.evaluation.report_parsing import parse_report_sections
+        # Require the positive abstention token and no competing code. Accepting
+        # "emitted no code" would let a truncated generation qualify as a correct
+        # abstention -- the exact failure this class is meant to teach against.
+        return bool(codes) and all(c == no_diagnosis_code for c in codes)
 
-        parsed = parse_report_sections(text)
-        impressions = parsed.get("diagnostic_impressions") or {}
-        content = impressions.get("content", "") if isinstance(impressions, dict) else ""
-        codes = find_codes(content)
-        return no_diagnosis_code in codes and all(c == no_diagnosis_code for c in codes)
-
-    return _extract_code(text) == gt_code
+    return bool(codes) and codes[0] == gt_code
 
 
 @click.command()
 @click.option("--cases", default="data/cases/mlx_train", show_default=True)
 @click.option("--out-dir", default="data/training/mlx_sft", show_default=True)
-@click.option("--k", default=4, show_default=True, help="Rejection-sampling attempts")
+@click.option("--k", default=2, show_default=True, help="Rejection-sampling attempts")
 @click.option("--valid-frac", default=0.15, show_default=True)
 @click.option("--temperature", default=0.9, show_default=True)
-@click.option("--concurrency", default=2, show_default=True)
+@click.option("--max-tokens", default=1200, show_default=True)
+@click.option("--limit", default=0, show_default=True,
+              help="Cap cases, sampled round-robin across targets so the class mix "
+                   "survives. 0 = all.")
 @click.option("--seed", default=1337, show_default=True)
-def main(cases, out_dir, k, valid_frac, temperature, concurrency, seed):
+@click.option("--model", default=BASE_MODEL, show_default=True)
+@click.option("--batch-size", default=8, show_default=True,
+              help="Prompts per batch_generate call. 8 measured ~20x faster per case "
+                   "than one-at-a-time on this hardware.")
+def main(cases, out_dir, k, valid_frac, temperature, max_tokens, limit, seed, model,
+         batch_size):
     seed_everything(seed)
-    asyncio.run(_run(cases, out_dir, k, valid_frac, temperature, concurrency, seed))
 
+    from mlx_lm import batch_generate, load
+    from mlx_lm.sample_utils import make_sampler
 
-async def _run(cases_dir, out_dir, k, valid_frac, temperature, concurrency, seed):
-    import random
-
-    from src.mh_research.config.models import ModelConfig
-    from src.mh_research.config.types import ChatMessage, DomainCase
+    from src.mh_research.config.types import DomainCase
     from src.mh_research.evaluation.ground_truth import ground_truth_from_metadata
-    from src.mh_research.models.mlx_client import MLXClient
     from src.mh_research.training.mlx_prompt import (
         NO_DIAGNOSIS_CODE,
         build_eval_messages,
         build_system_prompt,
     )
 
-    case_files = sorted(Path(cases_dir).glob("*.json"))
+    case_files = sorted(Path(cases).glob("*.json"))
     if not case_files:
-        raise click.ClickException(f"No cases in {cases_dir}")
-
-    cfg = ModelConfig(
-        name="mlx_sft", provider="local",
-        model_id="mlx-community/Llama-3.1-8B-Instruct-4bit",
-        role="analytical_reasoner", max_tokens=1800, temperature=temperature,
-        metadata={"backend": "mlx", "api_base": "http://localhost:8080/v1"},
-    )
-    client = MLXClient(cfg)
-    semaphore = asyncio.Semaphore(concurrency)
+        raise click.ClickException(f"No cases in {cases}")
 
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     progress_path = out / "accepted.jsonl"
-    # Resumable: a long unattended run must not lose everything to one crash.
+
+    # Resumable: this is an hour-plus of unattended compute and a crash must not
+    # discard finished rows.
     done_ids = set()
     if progress_path.exists():
         for line in progress_path.read_text().splitlines():
             if line.strip():
                 done_ids.add(json.loads(line)["case_id"])
-        click.echo(f"Resuming: {len(done_ids)} case(s) already accepted")
-
-    stats = Counter()
-
-    async def complete(messages) -> str:
-        async with semaphore:
-            resp = await client.complete_with_retry(messages)
-        return resp.content
-
-    async def build_row(case: DomainCase):
-        gt = ground_truth_from_metadata(case.metadata)
-        gt_code = gt["dsm5_code"]
-        eval_messages = build_eval_messages(case)
-
-        # --- on-policy rejection sampling ---
-        for _ in range(k):
-            text = await complete(eval_messages)
-            if _accepts(text, gt_code, NO_DIAGNOSIS_CODE):
-                stats["rejection"] += 1
-                return _row(case, eval_messages, text, "rejection", gt_code)
-        stats["rejection_exhausted"] += 1
-
-        # --- teacher forcing, prompt discarded afterwards ---
-        truth = case.metadata.get("ground_truth") or {}
-        evidence = "\n".join(f"- {e}" for e in (truth.get("key_evidence") or []))
-        hinted = [
-            ChatMessage(
-                role="system",
-                content=(
-                    build_system_prompt()
-                    + "\n\nWrite the report as a clinician who has already reached the "
-                    "conclusion below. State it in Diagnostic Impressions with its code. "
-                    "Never mention that the conclusion was supplied to you, and never "
-                    "refer to instructions or a prompt -- write only the clinical report."
-                ),
-            ),
-            ChatMessage(
-                role="user",
-                content=(
-                    f"{case.raw_input}\n\n---\nCONCLUSION TO SUPPORT: "
-                    f"{truth.get('primary_diagnosis', '')} "
-                    f"(code {gt_code or NO_DIAGNOSIS_CODE})\n"
-                    f"KEY EVIDENCE:\n{evidence}"
-                ),
-            ),
-        ]
-        for _ in range(2):
-            text = await complete(hinted)
-            if _accepts(text, gt_code, NO_DIAGNOSIS_CODE):
-                stats["teacher_forced"] += 1
-                # Pair with the ORDINARY prompt -- the hinted one is discarded.
-                return _row(case, eval_messages, text, "teacher_forced", gt_code)
-        stats["failed"] += 1
-        return None
-
-    def _row(case, messages, completion, source, gt_code):
-        return {
-            "case_id": case.case_id,
-            "prompt": messages[0].content + "\n\n" + messages[1].content,
-            "completion": completion.strip(),
-            "source": source,
-            "gt_code": gt_code,
-            "target": case.metadata.get("gen_target", ""),
-        }
+        click.echo(f"Resuming: {len(done_ids)} row(s) already built")
 
     pending = []
     for f in case_files:
         data = json.loads(f.read_text())
         case = DomainCase(**{kk: v for kk, v in data.items() if kk in DomainCase.model_fields})
-        if case.case_id in done_ids:
-            continue
-        pending.append(case)
+        if case.case_id not in done_ids:
+            pending.append(case)
 
-    click.echo(f"Building targets for {len(pending)} case(s), k={k} ...")
+    if limit and len(pending) > limit:
+        buckets: dict[str, list] = {}
+        for c in pending:
+            buckets.setdefault(c.metadata.get("gen_target", ""), []).append(c)
+        ordered: list = []
+        while len(ordered) < limit and any(buckets.values()):
+            for key in list(buckets):
+                if buckets[key] and len(ordered) < limit:
+                    ordered.append(buckets[key].pop())
+        pending = ordered
+        click.echo(f"Capped to {len(pending)} case(s), balanced across targets")
+
+    click.echo(f"Loading {model} ...")
+    mlx_model, tokenizer = load(model)
+    sampler = make_sampler(temp=temperature)
+    stats = Counter()
+
+    def _render(messages) -> str:
+        return tokenizer.apply_chat_template(
+            [{"role": m.role, "content": m.content} for m in messages],
+            add_generation_prompt=True, tokenize=False,
+        )
+
+    click.echo(f"Building targets for {len(pending)} case(s), k={k}, batch={batch_size} ...")
+    started = time.time()
+
+    def _encode(messages) -> list[int]:
+        return tokenizer.apply_chat_template(
+            [{"role": m.role, "content": m.content} for m in messages],
+            add_generation_prompt=True,
+        )
+
+    def _run_batches(items, encode) -> dict:
+        """Generate for every item, in batches. Returns {case_id: text}."""
+        out_texts: dict = {}
+        for start in range(0, len(items), batch_size):
+            chunk = items[start:start + batch_size]
+            prompts = [encode(c) for c in chunk]
+            resp = batch_generate(mlx_model, tokenizer, prompts=prompts,
+                                  max_tokens=max_tokens, sampler=sampler, verbose=False)
+            texts = resp.texts if hasattr(resp, "texts") else list(resp)
+            for case_obj, text in zip(chunk, texts):
+                out_texts[case_obj.case_id] = text
+            done = min(start + batch_size, len(items))
+            click.echo(f"    {done}/{len(items)} generated "
+                       f"({(time.time() - started) / max(done, 1):.1f}s/gen avg)")
+        return out_texts
+
+    truths = {c.case_id: ground_truth_from_metadata(c.metadata)["dsm5_code"] for c in pending}
+    accepted_rows: dict = {}
+    remaining = list(pending)
+
+    # --- on-policy passes ---
+    for attempt in range(k):
+        if not remaining:
+            break
+        click.echo(f"  on-policy pass {attempt + 1}/{k} over {len(remaining)} case(s)")
+        texts = _run_batches(remaining, lambda c: _encode(build_eval_messages(c)))
+        still = []
+        for case_obj in remaining:
+            text = texts.get(case_obj.case_id, "")
+            if _accepts(text, truths[case_obj.case_id], NO_DIAGNOSIS_CODE):
+                accepted_rows[case_obj.case_id] = ("rejection", text)
+                stats["rejection"] += 1
+            else:
+                still.append(case_obj)
+        remaining = still
+
+    # --- teacher-forced pass for whatever on-policy sampling could not reach ---
+    if remaining:
+        stats["rejection_exhausted"] = len(remaining)
+        click.echo(f"  teacher-forced pass over {len(remaining)} case(s)")
+
+        def _hinted(case_obj):
+            truth = case_obj.metadata.get("ground_truth") or {}
+            evidence = "\n".join(f"- {e}" for e in (truth.get("key_evidence") or []))
+            system = (
+                build_system_prompt()
+                + "\n\nWrite the report as a clinician who has already reached the "
+                "conclusion below. State it in Diagnostic Impressions with its code. "
+                "Never mention that the conclusion was supplied to you and never refer "
+                "to instructions -- write only the clinical report."
+            )
+            user = (
+                f"{case_obj.raw_input}\n\n---\nCONCLUSION TO SUPPORT: "
+                f"{truth.get('primary_diagnosis', '')} "
+                f"(code {truths[case_obj.case_id] or NO_DIAGNOSIS_CODE})\n"
+                f"KEY EVIDENCE:\n{evidence}"
+            )
+            return tokenizer.apply_chat_template(
+                [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                add_generation_prompt=True,
+            )
+
+        texts = _run_batches(remaining, _hinted)
+        for case_obj in remaining:
+            text = texts.get(case_obj.case_id, "")
+            if _accepts(text, truths[case_obj.case_id], NO_DIAGNOSIS_CODE):
+                accepted_rows[case_obj.case_id] = ("teacher_forced", text)
+                stats["teacher_forced"] += 1
+            else:
+                stats["failed"] += 1
+
+    by_id = {c.case_id: c for c in pending}
     with progress_path.open("a") as fh:
-        for i, case in enumerate(pending, 1):
-            row = await build_row(case)
-            if row is not None:
-                fh.write(json.dumps(row) + "\n")
-                fh.flush()
-            if i % 10 == 0:
-                click.echo(f"  {i}/{len(pending)}  {dict(stats)}")
+        for case_id, (source, text) in accepted_rows.items():
+            case_obj = by_id[case_id]
+            # Paired with the ORDINARY eval prompt: the hinted one is discarded, so the
+            # model never sees the answer in a training input.
+            fh.write(json.dumps({
+                "case_id": case_id,
+                "prompt": tokenizer.apply_chat_template(
+                    [{"role": m.role, "content": m.content}
+                     for m in build_eval_messages(case_obj)],
+                    add_generation_prompt=True, tokenize=False,
+                ),
+                "completion": text.strip(),
+                "source": source,
+                "gt_code": truths[case_id],
+                "target": case_obj.metadata.get("gen_target", ""),
+            }) + "\n")
+    click.echo(f"  {dict(stats)}  in {(time.time() - started) / 60:.1f} min")
 
     rows = [json.loads(l) for l in progress_path.read_text().splitlines() if l.strip()]
     if not rows:
         raise click.ClickException("No usable SFT rows were produced.")
 
-    # Stratify the validation split by target so both halves keep the class mix.
     rng = random.Random(seed)
     by_target: dict[str, list] = {}
     for r in rows:
         by_target.setdefault(r["target"], []).append(r)
     train, valid = [], []
-    for _target, group in by_target.items():
+    for _t, group in by_target.items():
         rng.shuffle(group)
         n_valid = max(1, round(len(group) * valid_frac)) if len(group) > 2 else 0
         valid.extend(group[:n_valid])
@@ -248,10 +298,9 @@ async def _run(cases_dir, out_dir, k, valid_frac, temperature, concurrency, seed
 
     click.echo(f"\nWrote {len(train)} train / {len(valid)} valid to {out}")
     click.echo(f"Sources: {dict(Counter(r['source'] for r in rows))}")
-    click.echo("Class mix:")
     for target, group in sorted(by_target.items(), key=lambda kv: -len(kv[1])):
-        srcs = Counter(r["source"] for r in group)
-        click.echo(f"  {len(group):>3}  {target[:52]:<54} {dict(srcs)}")
+        click.echo(f"  {len(group):>3}  {target[:50]:<52} "
+                   f"{dict(Counter(r['source'] for r in group))}")
 
 
 if __name__ == "__main__":

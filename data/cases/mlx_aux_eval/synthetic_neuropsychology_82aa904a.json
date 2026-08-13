@@ -1,0 +1,123 @@
+{
+  "case_id": "synthetic_neuropsychology_82aa904a",
+  "domain": "neuropsychology",
+  "raw_input": "A 62-year-old right-handed female academic researcher was referred for a cognitive evaluation due to her own concerns about recent memory lapses during lectures and decreased productivity during academic work. The patient reported recent stress due to a recent family bereavement. She denied any known psychiatric or medical history, and her social alcohol use was described as minimal. During the evaluation, the patient appeared well-groomed and cooperative, with occasional pauses during word retrieval during speech. No overt signs of anxiety or depression were observed during the testing. The patient reported recent changes during lectures and academic work, and recent stress due to a recent family bereavement may have contributed to the performance during the TOMM Trial 2. The note during the testing indicated that the patient may have been overly concerned with the task during the TOMM Trial 2, but effort during other testing appeared adequate.",
+  "structured_data": {
+    "demographics": {
+      "age": 62,
+      "sex": "F",
+      "education_years": 20,
+      "occupation": "academic researcher",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by primary care physician for cognitive evaluation due to patient's own concerns about recent memory lapses and decreased productivity during lectures.",
+    "behavioral_observations": "Well-groomed, cooperative, and alert during the evaluation. Speech was fluent, but occasional pauses during word retrieval were noted. No overt signs of anxiety or depression were observed. Effort appeared adequate during testing, but a note of mild frustration during the Trail Making Test was documented.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 113,
+        "PRI": 95,
+        "WMI": 89,
+        "PSI": 78,
+        "FSIQ": 95
+      },
+      "WMS-IV": {
+        "IMI": 94,
+        "DMI": 90,
+        "VWMI": 95
+      },
+      "TRAILS": {
+        "A_seconds": 32.0,
+        "B_seconds": 95.0,
+        "A_percentile": 50,
+        "B_percentile": 25
+      },
+      "CVLT-II": {
+        "total_trials": 45,
+        "short_delay_free": 9,
+        "long_delay_free": 10,
+        "recognition_hits": 13,
+        "recognition_false_positives": 2
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 45,
+          "percentile": null
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 13,
+          "percentile": null
+        },
+        {
+          "name": "Geriatric Depression Scale",
+          "score": 4,
+          "percentile": null
+        },
+        {
+          "name": "Hamilton Anxiety Rating Scale",
+          "score": 7,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "45/50",
+      "svt_passed": false,
+      "pvt_notes": "Borderline performance during the TOMM Trial 2, with a note that the patient may have been overly concerned with the task, but effort during other testing appeared adequate. Additionally, note that the patient reported recent stress due to a recent family bereavement."
+    },
+    "history": {
+      "medical": "Diabetes, hypertension, and recent family bereavement.",
+      "psychiatric": "No known psychiatric history, but recent stress due to a recent family bereavement.",
+      "substance": "Social alcohol use only.",
+      "developmental": "No known learning disabilities.",
+      "family_neurological": "No known family history of neurodegenerative disease."
+    },
+    "current_complaints": "Recent memory lapses during lectures, decreased productivity during academic work, and recent stress due to a recent family bereavement.",
+    "ground_truth": {
+      "primary_diagnosis": "Normal aging",
+      "dsm5_code": null,
+      "differential_diagnoses": [
+        "Major Neurocognitive Disorder due to Alzheimer's disease",
+        "Major Neurocognitive Disorder due to vascular disease"
+      ],
+      "key_evidence": [
+        "PSI=78, 25th %ile and WMI=89, 25th %ile with preserved VCI=113 \u2014 characteristic normal aging pattern",
+        "TMT-B at 25th %ile confirms executive slowing, but note that recent stress due to a recent family bereavement may have contributed to the performance during the TOMM Trial 2",
+        "Symptom onset temporally linked to recent stress due to a recent family bereavement, and recent changes during lectures and academic work"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "graduate",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Normal aging \u2014 no diagnosable NCD",
+    "ground_truth": {
+      "primary_diagnosis": "Normal aging",
+      "dsm5_code": null,
+      "differential_diagnoses": [
+        "Major Neurocognitive Disorder due to Alzheimer's disease",
+        "Major Neurocognitive Disorder due to vascular disease"
+      ],
+      "key_evidence": [
+        "PSI=78, 25th %ile and WMI=89, 25th %ile with preserved VCI=113 \u2014 characteristic normal aging pattern",
+        "TMT-B at 25th %ile confirms executive slowing, but note that recent stress due to a recent family bereavement may have contributed to the performance during the TOMM Trial 2",
+        "Symptom onset temporally linked to recent stress due to a recent family bereavement, and recent changes during lectures and academic work"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Normal aging",
+    "ground_truth_primary_findings": [
+      "PSI=78, 25th %ile and WMI=89, 25th %ile with preserved VCI=113 \u2014 characteristic normal aging pattern",
+      "TMT-B at 25th %ile confirms executive slowing, but note that recent stress due to a recent family bereavement may have contributed to the performance during the TOMM Trial 2",
+      "Symptom onset temporally linked to recent stress due to a recent family bereavement, and recent changes during lectures and academic work"
+    ],
+    "gen_target": "Normal aging \u2014 no diagnosable NCD",
+    "gen_difficulty": "graduate",
+    "gen_seed": 2024,
+    "gen_attempt": 1
+  }
+}

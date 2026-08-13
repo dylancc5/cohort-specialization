@@ -1,0 +1,126 @@
+{
+  "case_id": "synthetic_neuropsychology_f63bdddf",
+  "domain": "neuropsychology",
+  "raw_input": "A 45-year-old right-handed male, a graduate of a top-tier law school and a practicing attorney, was referred by his primary care physician for a comprehensive neuropsychological evaluation due to persistent difficulties with focus, organization, and impulsivity that have impacted his ability to manage complex cases and maintain a healthy work-life balance. The patient reports that during long meetings, he often finds himself lost in thought and struggling to regain focus, and during downtime, he experiences restlessness and a strong urge to engage in high-risk behaviors. Additionally, he notes that he has trouble completing tasks due to impulsivity and a tendency to interrupt others during conversations. His primary care physician suspects that these difficulties may be related to a recent corticosteroid treatment for a shoulder injury and a long-standing history of diabetes and hypertension. The patient has a known history of childhood ADHD, but never medicated. His mother has a history of depression, and his father struggled with substance abuse during his lifetime.",
+  "structured_data": {
+    "demographics": {
+      "age": 45,
+      "sex": "M",
+      "education_years": 18,
+      "occupation": "corporate attorney",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by primary care physician for evaluation of persistent difficulties with focus, organization, and impulsivity affecting work performance and relationships.",
+    "behavioral_observations": "Well-groomed, cooperative. Speech fluent with occasional interrupting and tangential thinking. Mild anxiety and restlessness noted during testing. Effort appeared adequate, but occasional lapses in attention during complex tasks raised concern.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 113,
+        "PRI": 95,
+        "WMI": 89,
+        "PSI": 78,
+        "FSIQ": 95
+      },
+      "WMS-IV": {
+        "IMI": 94,
+        "DMI": 90,
+        "VWMI": 95
+      },
+      "TRAILS": {
+        "A_seconds": 32.0,
+        "B_seconds": 95.0,
+        "A_percentile": 32,
+        "B_percentile": 5
+      },
+      "CVLT-II": {
+        "total_trials": 45,
+        "short_delay_free": 9,
+        "long_delay_free": 10,
+        "recognition_hits": 13,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 45,
+          "percentile": null
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 16,
+          "percentile": null
+        },
+        {
+          "name": "Conners Adult ADHD Rating Scales",
+          "score": 32,
+          "percentile": null
+        },
+        {
+          "name": "Behavioral Rating Inventory of Executive Function",
+          "score": 45,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "45/50",
+      "svt_passed": false,
+      "pvt_notes": "Borderline performance on TOMM Trial 2, suggesting possible effort lapses during testing. Additionally, note that the patient reported recent changes in sleep and appetite, which may independently affect performance."
+    },
+    "history": {
+      "medical": "Diabetes, hypertension, and recent corticosteroid treatment for a shoulder injury.",
+      "psychiatric": "Current mild depression, treated with SSRIs.",
+      "substance": "Social alcohol use only.",
+      "developmental": "Diagnosed with ADHD during childhood, but never medicated. High academic achiever.",
+      "family_neurological": "Mother with a history of depression, father with a history of substance abuse."
+    },
+    "current_complaints": "Difficulty staying focused during long meetings, trouble completing tasks due to impulsivity, and feeling restless during downtime.",
+    "ground_truth": {
+      "primary_diagnosis": "Attention-Deficit/Hyperactivity Disorder, Combined Presentation",
+      "dsm5_code": "314.01",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Substance-induced ADHD-like symptoms"
+      ],
+      "key_evidence": [
+        "PSI=78, 5th %ile and WMI=89, 9th %ile with preserved VCI=113 \u2014 characteristic ADHD profile",
+        "TMT-B at 5th %ile confirms executive slowing and impulsivity",
+        "Conduct disorder during childhood and recent corticosteroid treatment may have contributed to ADHD-like symptoms",
+        "Current depression and recent changes in sleep and appetite may have independently affected performance, but do not fully explain the ADHD profile"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "graduate",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Attention-Deficit/Hyperactivity Disorder, Combined Presentation (DSM-5 314.01)",
+    "ground_truth": {
+      "primary_diagnosis": "Attention-Deficit/Hyperactivity Disorder, Combined Presentation",
+      "dsm5_code": "314.01",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Substance-induced ADHD-like symptoms"
+      ],
+      "key_evidence": [
+        "PSI=78, 5th %ile and WMI=89, 9th %ile with preserved VCI=113 \u2014 characteristic ADHD profile",
+        "TMT-B at 5th %ile confirms executive slowing and impulsivity",
+        "Conduct disorder during childhood and recent corticosteroid treatment may have contributed to ADHD-like symptoms",
+        "Current depression and recent changes in sleep and appetite may have independently affected performance, but do not fully explain the ADHD profile"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Attention-Deficit/Hyperactivity Disorder, Combined Presentation (DSM-5 314.01)",
+    "ground_truth_primary_findings": [
+      "PSI=78, 5th %ile and WMI=89, 9th %ile with preserved VCI=113 \u2014 characteristic ADHD profile",
+      "TMT-B at 5th %ile confirms executive slowing and impulsivity",
+      "Conduct disorder during childhood and recent corticosteroid treatment may have contributed to ADHD-like symptoms",
+      "Current depression and recent changes in sleep and appetite may have independently affected performance, but do not fully explain the ADHD profile"
+    ],
+    "gen_target": "Attention-Deficit/Hyperactivity Disorder, Combined Presentation (DSM-5 314.01)",
+    "gen_difficulty": "graduate",
+    "gen_seed": 2024,
+    "gen_attempt": 1
+  }
+}
