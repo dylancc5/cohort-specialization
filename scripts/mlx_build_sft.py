@@ -289,12 +289,35 @@ def main(cases, out_dir, k, valid_frac, temperature, max_tokens, limit, seed, mo
         train.extend(group[n_valid:])
     rng.shuffle(train)
 
+    # Emit the CHAT format, not {"prompt","completion"}.
+    #
+    # mlx_lm's CompletionsDataset wraps the prompt in a *user* turn and then applies the
+    # chat template to it. Our prompt is already a rendered chat template, so that path
+    # double-templates -- training would see "<user><system>You are an expert...", text
+    # that never occurs at inference. It also collapses the system turn into the user
+    # turn, whereas the evaluator sends system and user separately.
+    #
+    # ChatDataset applies the template once over real roles, which is what makes the
+    # training input byte-identical to the evaluation input.
+    # Every case on disk, not just this run's pending set: accepted.jsonl accumulates
+    # across resumed runs, and keying off `pending` silently dropped every row built by
+    # an earlier invocation (87 accepted rows collapsed to 4 written).
+    by_id_all = {}
+    for f in case_files:
+        data = json.loads(f.read_text())
+        c = DomainCase(**{kk: v for kk, v in data.items() if kk in DomainCase.model_fields})
+        by_id_all[c.case_id] = c
     for name, rowset in (("train", train), ("valid", valid)):
-        (out / f"{name}.jsonl").write_text(
-            "\n".join(json.dumps({"prompt": r["prompt"], "completion": r["completion"]})
-                      for r in rowset) + "\n",
-            encoding="utf-8",
-        )
+        lines = []
+        for r in rowset:
+            case_obj = by_id_all.get(r["case_id"])
+            if case_obj is None:
+                continue
+            msgs = [{"role": m.role, "content": m.content}
+                    for m in build_eval_messages(case_obj)]
+            msgs.append({"role": "assistant", "content": r["completion"]})
+            lines.append(json.dumps({"messages": msgs}))
+        (out / f"{name}.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     click.echo(f"\nWrote {len(train)} train / {len(valid)} valid to {out}")
     click.echo(f"Sources: {dict(Counter(r['source'] for r in rows))}")
