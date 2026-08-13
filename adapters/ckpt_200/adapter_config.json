@@ -1,0 +1,41 @@
+{
+    "adapter_path": "adapters/neuro_lora_s1337",
+    "batch_size": 1,
+    "clear_cache_threshold": 0,
+    "config": "adapters/neuro_lora_s1337/lora_config.yaml",
+    "data": "data/training/mlx_sft",
+    "fine_tune_type": "lora",
+    "grad_accumulation_steps": 1,
+    "grad_checkpoint": true,
+    "iters": 300,
+    "learning_rate": 1e-05,
+    "lora_parameters": {
+        "rank": 8,
+        "scale": 16.0,
+        "dropout": 0.05
+    },
+    "lr_schedule": null,
+    "mask_prompt": true,
+    "max_seq_length": 3072,
+    "model": "mlx-community/Llama-3.1-8B-Instruct-4bit",
+    "num_layers": 16,
+    "optimizer": "adam",
+    "optimizer_config": {
+        "adam": {},
+        "adamw": {},
+        "muon": {},
+        "sgd": {},
+        "adafactor": {}
+    },
+    "project_name": null,
+    "report_to": null,
+    "resume_adapter_file": null,
+    "save_every": 100,
+    "seed": 1337,
+    "steps_per_eval": 75,
+    "steps_per_report": 25,
+    "test": false,
+    "test_batches": 500,
+    "train": true,
+    "val_batches": 25
+}
