@@ -133,6 +133,22 @@ async def _run(n, train_frac, out_train, out_eval, seed, concurrency, max_attemp
     rejected = Counter()
     accepted: list = []
 
+    # Write each case the moment it is accepted. Collecting everything in memory and
+    # writing at the end lost a full top-up batch to an interrupted session -- the same
+    # failure that cost an ablation sweep 56 minutes of paid API calls. Generation is
+    # cheap here but not free in wall-clock, and an accepted case is finished work.
+    train_dir, eval_dir = Path(out_train), Path(out_eval)
+    train_dir.mkdir(parents=True, exist_ok=True)
+    eval_dir.mkdir(parents=True, exist_ok=True)
+
+    def _persist(case) -> None:
+        # Route by a deterministic hash of the case id so the train/eval split does not
+        # depend on completion order, which is nondeterministic under concurrency.
+        pool = eval_dir if (hash(case.case_id) % 100) >= train_frac * 100 else train_dir
+        (pool / f"{case.case_id}.json").write_text(
+            json.dumps(case.model_dump(), indent=2, default=str), encoding="utf-8"
+        )
+
     async def make(target: str, difficulty: str, demo: dict):
         expected = _expected_code(target)
         for attempt in range(max_attempts):
@@ -167,33 +183,21 @@ async def _run(n, train_frac, out_train, out_eval, seed, concurrency, max_attemp
             case.metadata["gen_difficulty"] = difficulty
             case.metadata["gen_seed"] = seed
             case.metadata["gen_attempt"] = attempt + 1
+            _persist(case)
             return case
         return None
 
     results = await asyncio.gather(*[make(t, d, s) for t, d, s in plan])
     accepted = [c for c in results if c is not None]
 
-    # Split by target so both pools keep the intended class mix.
     by_target: dict[str, list] = {}
     for c in accepted:
         by_target.setdefault(c.metadata["gen_target"], []).append(c)
 
-    train, aux = [], []
-    for target, cases in by_target.items():
-        cut = max(1, round(len(cases) * train_frac)) if len(cases) > 1 else 1
-        train.extend(cases[:cut])
-        aux.extend(cases[cut:])
-
-    for pool, out_dir in ((train, out_train), (aux, out_eval)):
-        path = Path(out_dir)
-        path.mkdir(parents=True, exist_ok=True)
-        for c in pool:
-            (path / f"{c.case_id}.json").write_text(
-                json.dumps(c.model_dump(), indent=2, default=str), encoding="utf-8"
-            )
-
+    n_train = len(list(train_dir.glob("*.json")))
+    n_eval = len(list(eval_dir.glob("*.json")))
     click.echo(f"\nAccepted {len(accepted)}/{len(plan)}  ->  "
-               f"train={len(train)} ({out_train})  aux_eval={len(aux)} ({out_eval})")
+               f"{out_train} now holds {n_train}, {out_eval} holds {n_eval}")
     if rejected:
         click.echo(f"Rejected: {dict(rejected)}")
     click.echo("Class mix (accepted):")
