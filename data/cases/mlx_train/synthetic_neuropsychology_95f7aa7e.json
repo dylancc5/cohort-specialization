@@ -1,0 +1,116 @@
+{
+  "case_id": "synthetic_neuropsychology_95f7aa7e",
+  "domain": "neuropsychology",
+  "raw_input": "A 62-year-old right-handed female retired college professor was referred for cognitive evaluation by her primary care physician due to reported memory and word-finding difficulties affecting her daily activities.\n\nShe presented as alert and cooperative but mildly anxious. Speech was fluent with occasional word-retrieval pauses. Effort appeared adequate throughout; no gross signs of malingering.\n\nNeurological and psychiatric histories are notable for hypertension and hyperlipidemia, mild osteoarthritis, mild depression and anxiety, and fatigue and insomnia. She has a PhD in linguistics and no learning disabilities.\n\nCognitive testing revealed a mixed profile with a notable decline in processing speed and working memory. The WAIS-IV demonstrated a relatively preserved verbal comprehension index (114, 80th %ile) but a notable decline in the perceptual reasoning index (99, 25th %ile), working memory index (86, 10th %ile), and processing speed index (80, 25th %ile), yielding a full-scale IQ of 105.\n\nThe WMS-IV and CVLT-II results showed a mild decline in memory consolidation and a notable decrease in recognition performance.\n\nSymptom validity testing (TOMM Trial 2=49/50) confirmed adequate effort.\n\nRelevant history and findings must be considered in conjunction with a differential diagnosis of major depressive disorder with cognitive symptoms.",
+  "structured_data": {
+    "demographics": {
+      "age": 62,
+      "sex": "F",
+      "education_years": 18,
+      "occupation": "retired college professor",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by primary care physician for cognitive evaluation due to reported memory and word-finding difficulties affecting daily activities.",
+    "behavioral_observations": "Alert and cooperative. Mildly anxious. Speech fluent with occasional word-retrieval pauses. Effort appeared adequate throughout; no gross signs of malingering.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 114,
+        "PRI": 99,
+        "WMI": 86,
+        "PSI": 80,
+        "FSIQ": 105
+      },
+      "WMS-IV": {
+        "IMI": 92,
+        "DMI": 88,
+        "VWMI": 94
+      },
+      "TRAILS": {
+        "A_seconds": 31.0,
+        "B_seconds": 85.0,
+        "A_percentile": 75,
+        "B_percentile": 25
+      },
+      "CVLT-II": {
+        "total_trials": 49,
+        "short_delay_free": 7,
+        "long_delay_free": 8,
+        "recognition_hits": 13,
+        "recognition_false_positives": 2
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 49,
+          "percentile": 97
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 16,
+          "percentile": 85
+        },
+        {
+          "name": "Epworth Sleepiness Scale",
+          "score": 13,
+          "percentile": 75
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "49/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort deemed adequate; TOMM Trial 2 well above chance. Mild depression and sleep fatigue may independently affect cognitive performance."
+    },
+    "history": {
+      "medical": "Hypertension and hyperlipidemia. Mild osteoarthritis. Recent fatigue and insomnia.",
+      "psychiatric": "Mild depression and anxiety. No psychiatric hospitalizations.",
+      "substance": "Social alcohol use only.",
+      "developmental": "PhD in linguistics. No learning disabilities.",
+      "family_neurological": "Mother with late-onset Alzheimer's."
+    },
+    "current_complaints": "Memory lapses, word-finding difficulty, fatigue, insomnia.",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to Alzheimer's Disease",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms"
+      ],
+      "key_evidence": [
+        "PSI=80, 25th %ile and VWMI=94 \u2014 consistent with AD-related cognitive slowing and memory weakening",
+        "Epworth Sleepiness Scale at 75th %ile indicates fatigue and sleep fatigue may have contributed to cognitive performance but are not causal factors",
+        "Mild depression present but severity (mild) insufficient to explain full cognitive profile"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "intermediate",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Mild NCD due to Alzheimer's Disease (DSM-5 331.83)",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to Alzheimer's Disease",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms"
+      ],
+      "key_evidence": [
+        "PSI=80, 25th %ile and VWMI=94 \u2014 consistent with AD-related cognitive slowing and memory weakening",
+        "Epworth Sleepiness Scale at 75th %ile indicates fatigue and sleep fatigue may have contributed to cognitive performance but are not causal factors",
+        "Mild depression present but severity (mild) insufficient to explain full cognitive profile"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Mild Neurocognitive Disorder due to Alzheimer's Disease (DSM-5 331.83)",
+    "ground_truth_primary_findings": [
+      "PSI=80, 25th %ile and VWMI=94 \u2014 consistent with AD-related cognitive slowing and memory weakening",
+      "Epworth Sleepiness Scale at 75th %ile indicates fatigue and sleep fatigue may have contributed to cognitive performance but are not causal factors",
+      "Mild depression present but severity (mild) insufficient to explain full cognitive profile"
+    ],
+    "gen_target": "Mild NCD due to Alzheimer's Disease (DSM-5 331.83)",
+    "gen_difficulty": "intermediate",
+    "gen_seed": 1337,
+    "gen_attempt": 1
+  }
+}

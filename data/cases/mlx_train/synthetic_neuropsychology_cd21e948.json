@@ -1,0 +1,123 @@
+{
+  "case_id": "synthetic_neuropsychology_cd21e948",
+  "domain": "neuropsychology",
+  "raw_input": "A 59-year-old right-handed female retail store manager was referred for neuropsychological evaluation by her primary care physician 2 years following a mild ischemic stroke. She reports persistent fatigue and trouble with word retrieval, following complex instructions, and managing a large store. Neuropsychological testing revealed a pattern consistent with acquired cognitive dysfunction. The WAIS-IV demonstrated a relatively preserved verbal comprehension (VCI=114, 70th %ile) with a notable impairment in processing speed (PSI=80, 25th %ile) and working memory (WMI=86, 16th %ile), yielding a Full Scale IQ of 97. Trail Making Test performance was within normal limits for Part A (31 seconds, 75th %ile) but markedly slowed for Part B (134 seconds, 25th %ile), suggesting specific executive dysfunction beyond basic processing speed. Memory consolidation was mildly reduced on the WMS-IV (IMI=92, VWMI=94) and CVLT-II (LDFR=8, 25th %ile). Symptom validity testing (TOMM Trial 2=49/50) confirmed adequate effort. Mild fatigue and frustration were observed during testing. Relevant history includes a mild ischemic stroke 2 years prior, hypertension and hyperlipidemia controlled with metoprolol and atorvastatin, and a family history of vascular dementia in her mother. No premorbid cognitive or learning concerns were identified.",
+  "structured_data": {
+    "demographics": {
+      "age": 59,
+      "sex": "F",
+      "education_years": 14,
+      "occupation": "retail store manager",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by primary care physician for persistent cognitive difficulties and fatigue 2 years post-stroke. Reports trouble with word retrieval, following complex instructions, and managing a large store.",
+    "behavioral_observations": "Well-groomed, cooperative. Speech fluent with occasional word-retrieval pauses and mild hesitation. Mild fatigue and frustration observed. Effort appeared adequate throughout; no gross signs of malingering.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 114,
+        "PRI": 92,
+        "WMI": 86,
+        "PSI": 80,
+        "FSIQ": 97
+      },
+      "WMS-IV": {
+        "IMI": 92,
+        "DMI": 88,
+        "VWMI": 94
+      },
+      "TRAILS": {
+        "A_seconds": 31.0,
+        "B_seconds": 134.0,
+        "A_percentile": 75,
+        "B_percentile": 25
+      },
+      "CVLT-II": {
+        "total_trials": 49,
+        "short_delay_free": 9,
+        "long_delay_free": 8,
+        "recognition_hits": 13,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 49,
+          "percentile": 97
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 16,
+          "percentile": null
+        },
+        {
+          "name": "Phelps Memory Questionnaire",
+          "score": 13,
+          "percentile": 99
+        },
+        {
+          "name": "Stroop Test",
+          "score": 49,
+          "percentile": 97
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "49/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort deemed adequate; TOMM Trial 2 well above chance. Mild fatigue and frustration observed, but no clear indication of feigned cognitive deficits."
+    },
+    "history": {
+      "medical": "Ischemic stroke 2 years ago with persistent fatigue and mild cognitive symptoms. Hypertension and hyperlipidemia controlled with metoprolol and atorvastatin.",
+      "psychiatric": "Mild depression and anxiety present but well-managed with SSRIs and CBT.",
+      "substance": "Social alcohol use only.",
+      "developmental": "Some college education, no learning disabilities.",
+      "family_neurological": "Mother with a history of vascular dementia."
+    },
+    "current_complaints": "Trouble with word retrieval, following complex instructions, fatigue, and difficulty managing a large store.",
+    "ground_truth": {
+      "primary_diagnosis": "Vascular Neurocognitive Disorder, Mild",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Post-concussive recovery"
+      ],
+      "key_evidence": [
+        "PSI=80, 25th %ile and WMI=86, 16th %ile with relatively preserved VCI=114 \u2014 atypical vascular cognitive profile",
+        "Phelps Memory Questionnaire at 99th %ile suggests significant memory complaint but normal performance on CVLT-II",
+        "Stroop Test at 97th %ile indicates mild executive slowing but no clear indication of feigned cognitive deficits"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "advanced",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "ground_truth": {
+      "primary_diagnosis": "Vascular Neurocognitive Disorder, Mild",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Post-concussive recovery"
+      ],
+      "key_evidence": [
+        "PSI=80, 25th %ile and WMI=86, 16th %ile with relatively preserved VCI=114 \u2014 atypical vascular cognitive profile",
+        "Phelps Memory Questionnaire at 99th %ile suggests significant memory complaint but normal performance on CVLT-II",
+        "Stroop Test at 97th %ile indicates mild executive slowing but no clear indication of feigned cognitive deficits"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "ground_truth_primary_findings": [
+      "PSI=80, 25th %ile and WMI=86, 16th %ile with relatively preserved VCI=114 \u2014 atypical vascular cognitive profile",
+      "Phelps Memory Questionnaire at 99th %ile suggests significant memory complaint but normal performance on CVLT-II",
+      "Stroop Test at 97th %ile indicates mild executive slowing but no clear indication of feigned cognitive deficits"
+    ],
+    "gen_target": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "gen_difficulty": "advanced",
+    "gen_seed": 1337,
+    "gen_attempt": 1
+  }
+}

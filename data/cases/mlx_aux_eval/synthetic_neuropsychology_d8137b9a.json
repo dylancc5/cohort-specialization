@@ -1,0 +1,117 @@
+{
+  "case_id": "synthetic_neuropsychology_d8137b9a",
+  "domain": "neuropsychology",
+  "raw_input": "A 62-year-old left-handed female Professor of Neurology was referred for a comprehensive neuropsychological evaluation by her primary care physician due to a series of transient ischemic attacks (TIAs) and a complaint of cognitive changes. She reports difficulty with word retrieval, memory, and multitasking, which have been impacting her ability to perform complex tasks at work.\n\nDuring the evaluation, the patient presented as alert and cooperative but with a mild fatigue and word-finding pauses during conversation. Smiles and appears to be trying to perform at a higher level.\n\nQuantitative cognitive performance on a range of neuropsychological tests revealed a complex cognitive profile. The WAIS-IV demonstrated a relatively preserved verbal comprehension (VCI=114, 85th %ile) and a notable impairment in processing speed (PSI=80, 25th %ile) and working memory (WMI=86, 13th %ile), yielding a Full Scale IQ of 105.\n\nTrail Making Test performance was within normal limits for Part A (31 seconds, 75th %ile) but markedly slowed for Part B (134 seconds, 25th %ile), suggesting a specific executive dysfunction beyond basic processing speed.\n\nMemory consolidation was mildly reduced on the WMS-IV (IMI=92, VWMI=94) and CVLT-II (LDFR=8, 25th %ile). Symptom validity testing performed at a high level.\n\nRelevant history includes a series of transient ischemic attacks (TIAs) over the past 6 months, hypertension and hyperlipidemia, and a smoking habit of 1 pack per day.\n\nThis complex case requires a comprehensive evaluation and a careful consideration of a range of differential diagnoses.",
+  "structured_data": {
+    "demographics": {
+      "age": 62,
+      "sex": "F",
+      "education_years": 18,
+      "occupation": "Professor of Neurology",
+      "handedness": "L",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by primary care physician for evaluation of cognitive changes following a series of transient ischemic attacks (TIAs). Reports difficulty with word retrieval, memory, and multitasking.",
+    "behavioral_observations": "Alert and cooperative. Mild fatigue and word-finding pauses during conversation. Smiles and appears to be trying to perform at a higher level.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 114,
+        "PRI": 99,
+        "WMI": 86,
+        "PSI": 80,
+        "FSIQ": 105
+      },
+      "WMS-IV": {
+        "IMI": 92,
+        "DMI": 88,
+        "VWMI": 94
+      },
+      "TRAILS": {
+        "A_seconds": 31.0,
+        "B_seconds": 134.0,
+        "A_percentile": 75,
+        "B_percentile": 25
+      },
+      "CVLT-II": {
+        "total_trials": 49,
+        "short_delay_free": 9,
+        "long_delay_free": 8,
+        "recognition_hits": 13,
+        "recognition_false_positives": 2
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 49,
+          "percentile": 97
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 16,
+          "percentile": null
+        },
+        {
+          "name": "WAIS-R Digit Span Backward",
+          "score": 13,
+          "percentile": 13
+        },
+        {
+          "name": "WAIS-R Digit Span Forward",
+          "score": 13,
+          "percentile": 13
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "49/50",
+      "svt_passed": true,
+      "pvt_notes": "WAIS-R Digit Span Backward performed at a chance level (13/13), and WAIS-R Digit Span Forward performed at a chance level (13/13), raising a concern for effort. However, the patient performed at a high level on the TOMM Trial 2."
+    },
+    "history": {
+      "medical": "Transient ischemic attacks (TIAs) over the past 6 months. Hypertension and hyperlipidemia. Smokes 1 pack per day.",
+      "psychiatric": "Mild depression and anxiety. Currently on a low dose of a selective serotonin reuptake inhibitor.",
+      "substance": "Social drinker.",
+      "developmental": "PhD in Neurology. No learning disabilities.",
+      "family_neurological": "Mother had a stroke at age 65."
+    },
+    "current_complaints": "Difficulty with word retrieval, memory, and multitasking. Feeling overwhelmed and frustrated with cognitive changes.",
+    "ground_truth": {
+      "primary_diagnosis": "Vascular Neurocognitive Disorder, Mild",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Normal aging"
+      ],
+      "key_evidence": [
+        "PSI=80, 25th %ile and WMI=86, 13th %ile with a significant discrepancy between PRI and VCI, consistent with a vascular etiology. Mild depression and anxiety present but insufficient to explain full cognitive profile. Smokes 1 pack per day and hypertension present, consistent with a vascular risk factor. Smiles and appears to be trying to perform at a higher level, a common presentation in vascular NCD"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "graduate",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "ground_truth": {
+      "primary_diagnosis": "Vascular Neurocognitive Disorder, Mild",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Normal aging"
+      ],
+      "key_evidence": [
+        "PSI=80, 25th %ile and WMI=86, 13th %ile with a significant discrepancy between PRI and VCI, consistent with a vascular etiology. Mild depression and anxiety present but insufficient to explain full cognitive profile. Smokes 1 pack per day and hypertension present, consistent with a vascular risk factor. Smiles and appears to be trying to perform at a higher level, a common presentation in vascular NCD"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "ground_truth_primary_findings": [
+      "PSI=80, 25th %ile and WMI=86, 13th %ile with a significant discrepancy between PRI and VCI, consistent with a vascular etiology. Mild depression and anxiety present but insufficient to explain full cognitive profile. Smokes 1 pack per day and hypertension present, consistent with a vascular risk factor. Smiles and appears to be trying to perform at a higher level, a common presentation in vascular NCD"
+    ],
+    "gen_target": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "gen_difficulty": "graduate",
+    "gen_seed": 1337,
+    "gen_attempt": 1
+  }
+}

@@ -72,6 +72,23 @@ _FAMILY_CONTEXT = re.compile(
 )
 
 
+def is_no_diagnosis_label(gt_code: str | None) -> bool:
+    """Whether a ground-truth label means "no diagnosable disorder".
+
+    That class is not written consistently anywhere in this project: the corpora
+    contain ``""``, ``"n/a"`` and ``"no NCD"`` for it. Comparing a prediction against
+    those strings literally can never succeed, so every normal-aging case would score
+    zero no matter what the model produced -- silently, and precisely on the class this
+    experiment exists to teach.
+
+    The robust test is structural: if the label carries no parseable diagnostic code,
+    it is the no-diagnosis class.
+    """
+    from src.mh_research.evaluation.dsm_codes import find_codes
+
+    return not find_codes(str(gt_code or ""))
+
+
 def build_system_prompt() -> str:
     """The system prompt shared by every arm and by SFT-target generation."""
     return (

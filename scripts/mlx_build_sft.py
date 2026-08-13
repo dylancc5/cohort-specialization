@@ -74,7 +74,9 @@ def _accepts(text: str, gt_code: str, no_diagnosis_code: str) -> bool:
     if any(m in text.lower() for m in _META_REFERENCES):
         return False
 
-    if not gt_code or gt_code.lower() in ("", "n/a"):
+    from src.mh_research.training.mlx_prompt import is_no_diagnosis_label
+
+    if is_no_diagnosis_label(gt_code):
         # The no-diagnosis class: require the positive abstention token, and require
         # that no competing diagnostic code was also emitted. Accepting "emitted no
         # code" would let a truncated generation qualify.

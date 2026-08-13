@@ -76,16 +76,19 @@ def _expected_code(target: str) -> str:
 @click.option("--concurrency", default=2, show_default=True)
 @click.option("--max-attempts", default=3, show_default=True,
               help="Retries per case when it leaks or mislabels")
-def main(n, train_frac, out_train, out_eval, seed, concurrency, max_attempts):
+@click.option("--only", default=None,
+              help="Comma-separated substrings; generate ONLY matching targets. Used to "
+                   "top up classes that the leak/label filters thinned out.")
+def main(n, train_frac, out_train, out_eval, seed, concurrency, max_attempts, only):
     if seed in (42, 7):
         raise click.ClickException(
             f"--seed {seed} collides with the dev (42) or holdout (7) corpus."
         )
     seed_everything(seed)
-    asyncio.run(_run(n, train_frac, out_train, out_eval, seed, concurrency, max_attempts))
+    asyncio.run(_run(n, train_frac, out_train, out_eval, seed, concurrency, max_attempts, only))
 
 
-async def _run(n, train_frac, out_train, out_eval, seed, concurrency, max_attempts):
+async def _run(n, train_frac, out_train, out_eval, seed, concurrency, max_attempts, only=None):
     from src.mh_research.config.models import ModelConfig
     from src.mh_research.evaluation.ground_truth import has_ground_truth
     from src.mh_research.models.mlx_client import MLXClient
@@ -106,7 +109,17 @@ async def _run(n, train_frac, out_train, out_eval, seed, concurrency, max_attemp
     # Build the work list from the quota table.
     plan: list[tuple[str, str, dict]] = []
     rng = random.Random(seed)
-    for target, frac in TARGET_MIX.items():
+    wanted = TARGET_MIX
+    if only:
+        needles = [x.strip().lower() for x in only.split(",") if x.strip()]
+        wanted = {t: f for t, f in TARGET_MIX.items()
+                  if any(nd in t.lower() for nd in needles)}
+        if not wanted:
+            raise click.ClickException(f"--only {only!r} matched no target")
+        # Re-normalise so --n means "n cases of these targets", not a fraction of them.
+        total = sum(wanted.values())
+        wanted = {t: f / total for t, f in wanted.items()}
+    for target, frac in wanted.items():
         for i in range(max(1, round(n * frac))):
             plan.append((
                 target,
@@ -114,7 +127,7 @@ async def _run(n, train_frac, out_train, out_eval, seed, concurrency, max_attemp
                 _DEMOGRAPHIC_SEEDS[i % len(_DEMOGRAPHIC_SEEDS)],
             ))
     rng.shuffle(plan)
-    click.echo(f"Planned {len(plan)} cases across {len(TARGET_MIX)} targets (seed {seed})")
+    click.echo(f"Planned {len(plan)} cases across {len(wanted)} target(s) (seed {seed})")
 
     semaphore = asyncio.Semaphore(concurrency)
     rejected = Counter()

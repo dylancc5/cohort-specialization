@@ -1,0 +1,118 @@
+{
+  "case_id": "synthetic_neuropsychology_aec47d7a",
+  "domain": "neuropsychology",
+  "raw_input": "A 62-year-old right-handed female PhD in Psychology was referred for neuropsychological evaluation by her primary care physician 6 months following a mild traumatic brain injury sustained in a motor vehicle accident (loss of consciousness < 1 minute, GCS 14 at scene). The patient reports persistent fatigue, word-finding difficulty, and a persistent headache that have impacted her ability to perform complex research tasks at work.\n\nNeuropsychological testing revealed a pattern consistent with acquired cognitive dysfunction. The WAIS-IV demonstrated preserved verbal comprehension (VCI=114, 80th %ile) with notably impaired processing speed (PSI=80, 16th %ile) and working memory (WMI=86, 12th %ile), yielding a Full Scale IQ of 105. Trail Making Test performance was within normal limits for Part A (31 seconds, 75th %ile) but markedly slowed for Part B (134 seconds, 25th %ile), suggesting specific executive dysfunction beyond basic processing speed. Memory consolidation was mildly reduced on the WMS-IV (IMI=92, VWMI=94) and CVLT-II (LDFR=8, 25th %ile). Symptom validity testing (TOMM Trial 2=49/50) confirmed adequate effort.\n\nRelevant history includes mild fatigue and headache reported post-injury, controlled hypertension, and a family history of late-onset Alzheimer's disease in the patient's mother. No premorbid cognitive or learning concerns were identified. The presentation must be differentiated from a depressive fatigue, though the pattern of selective processing speed and executive dysfunction with preserved crystallized abilities is more consistent with PCS sequelae than with fatigue alone.",
+  "structured_data": {
+    "demographics": {
+      "age": 62,
+      "sex": "F",
+      "education_years": 18,
+      "occupation": "PhD in Psychology",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by primary care physician 6 months post-motor vehicle accident. Complaints of fatigue, word-finding difficulty, and persistent headache affecting daily activities.",
+    "behavioral_observations": "Well-groomed, cooperative. Speech fluent with occasional word-retrieval pauses. Mild fatigue and headache reported. Effort appeared adequate throughout; no gross signs of malingering.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 114,
+        "PRI": 99,
+        "WMI": 86,
+        "PSI": 80,
+        "FSIQ": 105
+      },
+      "WMS-IV": {
+        "IMI": 92,
+        "DMI": 88,
+        "VWMI": 94
+      },
+      "TRAILS": {
+        "A_seconds": 31.0,
+        "B_seconds": 134.0,
+        "A_percentile": 75,
+        "B_percentile": 25
+      },
+      "CVLT-II": {
+        "total_trials": 49,
+        "short_delay_free": 9,
+        "long_delay_free": 8,
+        "recognition_hits": 13,
+        "recognition_false_positives": 2
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 49,
+          "percentile": 97
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 16,
+          "percentile": null
+        },
+        {
+          "name": "Epworth Sleepiness Scale",
+          "score": 13,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "49/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort deemed adequate; TOMM Trial 2 well above chance. Mild fatigue and headache may independently affect PSI/WMI."
+    },
+    "history": {
+      "medical": "Mild TBI 6 months prior (LOC <1 min, GCS 14). Hypertension controlled with metoprolol.",
+      "psychiatric": "Mild fatigue and headache reported; no psychiatric history.",
+      "substance": "Social alcohol use only.",
+      "developmental": "PhD in Psychology.",
+      "family_neurological": "Mother with late-onset Alzheimer's."
+    },
+    "current_complaints": "Fatigue, word-finding difficulty, persistent headache.",
+    "ground_truth": {
+      "primary_diagnosis": "Post-Concussion Syndrome with subclinical cognitive sequelae",
+      "dsm5_code": "331.82",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with fatigue and headache symptoms",
+        "Normal post-concussive recovery"
+      ],
+      "key_evidence": [
+        "PSI=80 (16th %ile) and WMI=86 (12th %ile) with preserved VCI=114 \u2014 classic PCS fluid/crystallized split",
+        "TMT-B at 25th %ile confirms executive slowing beyond fatigue alone",
+        "Symptom onset temporally linked to MVA, fatigue and headache consistent with PCS"
+      ],
+      "confidence": "moderate"
+    }
+  },
+  "metadata": {
+    "difficulty": "intermediate",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Post-Concussion Syndrome with subclinical cognitive sequelae",
+    "ground_truth": {
+      "primary_diagnosis": "Post-Concussion Syndrome with subclinical cognitive sequelae",
+      "dsm5_code": "331.82",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with fatigue and headache symptoms",
+        "Normal post-concussive recovery"
+      ],
+      "key_evidence": [
+        "PSI=80 (16th %ile) and WMI=86 (12th %ile) with preserved VCI=114 \u2014 classic PCS fluid/crystallized split",
+        "TMT-B at 25th %ile confirms executive slowing beyond fatigue alone",
+        "Symptom onset temporally linked to MVA, fatigue and headache consistent with PCS"
+      ],
+      "confidence": "moderate"
+    },
+    "ground_truth_diagnosis": "Post-Concussion Syndrome with subclinical cognitive sequelae (DSM-5 331.82)",
+    "ground_truth_primary_findings": [
+      "PSI=80 (16th %ile) and WMI=86 (12th %ile) with preserved VCI=114 \u2014 classic PCS fluid/crystallized split",
+      "TMT-B at 25th %ile confirms executive slowing beyond fatigue alone",
+      "Symptom onset temporally linked to MVA, fatigue and headache consistent with PCS"
+    ],
+    "gen_target": "Post-Concussion Syndrome with subclinical cognitive sequelae",
+    "gen_difficulty": "intermediate",
+    "gen_seed": 1337,
+    "gen_attempt": 1
+  }
+}

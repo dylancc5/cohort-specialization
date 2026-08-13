@@ -1,0 +1,111 @@
+{
+  "case_id": "synthetic_neuropsychology_7ce230c1",
+  "domain": "neuropsychology",
+  "raw_input": "A 59-year-old right-handed female retail store manager was referred for cognitive evaluation by her primary care physician due to reported difficulties with memory and word-finding. She has a history of hypertension and hyperlipidemia and takes metoprolol and atorvastatin. Mild depression has been present but is currently well-managed with SSRIs. She enjoys a glass of wine on occasion but does not have a substance abuse problem. Average academic performance and no learning disabilities have been reported. Her mother has a diagnosis of late-onset Alzheimer's disease.\n\nDuring the evaluation, the patient presented as cooperative and alert but mildly anxious. Speech was fluent but with occasional word-retrieval pauses. Effort appeared adequate throughout.\n\nWAIS-IV results showed a Verbal Comprehension Index (VCI) of 94, a Perceptual Reasoning Index (PRI) of 85, a Working Memory Index (WMI) of 70, a Processing Speed Index (PSI) of 65, and a Full Scale IQ (FSIQ) of 86. The Trail Making Test performed at a chance level, and the CVLT-II results were consistent with a genuine memory impairment.\n\nSymptom validity testing (TOMM Trial 2) confirmed adequate effort.\n\nThis presentation must be differentiated from a depressive pseudodementia, though the pattern of cognitive impairment and a clear discrepancy between VCI and PRI suggests a neurodegenerative process.",
+  "structured_data": {
+    "demographics": {
+      "age": 59,
+      "sex": "F",
+      "education_years": 14,
+      "occupation": "retail store manager",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by primary care physician for cognitive evaluation due to reported memory and word-finding difficulties.",
+    "behavioral_observations": "Cooperative and alert. Mildly anxious. Speech fluent but with occasional word-retrieval pauses. Effort appeared adequate throughout.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 94,
+        "PRI": 85,
+        "WMI": 70,
+        "PSI": 65,
+        "FSIQ": 86
+      },
+      "WMS-IV": {
+        "IMI": 65,
+        "DMI": 60,
+        "VWMI": 80
+      },
+      "TRAILS": {
+        "A_seconds": 65.0,
+        "B_seconds": 230.0,
+        "A_percentile": 2,
+        "B_percentile": 1
+      },
+      "CVLT-II": {
+        "total_trials": 32,
+        "short_delay_free": 2,
+        "long_delay_free": 3,
+        "recognition_hits": 8,
+        "recognition_false_positives": 4
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 40,
+          "percentile": 5
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 13,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "40/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort deemed adequate; TOMM Trial 2 performed at a chance level. Mild depression (BDI-II=13) may independently affect performance."
+    },
+    "history": {
+      "medical": "Hypertension and hyperlipidemia. Medications include metoprolol and atorvastatin.",
+      "psychiatric": "Mild depression treated with SSRIs.",
+      "substance": "Social alcohol use only.",
+      "developmental": "No learning disabilities. Average academic performance.",
+      "family_neurological": "Mother with late-onset Alzheimer's."
+    },
+    "current_complaints": "Memory difficulties (forgetting appointments, misplacing items), word-finding pauses, fatigue.",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to Alzheimer's Disease",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms"
+      ],
+      "key_evidence": [
+        "PSI=65, 2nd %ile and WMI=70, 2nd %ile with a clear VCI-PRI discrepancy \u2014 consistent with AD pathology",
+        "CVLT-II performed at a chance level \u2014 indicates a genuine memory impairment",
+        "Symptom onset and family history consistent with AD"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "elementary",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Mild NCD due to Alzheimer's Disease (DSM-5 331.83)",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to Alzheimer's Disease",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms"
+      ],
+      "key_evidence": [
+        "PSI=65, 2nd %ile and WMI=70, 2nd %ile with a clear VCI-PRI discrepancy \u2014 consistent with AD pathology",
+        "CVLT-II performed at a chance level \u2014 indicates a genuine memory impairment",
+        "Symptom onset and family history consistent with AD"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Mild Neurocognitive Disorder due to Alzheimer's Disease (DSM-5 331.83)",
+    "ground_truth_primary_findings": [
+      "PSI=65, 2nd %ile and WMI=70, 2nd %ile with a clear VCI-PRI discrepancy \u2014 consistent with AD pathology",
+      "CVLT-II performed at a chance level \u2014 indicates a genuine memory impairment",
+      "Symptom onset and family history consistent with AD"
+    ],
+    "gen_target": "Mild NCD due to Alzheimer's Disease (DSM-5 331.83)",
+    "gen_difficulty": "elementary",
+    "gen_seed": 1337,
+    "gen_attempt": 1
+  }
+}

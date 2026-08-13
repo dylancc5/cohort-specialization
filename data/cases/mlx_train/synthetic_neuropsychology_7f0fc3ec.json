@@ -1,0 +1,118 @@
+{
+  "case_id": "synthetic_neuropsychology_7f0fc3ec",
+  "domain": "neuropsychology",
+  "raw_input": "A 72-year-old right-handed male retired carpenter was referred for a cognitive evaluation by his primary care physician following a series of minor strokes and a recent hospitalization for a transient ischemic attack. He reports persistent difficulties with word-finding, memory, fatigue, and decision-making. He has a history of hypertension, hyperlipidemia, and smoking. He is a mild depressive and fatigue.\n\nNeuropsychological testing revealed a pattern consistent with mild cognitive impairment. The WAIS-IV demonstrated a relatively preserved verbal comprehension (VCI=114, 80th %ile) with a notable decline in processing speed (PSI=80, 16th %ile) and working memory (WMI=86, 13th %ile), yielding a Full Scale IQ of 97. Trail Making Test performance was within normal limits for Part A (31 seconds, 75th %ile) but markedly slowed for Part B (134 seconds, 25th %ile), suggesting specific executive dysfunction beyond basic processing speed. Memory consolidation was mildly reduced on the WMS-IV (IMI=92, VWMI=94) and CVLT-II (LDFR=8, 25th %ile). Symptom validity testing (TOMM Trial 2=49/50) revealed a borderline performance, but effort was deemed adequate.\n\nRelevant history includes a mild depression and fatigue. No premorbid cognitive or learning concerns were identified. The presentation must be differentiated from a depressive pseudodementia, though the pattern of selective processing speed and executive dysfunction with relatively preserved crystallized abilities is more consistent with a vascular cognitive disorder than with depression alone.",
+  "structured_data": {
+    "demographics": {
+      "age": 72,
+      "sex": "M",
+      "education_years": 12,
+      "occupation": "retired carpenter",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by primary care physician for cognitive evaluation following a series of minor strokes and a recent hospitalization for a transient ischemic attack. Reports persistent difficulties with word-finding, memory, and decision-making.",
+    "behavioral_observations": "Alert and cooperative. Mild fatigue and shortness of breath observed. Speech fluent with occasional word-retrieval pauses. Mild anxiety and frustration noted. Effort appeared adequate throughout; no gross signs of malingering.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 114,
+        "PRI": 92,
+        "WMI": 86,
+        "PSI": 80,
+        "FSIQ": 97
+      },
+      "WMS-IV": {
+        "IMI": 92,
+        "DMI": 88,
+        "VWMI": 94
+      },
+      "TRAILS": {
+        "A_seconds": 31.0,
+        "B_seconds": 134.0,
+        "A_percentile": 75,
+        "B_percentile": 25
+      },
+      "CVLT-II": {
+        "total_trials": 49,
+        "short_delay_free": 7,
+        "long_delay_free": 8,
+        "recognition_hits": 13,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 49,
+          "percentile": 97
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 16,
+          "percentile": null
+        },
+        {
+          "name": "Geriatric Depression Scale",
+          "score": 7,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "49/50",
+      "svt_passed": true,
+      "pvt_notes": "Borderline performance on TOMM Trial 2 (49/50), but effort deemed adequate. Mild depression and fatigue may have contributed to performance. Mild cognitive impairment and fatigue may have independently affected PSI/WMI."
+    },
+    "history": {
+      "medical": "History of hypertension, hyperlipidemia, and smoking. Recent hospitalization for a transient ischemic attack and a series of minor strokes. Mild cognitive impairment and fatigue.",
+      "psychiatric": "Mild depression and fatigue.",
+      "substance": "Social alcohol use only.",
+      "developmental": "No learning disabilities. Average academic achiever.",
+      "family_neurological": "Father with a history of stroke and cognitive decline."
+    },
+    "current_complaints": "Word-finding difficulty, memory lapses, fatigue, and decision-making difficulties.",
+    "ground_truth": {
+      "primary_diagnosis": "Vascular Neurocognitive Disorder, Mild",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Normal aging"
+      ],
+      "key_evidence": [
+        "PSI=80 (16th %ile) and WMI=86 (13th %ile) with relatively preserved VCI=114 \u2014 classic vascular cognitive profile",
+        "TMT-B at 25th %ile confirms executive slowing beyond depression alone",
+        "Medical history and cognitive symptoms temporally linked to vascular events"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "graduate",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "ground_truth": {
+      "primary_diagnosis": "Vascular Neurocognitive Disorder, Mild",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Normal aging"
+      ],
+      "key_evidence": [
+        "PSI=80 (16th %ile) and WMI=86 (13th %ile) with relatively preserved VCI=114 \u2014 classic vascular cognitive profile",
+        "TMT-B at 25th %ile confirms executive slowing beyond depression alone",
+        "Medical history and cognitive symptoms temporally linked to vascular events"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "ground_truth_primary_findings": [
+      "PSI=80 (16th %ile) and WMI=86 (13th %ile) with relatively preserved VCI=114 \u2014 classic vascular cognitive profile",
+      "TMT-B at 25th %ile confirms executive slowing beyond depression alone",
+      "Medical history and cognitive symptoms temporally linked to vascular events"
+    ],
+    "gen_target": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "gen_difficulty": "graduate",
+    "gen_seed": 1337,
+    "gen_attempt": 1
+  }
+}

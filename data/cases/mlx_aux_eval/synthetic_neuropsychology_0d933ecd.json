@@ -1,0 +1,111 @@
+{
+  "case_id": "synthetic_neuropsychology_0d933ecd",
+  "domain": "neuropsychology",
+  "raw_input": "A 22-year-old non-binary college student was referred to our neuropsychology service by the college counseling center due to persistent difficulties with classroom performance and memory. The student reported experiencing fatigue and word-finding pauses, which have impacted their ability to complete complex assignments and participate in classroom discussions.\n\nNeuropsychological testing revealed a pattern consistent with acquired cognitive dysfunction. The WAIS-IV demonstrated a notable split between fluid and crystallized abilities, with a relatively preserved Verbal Comprehension Index (VCI=114, 70th %ile) and a significantly impaired Processing Speed Index (PSI=65, 1st %ile). Working memory performance was also compromised (WMI=80, 8th %ile), while the Perceptual Reasoning Index (PRI=92, 25th %ile) and Full Scale IQ (FSIQ=86) fell within normal limits.\n\nAdditional findings included a notable impairment on the Trail Making Test (TMT-B at 2nd %ile), a mild fatigue and sleep disturbances reported post-injury.\n\nRelevant history includes a mild traumatic brain injury 2 years prior (LOC < 1 minute, GCS 14), hypertension controlled with metoprolol.\n\nThis presentation must be differentiated from a depressive pseudodementia, though the pattern of selective processing speed and working memory dysfunction with preserved crystallized abilities is more consistent with TBI sequelae than with fatigue alone.",
+  "structured_data": {
+    "demographics": {
+      "age": 22,
+      "sex": "NB",
+      "education_years": 16,
+      "occupation": "full-time college student",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by college counseling service due to persistent difficulties with classroom performance and memory.",
+    "behavioral_observations": "Well-groomed, cooperative. Speech fluent with occasional word-retrieval pauses. Mild fatigue noted. Effort appeared adequate throughout.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 114,
+        "PRI": 92,
+        "WMI": 80,
+        "PSI": 65,
+        "FSIQ": 86
+      },
+      "WMS-IV": {
+        "IMI": 85,
+        "DMI": 78,
+        "VWMI": 90
+      },
+      "TRAILS": {
+        "A_seconds": 31.0,
+        "B_seconds": 134.0,
+        "A_percentile": 25,
+        "B_percentile": 2
+      },
+      "CVLT-II": {
+        "total_trials": 44,
+        "short_delay_free": 7,
+        "long_delay_free": 8,
+        "recognition_hits": 13,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 49,
+          "percentile": 99
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 13,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "49/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort deemed adequate; TOMM Trial 2 well above chance."
+    },
+    "history": {
+      "medical": "Mild TBI 2 years prior (LOC <1 min, GCS 14). Hypertension controlled with metoprolol.",
+      "psychiatric": "Mild fatigue and sleep disturbances post-injury.",
+      "substance": "Social alcohol use only.",
+      "developmental": "No learning disabilities. Average academic achiever.",
+      "family_neurological": "Mother with a history of migraines."
+    },
+    "current_complaints": "Difficulties with classroom performance and memory.",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to TBI",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms"
+      ],
+      "key_evidence": [
+        "PSI=65 (1st %ile) and WMI=80 (8th %ile) with preserved VCI=114 \u2014 classic TBI fluid/crystallized split",
+        "TMT-B at 2nd %ile confirms executive slowing beyond fatigue alone",
+        "Symptom onset temporally linked to TBI"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "elementary",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Mild Neurocognitive Disorder due to TBI (DSM-5 331.83)",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to TBI",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms"
+      ],
+      "key_evidence": [
+        "PSI=65 (1st %ile) and WMI=80 (8th %ile) with preserved VCI=114 \u2014 classic TBI fluid/crystallized split",
+        "TMT-B at 2nd %ile confirms executive slowing beyond fatigue alone",
+        "Symptom onset temporally linked to TBI"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Mild Neurocognitive Disorder due to TBI (DSM-5 331.83)",
+    "ground_truth_primary_findings": [
+      "PSI=65 (1st %ile) and WMI=80 (8th %ile) with preserved VCI=114 \u2014 classic TBI fluid/crystallized split",
+      "TMT-B at 2nd %ile confirms executive slowing beyond fatigue alone",
+      "Symptom onset temporally linked to TBI"
+    ],
+    "gen_target": "Mild Neurocognitive Disorder due to TBI (DSM-5 331.83)",
+    "gen_difficulty": "elementary",
+    "gen_seed": 1337,
+    "gen_attempt": 1
+  }
+}

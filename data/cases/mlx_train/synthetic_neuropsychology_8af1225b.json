@@ -1,0 +1,120 @@
+{
+  "case_id": "synthetic_neuropsychology_8af1225b",
+  "domain": "neuropsychology",
+  "raw_input": "A 22-year-old non-binary undergraduate student was referred to the college counseling service due to persistent difficulties with classroom note-taking, word-finding, and novel problem-solving. The student reported a sibling with a diagnosis of early-onset Alzheimer's disease and a personal history of mild hypertension and anxiety. Neuropsychological testing revealed a complex pattern with a relatively preserved verbal comprehension index (WAIS-IV VCI=114, 75th %ile) and a notable impairment in processing speed and working memory (WAIS-IV PSI=80, 25th %ile and WMI=86, 25th %ile). The Trail Making Test performance showed a counterintuitive 'double dissociation' pattern with a relatively normal performance on Part A (31 seconds, 75th %ile) and a significantly slowed performance on Part B (134 seconds, 25th %ile). Additional testing with the CVLT-II and WAIS-R Block Design and Digit Span Backwards revealed a complex pattern with a relatively normal performance on the Block Design and a significantly impaired performance on the Digit Span Backwards. The results must be carefully analyzed to determine the underlying cause of the student's cognitive difficulties.",
+  "structured_data": {
+    "demographics": {
+      "age": 22,
+      "sex": "NB",
+      "education_years": 16,
+      "occupation": "undergraduate student",
+      "handedness": "L",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by college counseling service due to persistent difficulties with classroom note-taking, word-finding, and novel problem-solving.",
+    "behavioral_observations": "Well-groomed, cooperative. Speech fluent with occasional word-retrieval pauses. Mild anxiety and fatigue observed. Effort appeared adequate throughout; no gross signs of malingering.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 114,
+        "PRI": 92,
+        "WMI": 86,
+        "PSI": 80,
+        "FSIQ": 97
+      },
+      "WMS-IV": {
+        "IMI": 94,
+        "DMI": 92,
+        "VWMI": 96
+      },
+      "TRAILS": {
+        "A_seconds": 31.0,
+        "B_seconds": 134.0,
+        "A_percentile": 75,
+        "B_percentile": 25
+      },
+      "CVLT-II": {
+        "total_trials": 49,
+        "short_delay_free": 9,
+        "long_delay_free": 8,
+        "recognition_hits": 13,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 49,
+          "percentile": 99
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 13,
+          "percentile": null
+        },
+        {
+          "name": "WAIS-R Block Design",
+          "score": 13,
+          "percentile": 99
+        },
+        {
+          "name": "WAIS-R Digit Span Backwards",
+          "score": 8,
+          "percentile": 5
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "49/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort deemed adequate; TOMM Trial 2 well above chance. Mild fatigue and anxiety may independently affect PSI/WMI."
+    },
+    "history": {
+      "medical": "Healthy sibling with early-onset Alzheimer's disease. Mild hypertension controlled with metoprolol.",
+      "psychiatric": "Mild anxiety and fatigue reported post-secondary school transition.",
+      "substance": "Social alcohol use only.",
+      "developmental": "No learning disabilities. Average academic achiever.",
+      "family_neurological": "Healthy sibling with early-onset Alzheimer's disease."
+    },
+    "current_complaints": "Difficulties with classroom note-taking, word-finding, and novel problem-solving.",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to Alzheimer's Disease",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Normal post-concussive recovery"
+      ],
+      "key_evidence": [
+        "PSI=80, 25th %ile and WMI=86, 25th %ile with relatively preserved VCI=114 \u2014 atypical Alzheimer's presentation; 'Fluid-crystallized' split uncommon in AD",
+        "WAIS-R Block Design at 99th %ile and Digit Span Backwards at 5th %ile suggests a 'double dissociation' pattern uncommon in normal aging or post-concussive recovery"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "advanced",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Mild NCD due to Alzheimer's Disease (DSM-5 331.83)",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to Alzheimer's Disease",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Normal post-concussive recovery"
+      ],
+      "key_evidence": [
+        "PSI=80, 25th %ile and WMI=86, 25th %ile with relatively preserved VCI=114 \u2014 atypical Alzheimer's presentation; 'Fluid-crystallized' split uncommon in AD",
+        "WAIS-R Block Design at 99th %ile and Digit Span Backwards at 5th %ile suggests a 'double dissociation' pattern uncommon in normal aging or post-concussive recovery"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Mild Neurocognitive Disorder due to Alzheimer's Disease (DSM-5 331.83)",
+    "ground_truth_primary_findings": [
+      "PSI=80, 25th %ile and WMI=86, 25th %ile with relatively preserved VCI=114 \u2014 atypical Alzheimer's presentation; 'Fluid-crystallized' split uncommon in AD",
+      "WAIS-R Block Design at 99th %ile and Digit Span Backwards at 5th %ile suggests a 'double dissociation' pattern uncommon in normal aging or post-concussive recovery"
+    ],
+    "gen_target": "Mild NCD due to Alzheimer's Disease (DSM-5 331.83)",
+    "gen_difficulty": "advanced",
+    "gen_seed": 1337,
+    "gen_attempt": 1
+  }
+}

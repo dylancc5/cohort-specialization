@@ -1,0 +1,117 @@
+{
+  "case_id": "synthetic_neuropsychology_68f79eb0",
+  "domain": "neuropsychology",
+  "raw_input": "A 72-year-old right-handed male retired carpenter was referred by a disability attorney for a comprehensive neuropsychological evaluation to assess cognitive function and evaluate the likelihood of a successful workers' compensation claim. He presented with a complaint of difficulty concentrating and remembering recent events, fatigue, and a general feeling of being overwhelmed. He reported a history of mild cognitive impairment on a screening questionnaire 2 years ago and a recent hospitalization for a minor injury. He also mentioned a history of mild depression and anxiety that have been ongoing for several years. He appeared anxious and evasive during the interview and had a noticeable lack of coordination during a brief movement task. His speech was fluent but with occasional hesitation and word-finding pauses. He performed a WAIS-IV with a Verbal Comprehension Index of 114, a Perceptual Reasoning Index of 92, a Working Memory Index of 86, a Processing Speed Index of 64, and a Full Scale IQ of 97. His performance on the Trail Making Test was within normal limits for Part A but markedly slowed for Part B. His performance on the CVLT-II was mildly reduced. His performance on the WAIS-R Digit Span Backwards was performed at a chance level and a suspiciously high number of 'no answers' on the CVLT-II. His performance on the MCMII-III suggested a possible somatic preoccupation.",
+  "structured_data": {
+    "demographics": {
+      "age": 72,
+      "sex": "M",
+      "education_years": 12,
+      "occupation": "retired carpenter",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by a disability attorney for a comprehensive neuropsychological evaluation to assess cognitive function and evaluate the likelihood of a successful workers' compensation claim.",
+    "behavioral_observations": "Cooperative and motivated, but appeared anxious and evasive during the interview. Speech was fluent, but with occasional hesitation and word-finding pauses. Mild tremors and a noticeable lack of coordination were observed during a brief movement task.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 114,
+        "PRI": 92,
+        "WMI": 86,
+        "PSI": 64,
+        "FSIQ": 97
+      },
+      "WMS-IV": {
+        "IMI": 80,
+        "DMI": 76,
+        "VWMI": 90
+      },
+      "TRAILS": {
+        "A_seconds": 31.0,
+        "B_seconds": 134.0,
+        "A_percentile": 75,
+        "B_percentile": 2
+      },
+      "CVLT-II": {
+        "total_trials": 49,
+        "short_delay_free": 7,
+        "long_delay_free": 8,
+        "recognition_hits": 13,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 49,
+          "percentile": 97
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 16,
+          "percentile": null
+        },
+        {
+          "name": "Millon Clinical Multiaxial Inventory-III",
+          "score": 65,
+          "percentile": null
+        },
+        {
+          "name": "WAIS-R Digit Span Backwards",
+          "score": 13,
+          "percentile": 2
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "49/50",
+      "svt_passed": false,
+      "pvt_notes": "WAIS-R Digit Span Backwards performed at a chance level (13/13), and a suspiciously high number of 'no answers' on the CVLT-II. Mildly elevated MCMII-III suggests a possible somatic preoccupation."
+    },
+    "history": {
+      "medical": "Hypertension, mild cognitive impairment on a screening questionnaire 2 years ago. Recent hospitalization for a minor injury.",
+      "psychiatric": "Mild depression and anxiety have been ongoing for several years.",
+      "substance": "Social drinking, but a history of excessive drinking in the past.",
+      "developmental": "Average academic performance, no learning disabilities.",
+      "family_neurological": "Mother had a stroke at age 65."
+    },
+    "current_complaints": "Difficulty concentrating and remembering recent events, fatigue, and a general feeling of being overwhelmed.",
+    "ground_truth": {
+      "primary_diagnosis": "Malingering / Feigned Cognitive Impairment",
+      "dsm5_code": "V65.2",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Normal aging"
+      ],
+      "key_evidence": [
+        "WAIS-IV PSI=64, 2nd %ile and a clear discrepancy with WAIS-R Digit Span Backwards performed at a chance level (13/13), a suspiciously high number of 'no answers' on the CVLT-II, and a somatic preoccupation on the MCMII-III"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "graduate",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Malingering / Feigned Cognitive Impairment (DSM-5 V65.2)",
+    "ground_truth": {
+      "primary_diagnosis": "Malingering / Feigned Cognitive Impairment",
+      "dsm5_code": "V65.2",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Normal aging"
+      ],
+      "key_evidence": [
+        "WAIS-IV PSI=64, 2nd %ile and a clear discrepancy with WAIS-R Digit Span Backwards performed at a chance level (13/13), a suspiciously high number of 'no answers' on the CVLT-II, and a somatic preoccupation on the MCMII-III"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Malingering / Feigned Cognitive Impairment (DSM-5 V65.2)",
+    "ground_truth_primary_findings": [
+      "WAIS-IV PSI=64, 2nd %ile and a clear discrepancy with WAIS-R Digit Span Backwards performed at a chance level (13/13), a suspiciously high number of 'no answers' on the CVLT-II, and a somatic preoccupation on the MCMII-III"
+    ],
+    "gen_target": "Malingering / Feigned Cognitive Impairment (DSM-5 V65.2)",
+    "gen_difficulty": "graduate",
+    "gen_seed": 1337,
+    "gen_attempt": 1
+  }
+}

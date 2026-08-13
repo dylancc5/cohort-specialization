@@ -1,0 +1,111 @@
+{
+  "case_id": "synthetic_neuropsychology_89a20e89",
+  "domain": "neuropsychology",
+  "raw_input": "A 59-year-old right-handed female retail store manager was referred for a cognitive evaluation by her primary care physician following a recent hospitalization for a transient ischemic attack. She reported persistent difficulties with memory and word retrieval that have affected her ability to perform complex tasks at work.\n\nNeuropsychological testing revealed a pattern consistent with acquired cognitive dysfunction. The WAIS-IV demonstrated impaired processing speed (PSI=65, 2nd %ile) and working memory (WMI=78, 5th %ile) with relatively preserved verbal comprehension (VCI=92, 65th %ile) and perceptual reasoning (PRI=85, 25th %ile), yielding a Full Scale IQ of 86. Trail Making Test performance was within normal limits for Part A (31 seconds, 25th %ile) but markedly slowed for Part B (134 seconds, 2nd %ile), suggesting specific executive dysfunction beyond basic processing speed. Memory consolidation was mildly reduced on the WMS-IV (IMI=80, DMI=75) and CVLT-II (LDFR=8, 25th %ile). Symptom validity testing (TOMM Trial 2=40/50) confirmed adequate effort.\n\nRelevant history includes a recent transient ischemic attack, hypertension, and a family history of stroke in her mother. Mild depression is present but treated. No premorbid cognitive or learning concerns were identified.\n\nThis presentation must be differentiated from a depressive pseudodementia, though the pattern of selective processing speed and executive dysfunction with relatively preserved crystallized abilities is more consistent with a vascular cognitive disorder than with depression alone.",
+  "structured_data": {
+    "demographics": {
+      "age": 59,
+      "sex": "F",
+      "education_years": 14,
+      "occupation": "retail store manager",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by primary care physician for cognitive evaluation following a recent hospitalization for a transient ischemic attack.",
+    "behavioral_observations": "Alert and cooperative. Mild fatigue and frustration observed during testing. Effort appeared adequate throughout.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 92,
+        "PRI": 85,
+        "WMI": 78,
+        "PSI": 65,
+        "FSIQ": 86
+      },
+      "WMS-IV": {
+        "IMI": 80,
+        "DMI": 75,
+        "VWMI": 85
+      },
+      "TRAILS": {
+        "A_seconds": 31.0,
+        "B_seconds": 134.0,
+        "A_percentile": 25,
+        "B_percentile": 2
+      },
+      "CVLT-II": {
+        "total_trials": 44,
+        "short_delay_free": 7,
+        "long_delay_free": 8,
+        "recognition_hits": 13,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 40,
+          "percentile": 5
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 16,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "40/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort deemed adequate; TOMM Trial 2 performed at a chance level."
+    },
+    "history": {
+      "medical": "Transient ischemic attack 2 weeks prior. Hypertension and hyperlipidemia present.",
+      "psychiatric": "Mild depression present but treated.",
+      "substance": "Social alcohol use only.",
+      "developmental": "No learning disabilities.",
+      "family_neurological": "Mother with a history of stroke."
+    },
+    "current_complaints": "Memory difficulties, word-finding pauses, fatigue.",
+    "ground_truth": {
+      "primary_diagnosis": "Vascular Neurocognitive Disorder, Mild",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms"
+      ],
+      "key_evidence": [
+        "PSI=65 (2nd %ile) and WMI=78 (5th %ile) with impaired PRI and VCI \u2014 consistent vascular cognitive profile",
+        "TMT-B at 2nd %ile confirms executive slowing beyond depression alone",
+        "Transient ischemic attack and vascular risk factors provide a clear temporal link"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "elementary",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "ground_truth": {
+      "primary_diagnosis": "Vascular Neurocognitive Disorder, Mild",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms"
+      ],
+      "key_evidence": [
+        "PSI=65 (2nd %ile) and WMI=78 (5th %ile) with impaired PRI and VCI \u2014 consistent vascular cognitive profile",
+        "TMT-B at 2nd %ile confirms executive slowing beyond depression alone",
+        "Transient ischemic attack and vascular risk factors provide a clear temporal link"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "ground_truth_primary_findings": [
+      "PSI=65 (2nd %ile) and WMI=78 (5th %ile) with impaired PRI and VCI \u2014 consistent vascular cognitive profile",
+      "TMT-B at 2nd %ile confirms executive slowing beyond depression alone",
+      "Transient ischemic attack and vascular risk factors provide a clear temporal link"
+    ],
+    "gen_target": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "gen_difficulty": "elementary",
+    "gen_seed": 1337,
+    "gen_attempt": 1
+  }
+}

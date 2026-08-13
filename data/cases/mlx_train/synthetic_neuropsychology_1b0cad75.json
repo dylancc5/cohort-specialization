@@ -1,0 +1,121 @@
+{
+  "case_id": "synthetic_neuropsychology_1b0cad75",
+  "domain": "neuropsychology",
+  "raw_input": "A 59-year-old right-handed female retail store manager was referred for cognitive evaluation by her primary care physician due to a complaint of occasional word-finding difficulty and mild fatigue affecting her daily activities. She reported a history of mild fatigue and frustration following a recent divorce, but her symptoms have been relatively stable and have not worsened over time. She has a mild anxiety disorder and takes a low-dose antidepressant. She has a family history of late-onset Alzheimer's disease in her mother. She performed a Tomm Trial 2 at a high level and a Beck Depression Inventory-II at a mild level. She performed a Geriatric Depression Scale at a very mild level. She performed a CVLT-II with a total number of trials at a normal level and a recognition false positives at a normal level. She performed a Trails-B at a mild level. She performed a WAIS-IV with a VCI at a normal level and a VWMI at a normal level. She performed a WAIS-IV with a PRI at a normal level and a PSI at a normal level.",
+  "structured_data": {
+    "demographics": {
+      "age": 59,
+      "sex": "F",
+      "education_years": 14,
+      "occupation": "retail store manager",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by primary care physician for cognitive evaluation due to complaint of occasional word-finding difficulty and mild fatigue affecting daily activities.",
+    "behavioral_observations": "Well-groomed, cooperative. Speech fluent with occasional word-retrieval pauses. Mild fatigue and frustration observed. Effort appeared adequate throughout; no gross signs of malingering.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 114,
+        "PRI": 99,
+        "WMI": 86,
+        "PSI": 92,
+        "FSIQ": 105
+      },
+      "WMS-IV": {
+        "IMI": 94,
+        "DMI": 92,
+        "VWMI": 96
+      },
+      "TRAILS": {
+        "A_seconds": 31.0,
+        "B_seconds": 65.0,
+        "A_percentile": 75,
+        "B_percentile": 25
+      },
+      "CVLT-II": {
+        "total_trials": 49,
+        "short_delay_free": 9,
+        "long_delay_free": 10,
+        "recognition_hits": 13,
+        "recognition_false_positives": 2
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 49,
+          "percentile": 97
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 13,
+          "percentile": null
+        },
+        {
+          "name": "Geriatric Depression Scale",
+          "score": 2,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "49/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort deemed adequate; TOMM Trial 2 well above chance. Mild fatigue and frustration observed, but no indication of excessive distress."
+    },
+    "history": {
+      "medical": "Hypertension controlled with metoprolol. Mild osteoarthritis. No history of substance abuse.",
+      "psychiatric": "Mild anxiety and fatigue reported post-divorce. Currently on a low-dose antidepressant.",
+      "substance": "Social alcohol use only.",
+      "developmental": "Some college education. No learning disabilities.",
+      "family_neurological": "Mother with late-onset Alzheimer's."
+    },
+    "current_complaints": "Occasional word-finding difficulty and mild fatigue affecting daily activities.",
+    "ground_truth": {
+      "primary_diagnosis": "Normal aging",
+      "dsm5_code": "no NCD",
+      "differential_diagnoses": [
+        "Mild Neurocognitive Disorder due to normal aging",
+        "Major Depressive Disorder with cognitive symptoms"
+      ],
+      "key_evidence": [
+        "PSI=92, 75th %ile and VWMI=96 \u2014 counterintuitive improvement in fluid abilities with age",
+        "VCI=114, 85th %ile and PRI=99 \u2014 preserved crystallized abilities and perceptual reasoning",
+        "TRAILS-B at 25th %ile suggests mild executive slowing, but consistent with normal aging",
+        "Mild fatigue and frustration observed, but no indication of excessive distress or cognitive impairment"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "advanced",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Normal aging \u2014 no diagnosable NCD",
+    "ground_truth": {
+      "primary_diagnosis": "Normal aging",
+      "dsm5_code": "no NCD",
+      "differential_diagnoses": [
+        "Mild Neurocognitive Disorder due to normal aging",
+        "Major Depressive Disorder with cognitive symptoms"
+      ],
+      "key_evidence": [
+        "PSI=92, 75th %ile and VWMI=96 \u2014 counterintuitive improvement in fluid abilities with age",
+        "VCI=114, 85th %ile and PRI=99 \u2014 preserved crystallized abilities and perceptual reasoning",
+        "TRAILS-B at 25th %ile suggests mild executive slowing, but consistent with normal aging",
+        "Mild fatigue and frustration observed, but no indication of excessive distress or cognitive impairment"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Normal aging (DSM-5 no NCD)",
+    "ground_truth_primary_findings": [
+      "PSI=92, 75th %ile and VWMI=96 \u2014 counterintuitive improvement in fluid abilities with age",
+      "VCI=114, 85th %ile and PRI=99 \u2014 preserved crystallized abilities and perceptual reasoning",
+      "TRAILS-B at 25th %ile suggests mild executive slowing, but consistent with normal aging",
+      "Mild fatigue and frustration observed, but no indication of excessive distress or cognitive impairment"
+    ],
+    "gen_target": "Normal aging \u2014 no diagnosable NCD",
+    "gen_difficulty": "advanced",
+    "gen_seed": 1337,
+    "gen_attempt": 3
+  }
+}

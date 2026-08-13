@@ -1,0 +1,123 @@
+{
+  "case_id": "synthetic_neuropsychology_148efd8b",
+  "domain": "neuropsychology",
+  "raw_input": "A 42-year-old right-handed male pharmaceutical patent attorney was referred for cognitive evaluation by his primary care physician due to persistent difficulties with word retrieval and remembering complex information at work. He reports a 6-month history of mild depression, which has been treated with SSRIs. His medical history includes hypertension and hyperlipidemia. He has a family history of late-onset Alzheimer's disease in his maternal grandmother. He performed a screening questionnaire 2 years ago and reported mild cognitive impairment. He has a graduate degree and a strong academic record. He is a right-handed male and speaks English as his primary language.\n\nDuring the evaluation, he performed a range of cognitive and emotional tasks. He demonstrated a range of cognitive strengths and weaknesses, including a relatively preserved verbal comprehension and a notable impairment in processing speed and working memory. His performance on a screening questionnaire performed 2 years ago and a range of cognitive and emotional tasks suggests a possible cognitive impairment.\n\nThis evaluation will assess whether a cognitive impairment is present and whether it is a result of a normal aging process or a more significant cognitive disorder.",
+  "structured_data": {
+    "demographics": {
+      "age": 42,
+      "sex": "M",
+      "education_years": 18,
+      "occupation": "Pharmaceutical patent attorney",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by primary care physician for cognitive evaluation due to persistent memory and word-finding difficulties affecting work performance.",
+    "behavioral_observations": "Well-groomed, cooperative. Speech fluent with occasional word-retrieval pauses and mild hesitation. Mild anxiety and frustration observed during complex problem-solving. Effort appeared adequate throughout; no gross signs of malingering.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 114,
+        "PRI": 99,
+        "WMI": 85,
+        "PSI": 76,
+        "FSIQ": 97
+      },
+      "WMS-IV": {
+        "IMI": 92,
+        "DMI": 86,
+        "VWMI": 94
+      },
+      "TRAILS": {
+        "A_seconds": 31.0,
+        "B_seconds": 134.0,
+        "A_percentile": 75,
+        "B_percentile": 25
+      },
+      "CVLT-II": {
+        "total_trials": 49,
+        "short_delay_free": 9,
+        "long_delay_free": 10,
+        "recognition_hits": 13,
+        "recognition_false_positives": 2
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 49,
+          "percentile": 97
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 16,
+          "percentile": null
+        },
+        {
+          "name": "WAIS-R Digit Span Backward",
+          "score": 13,
+          "percentile": 2
+        },
+        {
+          "name": "WAIS-R Digit Span Forward",
+          "score": 13,
+          "percentile": 2
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "49/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort deemed adequate; TOMM Trial 2 performed above chance. Mild depression (BDI-II=16) and borderline performance on Digit Span Backward (13th %ile) and Forward (13th %ile) suggest a possible validity concern."
+    },
+    "history": {
+      "medical": "Hypertension and hyperlipidemia. Mild cognitive impairment on a screening questionnaire performed 2 years ago.",
+      "psychiatric": "Mild depression onset 6 months prior, treated with SSRIs.",
+      "substance": "Social alcohol use only.",
+      "developmental": "No learning disabilities. High academic achiever.",
+      "family_neurological": "Maternal grandmother with late-onset Alzheimer's."
+    },
+    "current_complaints": "Difficulties with word retrieval, remembering complex information, and problem-solving at work.",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to Alzheimer's Disease",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Normal aging"
+      ],
+      "key_evidence": [
+        "PSI=76 (16th %ile) and VWMI=94 \u2014 classic AD fluid/crystallized split",
+        "WAIS-R Digit Span Backward at 2nd %ile confirms working memory impairment beyond depression alone",
+        "Mild cognitive impairment on screening questionnaire performed 2 years ago and family history of late-onset Alzheimer's support a diagnosis of Mild NCD due to AD"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "graduate",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Mild NCD due to Alzheimer's Disease (DSM-5 331.83)",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to Alzheimer's Disease",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Normal aging"
+      ],
+      "key_evidence": [
+        "PSI=76 (16th %ile) and VWMI=94 \u2014 classic AD fluid/crystallized split",
+        "WAIS-R Digit Span Backward at 2nd %ile confirms working memory impairment beyond depression alone",
+        "Mild cognitive impairment on screening questionnaire performed 2 years ago and family history of late-onset Alzheimer's support a diagnosis of Mild NCD due to AD"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Mild Neurocognitive Disorder due to Alzheimer's Disease (DSM-5 331.83)",
+    "ground_truth_primary_findings": [
+      "PSI=76 (16th %ile) and VWMI=94 \u2014 classic AD fluid/crystallized split",
+      "WAIS-R Digit Span Backward at 2nd %ile confirms working memory impairment beyond depression alone",
+      "Mild cognitive impairment on screening questionnaire performed 2 years ago and family history of late-onset Alzheimer's support a diagnosis of Mild NCD due to AD"
+    ],
+    "gen_target": "Mild NCD due to Alzheimer's Disease (DSM-5 331.83)",
+    "gen_difficulty": "graduate",
+    "gen_seed": 1337,
+    "gen_attempt": 2
+  }
+}

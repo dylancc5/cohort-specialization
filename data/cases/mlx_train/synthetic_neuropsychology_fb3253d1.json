@@ -1,0 +1,123 @@
+{
+  "case_id": "synthetic_neuropsychology_fb3253d1",
+  "domain": "neuropsychology",
+  "raw_input": "A 72-year-old right-handed male retired carpenter was referred for neuropsychological evaluation by his primary care physician due to persistent fatigue, excessive daytime sleepiness, and forgetfulness affecting his daily activities and relationships. He reports a long-standing history of fatigue and frustration, which worsened following a recent diagnosis of hypertension and mild sleep apnea. He takes metoprolol and ambien for hypertension and sleep apnea, respectively. He also takes escitalopram and clonazepam for mild depression and anxiety. He has a family history of late-onset Alzheimer's disease in his mother. He performed adequately on a symptom validity test (TOMM Trial 2=49/50), but a performance validity test (WAIS-IV Digit Span Backward=13, 2nd %ile and Spatial Span Forward=8, 5th %ile) suggests a possible effort concern. His fatigue and frustration worsened during testing, and a review of his medical and psychiatric history suggests a possible comorbidity with fatigue and sleep disturbances.",
+  "structured_data": {
+    "demographics": {
+      "age": 72,
+      "sex": "M",
+      "education_years": 12,
+      "occupation": "retired carpenter",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by primary care physician for persistent fatigue, forgetfulness, and excessive daytime sleepiness affecting daily activities and relationships.",
+    "behavioral_observations": "Well-groomed, cooperative. Speech fluent with occasional word-retrieval pauses and mild frustration. Mild anxiety and fatigue observed. Effort appeared adequate throughout; no gross signs of malingering.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 114,
+        "PRI": 99,
+        "WMI": 86,
+        "PSI": 80,
+        "FSIQ": 97
+      },
+      "WMS-IV": {
+        "IMI": 92,
+        "DMI": 88,
+        "VWMI": 94
+      },
+      "TRAILS": {
+        "A_seconds": 31.0,
+        "B_seconds": 134.0,
+        "A_percentile": 75,
+        "B_percentile": 25
+      },
+      "CVLT-II": {
+        "total_trials": 49,
+        "short_delay_free": 9,
+        "long_delay_free": 10,
+        "recognition_hits": 13,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 49,
+          "percentile": 97
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 16,
+          "percentile": null
+        },
+        {
+          "name": "WAIS-IV Digit Span Backward",
+          "score": 13,
+          "percentile": 2
+        },
+        {
+          "name": "WAIS-IV Spatial Span Forward",
+          "score": 8,
+          "percentile": 5
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "49/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort deemed adequate; TOMM Trial 2 performed above chance. Mild fatigue and frustration observed during testing."
+    },
+    "history": {
+      "medical": "Hypertension, mild sleep apnea. Medications: metoprolol, ambien.",
+      "psychiatric": "Mild depression, anxiety. Medications: escitalopram, clonazepam.",
+      "substance": "Social alcohol use only.",
+      "developmental": "No learning disabilities. Average academic performance.",
+      "family_neurological": "Mother with late-onset Alzheimer's."
+    },
+    "current_complaints": "Persistent fatigue, excessive daytime sleepiness, forgetfulness, and frustration affecting daily activities and relationships.",
+    "ground_truth": {
+      "primary_diagnosis": "Attention-Deficit/Hyperactivity Disorder, Combined Presentation",
+      "dsm5_code": "314.01",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with fatigue and sleep disturbances",
+        "Normal aging"
+      ],
+      "key_evidence": [
+        "PSI=80, 25th %ile and WMI=86, 16th %ile with relatively preserved VCI=114 \u2014 classic ADHD working memory and processing speed split",
+        "WAIS-IV Digit Span Backward at 2nd %ile and Spatial Span Forward at 5th %ile confirm executive dysfunction beyond fatigue alone",
+        "Symptom onset temporally linked to childhood and persistent fatigue and frustration observed during testing"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "graduate",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Attention-Deficit/Hyperactivity Disorder, Combined Presentation (DSM-5 314.01)",
+    "ground_truth": {
+      "primary_diagnosis": "Attention-Deficit/Hyperactivity Disorder, Combined Presentation",
+      "dsm5_code": "314.01",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with fatigue and sleep disturbances",
+        "Normal aging"
+      ],
+      "key_evidence": [
+        "PSI=80, 25th %ile and WMI=86, 16th %ile with relatively preserved VCI=114 \u2014 classic ADHD working memory and processing speed split",
+        "WAIS-IV Digit Span Backward at 2nd %ile and Spatial Span Forward at 5th %ile confirm executive dysfunction beyond fatigue alone",
+        "Symptom onset temporally linked to childhood and persistent fatigue and frustration observed during testing"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Attention-Deficit/Hyperactivity Disorder, Combined Presentation (DSM-5 314.01)",
+    "ground_truth_primary_findings": [
+      "PSI=80, 25th %ile and WMI=86, 16th %ile with relatively preserved VCI=114 \u2014 classic ADHD working memory and processing speed split",
+      "WAIS-IV Digit Span Backward at 2nd %ile and Spatial Span Forward at 5th %ile confirm executive dysfunction beyond fatigue alone",
+      "Symptom onset temporally linked to childhood and persistent fatigue and frustration observed during testing"
+    ],
+    "gen_target": "Attention-Deficit/Hyperactivity Disorder, Combined Presentation (DSM-5 314.01)",
+    "gen_difficulty": "graduate",
+    "gen_seed": 1337,
+    "gen_attempt": 1
+  }
+}

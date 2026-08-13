@@ -1,0 +1,128 @@
+{
+  "case_id": "synthetic_neuropsychology_85e93413",
+  "domain": "neuropsychology",
+  "raw_input": "A 72-year-old right-handed male retired carpenter was referred for neuropsychological evaluation by his primary care physician following a persistent complaint of difficulties with reading and spelling. He reported a mild stroke 2 years ago with persistent right hemiparesis and a history of mild depression treated with SSRIs. He identified difficulties with reading and spelling in childhood but never addressed them. He performed a wide range of cognitive and achievement tests, including the WAIS-IV, WMS-IV, and WRAT-R. His performance on the Phonemic Awareness Test and WRAT-R Spelling was notably impaired, while his performance on the WAIS-IV and WMS-IV was relatively preserved. His performance on the TOMM Trial 2 and Trail Making Test-B suggested adequate effort and motivation. His fatigue and frustration during complex tasks were observed and may have been exacerbated by mild depression.",
+  "structured_data": {
+    "demographics": {
+      "age": 72,
+      "sex": "M",
+      "education_years": 12,
+      "occupation": "retired carpenter",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by primary care physician for persistent difficulties with reading and spelling following a mild stroke 2 years ago.",
+    "behavioral_observations": "Well-groomed, cooperative. Speech fluent but with noticeable hesitation and word-retrieval pauses. Mild fatigue and frustration observed during complex tasks. Effort appeared adequate but with occasional signs of frustration.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 114,
+        "PRI": 92,
+        "WMI": 86,
+        "PSI": 80,
+        "FSIQ": 97
+      },
+      "WMS-IV": {
+        "IMI": 92,
+        "DMI": 88,
+        "VWMI": 94
+      },
+      "TRAILS": {
+        "A_seconds": 31.0,
+        "B_seconds": 134.0,
+        "A_percentile": 75,
+        "B_percentile": 25
+      },
+      "CVLT-II": {
+        "total_trials": 49,
+        "short_delay_free": 7,
+        "long_delay_free": 8,
+        "recognition_hits": 13,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "Phonemic Awareness Test (PAT)",
+          "score": 13,
+          "percentile": 2
+        },
+        {
+          "name": "Wide Range Achievement Test (WRAT-R) Reading",
+          "score": 85,
+          "percentile": 16
+        },
+        {
+          "name": "Wide Range Achievement Test (WRAT-R) Spelling",
+          "score": 80,
+          "percentile": 9
+        },
+        {
+          "name": "TOMM Trial 2",
+          "score": 49,
+          "percentile": 99
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 18,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "49/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort deemed adequate; TOMM Trial 2 performed at a high level. Mild depression (BDI-II=18) may independently affect motivation and frustration during complex tasks."
+    },
+    "history": {
+      "medical": "Mild stroke 2 years ago with persistent right hemiparesis. Hypertension and hyperlipidemia controlled with metoprolol and atorvastatin.",
+      "psychiatric": "Mild depression onset post-stroke, treated with SSRIs.",
+      "substance": "Social alcohol use only.",
+      "developmental": "Difficulties with reading and spelling identified in childhood, but never formally diagnosed or addressed.",
+      "family_neurological": "Mother with a history of learning difficulties and a sibling with a diagnosis of dyslexia."
+    },
+    "current_complaints": "Difficulties with reading and spelling, fatigue and frustration during complex tasks.",
+    "ground_truth": {
+      "primary_diagnosis": "Specific Learning Disorder with impairment in reading",
+      "dsm5_code": "315.00",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Normal aging"
+      ],
+      "key_evidence": [
+        "PSI=80, 25th %ile and WRAT-R Spelling=80, 9th %ile with a significant discrepancy between reading and spelling abilities \u2014 classic SLI profile",
+        "Phonemic Awareness Test performed at a very low level (13/40, 2nd %ile), consistent with a reading disorder",
+        "Difficulties with reading and spelling identified in childhood and persistent fatigue and frustration during complex tasks \u2014 a long-standing pattern"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "graduate",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Specific Learning Disorder with impairment in reading (DSM-5 315.00)",
+    "ground_truth": {
+      "primary_diagnosis": "Specific Learning Disorder with impairment in reading",
+      "dsm5_code": "315.00",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Normal aging"
+      ],
+      "key_evidence": [
+        "PSI=80, 25th %ile and WRAT-R Spelling=80, 9th %ile with a significant discrepancy between reading and spelling abilities \u2014 classic SLI profile",
+        "Phonemic Awareness Test performed at a very low level (13/40, 2nd %ile), consistent with a reading disorder",
+        "Difficulties with reading and spelling identified in childhood and persistent fatigue and frustration during complex tasks \u2014 a long-standing pattern"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Specific Learning Disorder with impairment in reading (DSM-5 315.00)",
+    "ground_truth_primary_findings": [
+      "PSI=80, 25th %ile and WRAT-R Spelling=80, 9th %ile with a significant discrepancy between reading and spelling abilities \u2014 classic SLI profile",
+      "Phonemic Awareness Test performed at a very low level (13/40, 2nd %ile), consistent with a reading disorder",
+      "Difficulties with reading and spelling identified in childhood and persistent fatigue and frustration during complex tasks \u2014 a long-standing pattern"
+    ],
+    "gen_target": "Specific Learning Disorder with impairment in reading (DSM-5 315.00)",
+    "gen_difficulty": "graduate",
+    "gen_seed": 1337,
+    "gen_attempt": 1
+  }
+}

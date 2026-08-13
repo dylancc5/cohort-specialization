@@ -1,0 +1,121 @@
+{
+  "case_id": "synthetic_neuropsychology_86d9408e",
+  "domain": "neuropsychology",
+  "raw_input": "A 42-year-old right-handed male pharmaceutical patent attorney was referred for a comprehensive neuropsychological evaluation following a workplace injury and a subsequent workers' compensation claim. He alleges persistent difficulties with memory, word-finding, and processing speed following a workplace injury. He reported a loss of consciousness < 1 minute and a Glasgow Coma Scale (GCS) 13 at the scene. He has a history of mild hypertension and a history of minor substance abuse. He has been experiencing mild depression and anxiety but has been relatively well-managed with therapy and medication. He has a sibling with a diagnosis of a mild cognitive impairment and a father with a history of substance abuse. He performed a WAIS-IV with a Verbal Comprehension Index (VCI) of 114, a Perceptual Reasoning Index (PRI) of 99, a Working Memory Index (WMI) of 85, a Processing Speed Index (PSI) of 65, and a Full Scale IQ (FSIQ) of 97. He performed a Trail Making Test (TRAILS) with a time of 31.0 seconds on Part A and 134.0 seconds on Part B. He performed a CVLT-II with a total number of trials completed at 49 and a number of short and long delay free recall at 9 and 10 respectively. He performed a Millon Checklist with a score of 13 and a TOMM Trial 2 with a score of 49. He performed a Beck Depression Inventory-II with a score of 16.",
+  "structured_data": {
+    "demographics": {
+      "age": 42,
+      "sex": "M",
+      "education_years": 18,
+      "occupation": "Pharmaceutical patent attorney",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by insurance company for neuropsychological evaluation following a workers' compensation claim. Allegations of cognitive impairment due to a workplace injury.",
+    "behavioral_observations": "Well-groomed, cooperative. Speech fluent with occasional hesitation. Mild anxiety and a tendency to appear overly invested in the evaluation process were noted. Effort appeared adequate throughout; however, a subtle impression of 'over-helpfulness' was observed.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 114,
+        "PRI": 99,
+        "WMI": 85,
+        "PSI": 65,
+        "FSIQ": 97
+      },
+      "WMS-IV": {
+        "IMI": 92,
+        "DMI": 86,
+        "VWMI": 94
+      },
+      "TRAILS": {
+        "A_seconds": 31.0,
+        "B_seconds": 134.0,
+        "A_percentile": 75,
+        "B_percentile": 2
+      },
+      "CVLT-II": {
+        "total_trials": 49,
+        "short_delay_free": 9,
+        "long_delay_free": 10,
+        "recognition_hits": 13,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 49,
+          "percentile": 97
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 16,
+          "percentile": null
+        },
+        {
+          "name": "Millon Behavioral Medicine Diagnostic Checklist",
+          "score": 13,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "49/50",
+      "svt_passed": false,
+      "pvt_notes": "Close to chance on TOMM Trial 2 (49/50), and a mild elevation on the Millon Checklist (13, 97th %ile), which may indicate a motivation to present a certain impression."
+    },
+    "history": {
+      "medical": "Reported a workplace injury 6 months prior, with a claimed LOC < 1 min and a GCS 13 at the scene. Currently on workers' compensation. Hypertension and a history of minor substance abuse.",
+      "psychiatric": "Mild depression and anxiety have been a persistent issue, but have been relatively well-managed with therapy and medication.",
+      "substance": "Social substance use, but a history of more frequent abuse in the past.",
+      "developmental": "No learning disabilities. Average academic performance.",
+      "family_neurological": "Father with a history of substance abuse and a sibling with a diagnosis of a mild cognitive impairment."
+    },
+    "current_complaints": "Difficulties with memory, word-finding, and processing speed following a workplace injury.",
+    "ground_truth": {
+      "primary_diagnosis": "Malingering / Feigned Cognitive Impairment",
+      "dsm5_code": "V65.2",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Substance-Induced Mild Neurocognitive Disorder"
+      ],
+      "key_evidence": [
+        "Close to chance on TOMM Trial 2 (49/50), and a mild elevation on the Millon Checklist (13, 97th %ile), which may indicate a motivation to present a certain impression.",
+        "WAIS-IV PSI=65, 2nd %ile, and a relatively preserved VCI=114, 85th %ile, which suggests a 'caring' impression while attempting to feign cognitive impairment.",
+        "Close relationship between the patient and a sibling with a diagnosis of a mild cognitive impairment may have influenced the patient's presentation.",
+        "Close to chance on TOMM Trial 2 and a mild elevation on the Millon Checklist may indicate a motivation to present a certain impression and a possible relationship with a sibling's mild cognitive impairment"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "graduate",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Malingering / Feigned Cognitive Impairment (DSM-5 V65.2)",
+    "ground_truth": {
+      "primary_diagnosis": "Malingering / Feigned Cognitive Impairment",
+      "dsm5_code": "V65.2",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Substance-Induced Mild Neurocognitive Disorder"
+      ],
+      "key_evidence": [
+        "Close to chance on TOMM Trial 2 (49/50), and a mild elevation on the Millon Checklist (13, 97th %ile), which may indicate a motivation to present a certain impression.",
+        "WAIS-IV PSI=65, 2nd %ile, and a relatively preserved VCI=114, 85th %ile, which suggests a 'caring' impression while attempting to feign cognitive impairment.",
+        "Close relationship between the patient and a sibling with a diagnosis of a mild cognitive impairment may have influenced the patient's presentation.",
+        "Close to chance on TOMM Trial 2 and a mild elevation on the Millon Checklist may indicate a motivation to present a certain impression and a possible relationship with a sibling's mild cognitive impairment"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Malingering / Feigned Cognitive Impairment (DSM-5 V65.2)",
+    "ground_truth_primary_findings": [
+      "Close to chance on TOMM Trial 2 (49/50), and a mild elevation on the Millon Checklist (13, 97th %ile), which may indicate a motivation to present a certain impression.",
+      "WAIS-IV PSI=65, 2nd %ile, and a relatively preserved VCI=114, 85th %ile, which suggests a 'caring' impression while attempting to feign cognitive impairment.",
+      "Close relationship between the patient and a sibling with a diagnosis of a mild cognitive impairment may have influenced the patient's presentation.",
+      "Close to chance on TOMM Trial 2 and a mild elevation on the Millon Checklist may indicate a motivation to present a certain impression and a possible relationship with a sibling's mild cognitive impairment"
+    ],
+    "gen_target": "Malingering / Feigned Cognitive Impairment (DSM-5 V65.2)",
+    "gen_difficulty": "graduate",
+    "gen_seed": 1337,
+    "gen_attempt": 1
+  }
+}

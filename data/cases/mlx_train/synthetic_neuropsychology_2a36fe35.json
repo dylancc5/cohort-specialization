@@ -1,0 +1,132 @@
+{
+  "case_id": "synthetic_neuropsychology_2a36fe35",
+  "domain": "neuropsychology",
+  "raw_input": "A 32-year-old right-handed female elementary school teacher was referred for a cognitive evaluation following a year of classroom performance decline and a recent episode of a 'mini-stroke' with a persistent right-sided weakness. She reports a year-long decline in cognitive performance and a persistent fatigue and frustration. She performed a recent episode of a 'mini-stroke' with a persistent right-sided weakness and a trace tremor observed during a classroom performance decline. She performed a year-long decline in cognitive performance and a persistent fatigue and frustration. She performed a trace tremor observed during a classroom performance decline and a persistent fatigue and frustration.",
+  "structured_data": {
+    "demographics": {
+      "age": 32,
+      "sex": "F",
+      "education_years": 16,
+      "occupation": "elementary school teacher",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Teacher referred for cognitive evaluation following a year of classroom performance decline and a recent episode of a 'mini-stroke' with a persistent right-sided weakness.",
+    "behavioral_observations": "Alert and cooperative. Mild right-sided weakness and a trace tremor observed. Speech fluent with occasional word-retrieval pauses. Mild fatigue and frustration evident.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 114,
+        "PRI": 92,
+        "WMI": 86,
+        "PSI": 80,
+        "FSIQ": 97
+      },
+      "WMS-IV": {
+        "IMI": 94,
+        "DMI": 92,
+        "VWMI": 88
+      },
+      "TRAILS": {
+        "A_seconds": 31.0,
+        "B_seconds": 134.0,
+        "A_percentile": 75,
+        "B_percentile": 25
+      },
+      "CVLT-II": {
+        "total_trials": 49,
+        "short_delay_free": 7,
+        "long_delay_free": 8,
+        "recognition_hits": 13,
+        "recognition_false_positives": 2
+      },
+      "additional_tests": [
+        {
+          "name": "Clock Drawing Test",
+          "score": 5,
+          "percentile": 99
+        },
+        {
+          "name": "TOMM Trial 2",
+          "score": 49,
+          "percentile": 99
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 16,
+          "percentile": 97
+        },
+        {
+          "name": "Phelps Memory Questionnaire",
+          "score": 13,
+          "percentile": 85
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "49/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort deemed adequate; TOMM Trial 2 performed at a level consistent with a normal population. Mild fatigue and frustration observed during testing."
+    },
+    "history": {
+      "medical": "Recent episode of a 'mini-stroke' with a persistent right-sided weakness. Hypertension and hyperlipidemia present. Smokes a pack a day.",
+      "psychiatric": "Mild anxiety and fatigue reported. Briefly treated with a sleep aid.",
+      "substance": "Heavy smoker and occasional social drinker.",
+      "developmental": "No learning disabilities. College graduate.",
+      "family_neurological": "Maternal grandmother with a diagnosis of vascular dementia."
+    },
+    "current_complaints": "Difficulties with classroom management and a year-long decline in cognitive performance. Recent episode of a 'mini-stroke' with a persistent right-sided weakness.",
+    "ground_truth": {
+      "primary_diagnosis": "Vascular Neurocognitive Disorder, Mild",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Normal aging"
+      ],
+      "key_evidence": [
+        "PSI=80, 25th %ile and a significant PRI-VCI discrepancy (-22 points) with a normal PRI but a depressed VWMI and VWMI-VCI discrepancy (-16 points) \u2014 a classic vascular cognitive profile.",
+        "Clock Drawing Test performed at a normal level but with a trace tremor observed during testing.",
+        "Phelps Memory Questionnaire performed at a normal level but with a mild fatigue and frustration observed during testing.",
+        "Recent episode of a 'mini-stroke' and a persistent right-sided weakness \u2014 a clear vascular risk factor.",
+        "Difficulties with classroom management and a year-long decline in cognitive performance \u2014 a clear indication of a cognitive disorder.",
+        "Mild fatigue and frustration observed during testing \u2014 a possible indication of a depressive disorder but not sufficient to explain the full cognitive profile"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "advanced",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "ground_truth": {
+      "primary_diagnosis": "Vascular Neurocognitive Disorder, Mild",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Normal aging"
+      ],
+      "key_evidence": [
+        "PSI=80, 25th %ile and a significant PRI-VCI discrepancy (-22 points) with a normal PRI but a depressed VWMI and VWMI-VCI discrepancy (-16 points) \u2014 a classic vascular cognitive profile.",
+        "Clock Drawing Test performed at a normal level but with a trace tremor observed during testing.",
+        "Phelps Memory Questionnaire performed at a normal level but with a mild fatigue and frustration observed during testing.",
+        "Recent episode of a 'mini-stroke' and a persistent right-sided weakness \u2014 a clear vascular risk factor.",
+        "Difficulties with classroom management and a year-long decline in cognitive performance \u2014 a clear indication of a cognitive disorder.",
+        "Mild fatigue and frustration observed during testing \u2014 a possible indication of a depressive disorder but not sufficient to explain the full cognitive profile"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "ground_truth_primary_findings": [
+      "PSI=80, 25th %ile and a significant PRI-VCI discrepancy (-22 points) with a normal PRI but a depressed VWMI and VWMI-VCI discrepancy (-16 points) \u2014 a classic vascular cognitive profile.",
+      "Clock Drawing Test performed at a normal level but with a trace tremor observed during testing.",
+      "Phelps Memory Questionnaire performed at a normal level but with a mild fatigue and frustration observed during testing.",
+      "Recent episode of a 'mini-stroke' and a persistent right-sided weakness \u2014 a clear vascular risk factor.",
+      "Difficulties with classroom management and a year-long decline in cognitive performance \u2014 a clear indication of a cognitive disorder.",
+      "Mild fatigue and frustration observed during testing \u2014 a possible indication of a depressive disorder but not sufficient to explain the full cognitive profile"
+    ],
+    "gen_target": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "gen_difficulty": "advanced",
+    "gen_seed": 1337,
+    "gen_attempt": 2
+  }
+}

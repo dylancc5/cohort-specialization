@@ -69,10 +69,18 @@ def _predicted(text: str) -> tuple[str, bool]:
 
 
 def _is_correct(pred: str, gt_code: str, parsed_ok: bool, no_dx: str) -> bool:
-    """Correctness, with abstention scored positively."""
-    if gt_code and gt_code.lower() not in ("", "n/a"):
+    """Correctness, with abstention scored positively.
+
+    The no-diagnosis class is detected structurally rather than by string comparison:
+    the corpora spell it "", "n/a" AND "no NCD", so matching literally would score every
+    such case wrong regardless of the model's answer.
+    """
+    from src.mh_research.training.mlx_prompt import is_no_diagnosis_label
+
+    if not is_no_diagnosis_label(gt_code):
         return pred == gt_code
-    # No-diagnosis class: require the explicit token AND a section that actually parsed.
+    # Require the explicit token AND a section that actually parsed, so a truncated
+    # generation cannot masquerade as a correct abstention.
     return parsed_ok and pred == no_dx
 
 
@@ -107,6 +115,7 @@ def main(cases, adapter, base_model, max_tokens, output, seed, skip_base):
         NO_DIAGNOSIS_CODE,
         build_eval_messages,
         is_leaked,
+        is_no_diagnosis_label,
     )
 
     case_list = _load_cases(cases)
@@ -177,11 +186,10 @@ def main(cases, adapter, base_model, max_tokens, output, seed, skip_base):
             ),
             "n_V65_2": sum(1 for r in rows if r["gt_code"] == "V65.2"),
             "recall_no_diagnosis": sum(
-                1 for r in rows
-                if (not r["gt_code"] or r["gt_code"].lower() in ("", "n/a")) and r["correct"]
+                1 for r in rows if is_no_diagnosis_label(r["gt_code"]) and r["correct"]
             ),
             "n_no_diagnosis": sum(
-                1 for r in rows if not r["gt_code"] or r["gt_code"].lower() in ("", "n/a")
+                1 for r in rows if is_no_diagnosis_label(r["gt_code"])
             ),
             "parse_failure_rate": sum(1 for r in rows if not r["parsed"]) / n,
             "mean_report_words": sum(r["report_words"] for r in rows) / n,

@@ -1,0 +1,111 @@
+{
+  "case_id": "synthetic_neuropsychology_3562c984",
+  "domain": "neuropsychology",
+  "raw_input": "A 42-year-old right-handed male software engineer was referred for neuropsychological evaluation by his primary care physician 2 years following a mild traumatic brain injury sustained in a motor vehicle accident (loss of consciousness < 1 minute, GCS 14 at scene). The patient reports persistent fatigue and word-finding difficulty that have impacted his ability to manage complex coding tasks at work.\n\nNeuropsychological testing revealed a pattern consistent with acquired cognitive dysfunction. The WAIS-IV demonstrated a relatively preserved verbal comprehension (VCI=114, 80th %ile) with a notable impairment in processing speed (PSI=72, 16th %ile) and working memory (WMI=85, 25th %ile), yielding a Full Scale IQ of 97. Trail Making Test performance was within normal limits for Part A (31 seconds, 75th %ile) but markedly slowed for Part B (134 seconds, 5th %ile), suggesting specific executive dysfunction beyond basic processing speed. Memory consolidation was mildly reduced on the WMS-IV (IMI=92, VWMI=94) and CVLT-II (LDFR=8, 25th %ile). Symptom validity testing (TOMM Trial 2=49/50) confirmed adequate effort.\n\nRelevant history includes mild fatigue and anxiety, mild depression onset post-injury, controlled hypertension, and a family history of late-onset Alzheimer's disease in the patient's father. No premorbid cognitive or learning concerns were identified.",
+  "structured_data": {
+    "demographics": {
+      "age": 42,
+      "sex": "M",
+      "education_years": 18,
+      "occupation": "software engineer",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by primary care physician 2 years post-motor vehicle accident. Complaints of persistent fatigue, word-finding difficulty, and slowed thinking affecting work performance.",
+    "behavioral_observations": "Well-groomed, cooperative. Speech fluent with occasional word-retrieval pauses. Mild anxiety and fatigue noted. Effort appeared adequate throughout; no gross signs of malingering.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 114,
+        "PRI": 99,
+        "WMI": 85,
+        "PSI": 72,
+        "FSIQ": 97
+      },
+      "WMS-IV": {
+        "IMI": 92,
+        "DMI": 86,
+        "VWMI": 94
+      },
+      "TRAILS": {
+        "A_seconds": 31.0,
+        "B_seconds": 134.0,
+        "A_percentile": 75,
+        "B_percentile": 5
+      },
+      "CVLT-II": {
+        "total_trials": 49,
+        "short_delay_free": 9,
+        "long_delay_free": 8,
+        "recognition_hits": 13,
+        "recognition_false_positives": 2
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 49,
+          "percentile": 99
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 16,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "49/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort deemed adequate; TOMM Trial 2 well above chance. Mild fatigue and anxiety may independently affect PSI/WMI."
+    },
+    "history": {
+      "medical": "Mild TBI 2 years prior (LOC <1 min, GCS 14). Hypertension controlled with metoprolol.",
+      "psychiatric": "Mild depression onset post-injury, treated with SSRIs.",
+      "substance": "Social alcohol use only.",
+      "developmental": "No learning disabilities. High academic achiever.",
+      "family_neurological": "Father with late-onset Alzheimer's."
+    },
+    "current_complaints": "Fatigue, word-finding pauses, slowed processing at work.",
+    "ground_truth": {
+      "primary_diagnosis": "Major Neurocognitive Disorder due to TBI",
+      "dsm5_code": "294.11",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms"
+      ],
+      "key_evidence": [
+        "PSI=72 (16th %ile) and WMI=85 (25th %ile) with preserved VCI=114 \u2014 classic TBI fluid/crystallized split",
+        "TMT-B at 5th %ile confirms executive slowing beyond depression alone",
+        "Symptom onset temporally linked to TBI"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "intermediate",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Major Neurocognitive Disorder due to TBI (DSM-5 294.11)",
+    "ground_truth": {
+      "primary_diagnosis": "Major Neurocognitive Disorder due to TBI",
+      "dsm5_code": "294.11",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms"
+      ],
+      "key_evidence": [
+        "PSI=72 (16th %ile) and WMI=85 (25th %ile) with preserved VCI=114 \u2014 classic TBI fluid/crystallized split",
+        "TMT-B at 5th %ile confirms executive slowing beyond depression alone",
+        "Symptom onset temporally linked to TBI"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Major Neurocognitive Disorder due to TBI (DSM-5 294.11)",
+    "ground_truth_primary_findings": [
+      "PSI=72 (16th %ile) and WMI=85 (25th %ile) with preserved VCI=114 \u2014 classic TBI fluid/crystallized split",
+      "TMT-B at 5th %ile confirms executive slowing beyond depression alone",
+      "Symptom onset temporally linked to TBI"
+    ],
+    "gen_target": "Major Neurocognitive Disorder due to TBI (DSM-5 294.11)",
+    "gen_difficulty": "intermediate",
+    "gen_seed": 1337,
+    "gen_attempt": 1
+  }
+}

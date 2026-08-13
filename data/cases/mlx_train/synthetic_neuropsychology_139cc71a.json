@@ -1,0 +1,121 @@
+{
+  "case_id": "synthetic_neuropsychology_139cc71a",
+  "domain": "neuropsychology",
+  "raw_input": "A 72-year-old right-handed male retired carpenter was referred for a comprehensive cognitive evaluation by his primary care physician due to a 2-year history of progressive memory and word-finding difficulties. He reports fatigue and a feeling of 'being a bit lost' at times. His medical history includes hypertension and a mild traumatic brain injury at age 55. He has a mild depressive disorder and a history of anxiety. He enjoys a glass of wine on occasion but does not have a substance abuse problem. He performed at a high level on a symptom validity test and a performance validity test, but a review of his performance suggests a few instances of hesitation and a mild labile affect. His speech is fluent but with occasional word-retrieval pauses.",
+  "structured_data": {
+    "demographics": {
+      "age": 72,
+      "sex": "M",
+      "education_years": 12,
+      "occupation": "retired carpenter",
+      "handedness": "R",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by primary care physician for cognitive evaluation following a 2-year history of progressive memory and word-finding difficulties.",
+    "behavioral_observations": "Cooperative and motivated. Mildly anxious and labile. Speech fluent but with occasional word-retrieval pauses. Smiles and appears to be trying to please. Effort appeared adequate but with a few instances of hesitation.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 114,
+        "PRI": 92,
+        "WMI": 86,
+        "PSI": 80,
+        "FSIQ": 97
+      },
+      "WMS-IV": {
+        "IMI": 92,
+        "DMI": 88,
+        "VWMI": 94
+      },
+      "TRAILS": {
+        "A_seconds": 31.0,
+        "B_seconds": 134.0,
+        "A_percentile": 75,
+        "B_percentile": 25
+      },
+      "CVLT-II": {
+        "total_trials": 49,
+        "short_delay_free": 9,
+        "long_delay_free": 8,
+        "recognition_hits": 13,
+        "recognition_false_positives": 2
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 49,
+          "percentile": 97
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 16,
+          "percentile": null
+        },
+        {
+          "name": "Post-Traumatic Checklist",
+          "score": 13,
+          "percentile": null
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "49/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort deemed adequate; TOMM Trial 2 performed at a high level. Mild depression (BDI-II=16) and a history of a traumatic event (PCL=13) may independently affect performance."
+    },
+    "history": {
+      "medical": "Hypertension and a 2-year history of progressive memory and word-finding difficulties. Mild traumatic brain injury at age 55.",
+      "psychiatric": "Mild depression and anxiety.",
+      "substance": "Social alcohol use.",
+      "developmental": "No learning disabilities.",
+      "family_neurological": "Father with a late-onset cognitive disorder."
+    },
+    "current_complaints": "Progressive memory and word-finding difficulties, fatigue, and a feeling of 'being a bit lost' at times.",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to TBI",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Normal aging"
+      ],
+      "key_evidence": [
+        "PSI=80, 25th %ile and WMI=86, 16th %ile with a relatively preserved VCI=114 \u2014 classic TBI fluid/crystallized split",
+        "TMT-B at 25th %ile confirms executive slowing beyond depression alone",
+        "Symptom onset temporally linked to a mild traumatic brain injury at age 55",
+        "Depression present but severity (mild) insufficient to explain full cognitive profile"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "graduate",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Mild Neurocognitive Disorder due to TBI (DSM-5 331.83)",
+    "ground_truth": {
+      "primary_diagnosis": "Mild Neurocognitive Disorder due to TBI",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Normal aging"
+      ],
+      "key_evidence": [
+        "PSI=80, 25th %ile and WMI=86, 16th %ile with a relatively preserved VCI=114 \u2014 classic TBI fluid/crystallized split",
+        "TMT-B at 25th %ile confirms executive slowing beyond depression alone",
+        "Symptom onset temporally linked to a mild traumatic brain injury at age 55",
+        "Depression present but severity (mild) insufficient to explain full cognitive profile"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Mild Neurocognitive Disorder due to TBI (DSM-5 331.83)",
+    "ground_truth_primary_findings": [
+      "PSI=80, 25th %ile and WMI=86, 16th %ile with a relatively preserved VCI=114 \u2014 classic TBI fluid/crystallized split",
+      "TMT-B at 25th %ile confirms executive slowing beyond depression alone",
+      "Symptom onset temporally linked to a mild traumatic brain injury at age 55",
+      "Depression present but severity (mild) insufficient to explain full cognitive profile"
+    ],
+    "gen_target": "Mild Neurocognitive Disorder due to TBI (DSM-5 331.83)",
+    "gen_difficulty": "graduate",
+    "gen_seed": 1337,
+    "gen_attempt": 1
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "case_id": "synthetic_neuropsychology_9065b2e5",
+  "domain": "neuropsychology",
+  "raw_input": "A 22-year-old non-binary college student was referred to our neuropsychology service by the college counseling center due to persistent difficulties with time management and organization affecting academic performance. The student reported fatigue and frustration but denied any significant cognitive or emotional distress. A review of their medical and psychiatric history revealed a diagnosis of hypertension at age 18, mild sleep apnea, and a history of mild asthma. Mild fatigue and frustration have been reported post-injury, and a mild depressive episode was treated with SSRIs. The student's substance use is limited to social drinking. Their developmental and family histories are unremarkable. Neuropsychological testing revealed a complex cognitive profile with a notable discrepancy between verbal comprehension and working memory indexes on the WAIS-IV, a relatively preserved perceptual reasoning index, and a significant impairment in processing speed and working memory indexes. Trail Making Test performance was within normal limits for Part A but markedly slowed for Part B. Memory consolidation was mildly reduced on the CVLT-II and WMS-IV. Additional testing with the Epworth Sleepiness Scale and Phelps Sleep Quality Index revealed excessive daytime sleepiness. Symptom validity testing with the TOMM Trial 2 confirmed adequate effort.",
+  "structured_data": {
+    "demographics": {
+      "age": 22,
+      "sex": "NB",
+      "education_years": 16,
+      "occupation": "full-time college student",
+      "handedness": "L",
+      "primary_language": "English"
+    },
+    "referral_reason": "Referred by college counseling service due to persistent difficulties with time management, organization, and fatigue affecting academic performance.",
+    "behavioral_observations": "Well-groomed, cooperative. Speech fluent with occasional hesitation. Mild fatigue and frustration observed. Effort appeared adequate throughout; no gross signs of malingering.",
+    "test_battery": {
+      "WAIS-IV": {
+        "VCI": 114,
+        "PRI": 92,
+        "WMI": 86,
+        "PSI": 80,
+        "FSIQ": 97
+      },
+      "WMS-IV": {
+        "IMI": 94,
+        "DMI": 92,
+        "VWMI": 96
+      },
+      "TRAILS": {
+        "A_seconds": 31.0,
+        "B_seconds": 134.0,
+        "A_percentile": 75,
+        "B_percentile": 25
+      },
+      "CVLT-II": {
+        "total_trials": 49,
+        "short_delay_free": 9,
+        "long_delay_free": 8,
+        "recognition_hits": 13,
+        "recognition_false_positives": 3
+      },
+      "additional_tests": [
+        {
+          "name": "TOMM Trial 2",
+          "score": 49,
+          "percentile": 99
+        },
+        {
+          "name": "Beck Depression Inventory-II",
+          "score": 13,
+          "percentile": null
+        },
+        {
+          "name": "Epworth Sleepiness Scale",
+          "score": 13,
+          "percentile": 99
+        },
+        {
+          "name": "Phelps Sleep Quality Index",
+          "score": 13,
+          "percentile": 99
+        }
+      ]
+    },
+    "validity_indicators": {
+      "svt_name": "TOMM",
+      "svt_score": "49/50",
+      "svt_passed": true,
+      "pvt_notes": "Effort deemed adequate; TOMM Trial 2 well above chance. Mild fatigue and frustration observed, but no gross signs of malingering."
+    },
+    "history": {
+      "medical": "Hypertension diagnosed at age 18; currently on metoprolol and amlodipine. Mild sleep apnea. Mild asthma.",
+      "psychiatric": "Mild anxiety and fatigue reported post-injury. Mild depression onset post-injury, treated with SSRIs.",
+      "substance": "Social alcohol use only.",
+      "developmental": "No learning disabilities. Average academic performance.",
+      "family_neurological": "Mother with a history of stroke at age 55."
+    },
+    "current_complaints": "Difficulties with time management, organization, fatigue affecting academic performance.",
+    "ground_truth": {
+      "primary_diagnosis": "Vascular Neurocognitive Disorder, Mild",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Post-Concussive Syndrome"
+      ],
+      "key_evidence": [
+        "PSI=80, 25th %ile and WMI=86, 25th %ile with relatively preserved VCI=114 \u2014 atypical vascular cognitive profile",
+        "Epworth Sleepiness Scale and Phelps Sleep Quality Index at 99th %ile confirm excessive daytime sleepiness beyond fatigue alone",
+        "Hypertension and mild sleep apnea temporally linked to cognitive symptoms",
+        "Mild fatigue and frustration observed, but no gross signs of malingering"
+      ],
+      "confidence": "high"
+    }
+  },
+  "metadata": {
+    "difficulty": "advanced",
+    "source": "synthetic_mlx_generator",
+    "diagnosis_target": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "ground_truth": {
+      "primary_diagnosis": "Vascular Neurocognitive Disorder, Mild",
+      "dsm5_code": "331.83",
+      "differential_diagnoses": [
+        "Major Depressive Disorder with cognitive symptoms",
+        "Post-Concussive Syndrome"
+      ],
+      "key_evidence": [
+        "PSI=80, 25th %ile and WMI=86, 25th %ile with relatively preserved VCI=114 \u2014 atypical vascular cognitive profile",
+        "Epworth Sleepiness Scale and Phelps Sleep Quality Index at 99th %ile confirm excessive daytime sleepiness beyond fatigue alone",
+        "Hypertension and mild sleep apnea temporally linked to cognitive symptoms",
+        "Mild fatigue and frustration observed, but no gross signs of malingering"
+      ],
+      "confidence": "high"
+    },
+    "ground_truth_diagnosis": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "ground_truth_primary_findings": [
+      "PSI=80, 25th %ile and WMI=86, 25th %ile with relatively preserved VCI=114 \u2014 atypical vascular cognitive profile",
+      "Epworth Sleepiness Scale and Phelps Sleep Quality Index at 99th %ile confirm excessive daytime sleepiness beyond fatigue alone",
+      "Hypertension and mild sleep apnea temporally linked to cognitive symptoms",
+      "Mild fatigue and frustration observed, but no gross signs of malingering"
+    ],
+    "gen_target": "Vascular Neurocognitive Disorder, Mild (DSM-5 331.83)",
+    "gen_difficulty": "advanced",
+    "gen_seed": 1337,
+    "gen_attempt": 1
+  }
+}

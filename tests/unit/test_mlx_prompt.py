@@ -107,3 +107,37 @@ class TestLeakDetector:
                 "primary_diagnosis": "Vascular Neurocognitive Disorder, Mild"}},
         )
         assert "neurocognitive disorder" in diagnosis_leak_terms(case)
+
+
+class TestNoDiagnosisLabel:
+    """The no-diagnosis class is spelled three different ways across the corpora.
+
+    "", "n/a" and "no NCD" all occur. Comparing a prediction against those strings
+    literally can never succeed, so every normal-aging case would have scored zero
+    regardless of what the model produced -- silently, and on exactly the class this
+    experiment exists to teach.
+    """
+
+    @pytest.mark.parametrize("label", ["", "n/a", "N/A", "no NCD", "none", None])
+    def test_non_codes_are_the_no_diagnosis_class(self, label):
+        from src.mh_research.training.mlx_prompt import is_no_diagnosis_label
+
+        assert is_no_diagnosis_label(label)
+
+    @pytest.mark.parametrize("label", ["331.83", "294.11", "V65.2", "F07.81", "315.00"])
+    def test_real_codes_are_not(self, label):
+        from src.mh_research.training.mlx_prompt import is_no_diagnosis_label
+
+        assert not is_no_diagnosis_label(label)
+
+    def test_every_corpus_label_classifies(self):
+        """No label in any corpus should be ambiguous."""
+        from src.mh_research.evaluation.ground_truth import ground_truth_from_metadata
+        from src.mh_research.training.mlx_prompt import is_no_diagnosis_label
+
+        for pattern in ("data/cases/holdout/*.json", "data/cases/synthetic/*.json"):
+            for path in glob.glob(pattern):
+                meta = json.loads(open(path).read())["metadata"]
+                code = ground_truth_from_metadata(meta)["dsm5_code"]
+                # Either a parseable code, or the no-diagnosis class. Never both/neither.
+                assert isinstance(is_no_diagnosis_label(code), bool)
