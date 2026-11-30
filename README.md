@@ -1,8 +1,8 @@
-# mh-agentic-research
+# cohort-specialization
 
 A research pipeline for training and running a **cohort of specialized LLMs** that collaborate through structured debate to produce reliable, auditable outputs. Built as a proof-of-concept in neuropsychology, but designed to generalize across domains.
 
-Research spec: [Agent Specialization Research Proposal](https://www.notion.so/Agent-Specialization-Research-Proposal-304d8bf5e86480259cd2f2c9e26fff84)
+Research spec: [`project-spec.md`](project-spec.md)
 
 ---
 
@@ -74,7 +74,7 @@ The pipeline runs fully in `mock_mode` (no API keys needed) for development and 
 ```bash
 # Clone and install
 git clone <repo-url>
-cd mh-agentic-research
+cd cohort-specialization
 pip install -e .
 
 # For training features (torch, transformers, peft)
