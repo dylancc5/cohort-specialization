@@ -8,7 +8,7 @@ Research spec: [`project-spec.md`](project-spec.md)
 
 ## What It Does
 
-The pipeline takes a domain case (e.g., a neuropsychological evaluation) and routes it through five LLMs, each trained to reason from a distinct perspective. The agents debate in structured rounds—alternating collaborative and adversarial phases—until they reach weighted consensus (≥80% agreement) or escalate to human review. Every step is logged in a full audit trail.
+The pipeline takes a domain case (e.g., a neuropsychological evaluation) and routes it through a cohort of five specialist seats, each set up to reason from a distinct perspective. In the real-model configuration (`configs/real_cohort.yaml`) the five seats are filled by three models from two vendors. The agents debate in structured rounds—alternating collaborative and adversarial phases—until they reach weighted consensus (≥80% agreement) or escalate to human review. Every step is logged in a full audit trail.
 
 The three core components are:
 
